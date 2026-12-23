@@ -24,10 +24,10 @@
 (() => {
   try {
     const l = document.createElement("link");
-    l.rel = "stylesheet"; l.href = "../style/liquid-glass.css?v=1";
+    l.rel = "stylesheet"; l.href = "../style/liquid-glass.css?v=2";
     document.head.appendChild(l);
     const s = document.createElement("script");
-    s.src = "../scripts/tools/liquid-glass.js?v=1";
+    s.src = "../scripts/tools/liquid-glass.js?v=2";
     document.body.appendChild(s);
   } catch {}
 })();
