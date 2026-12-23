@@ -124,6 +124,7 @@
       })();
     </script>
     <link rel="stylesheet" href="../style/game.css?v=10" />
+    <link rel="stylesheet" href="../style/v2.css?v=1" />
     <style id="flNoZoom">
       /* [fix] iPhone zoom: iOS Safari zooms in when a text field with text under 16px gets focus (search bars, mod URL/code boxes)
          and on a double tap. Touch fields keep 16px text so focus never zooms, and touch actions skip the double-tap zoom. */
@@ -249,6 +250,12 @@
           </div>
         </div>
       </section>
+
+      <button type="button" class="nv-story" id="nvStory" aria-label="Story log">
+        <span class="nv-story-t">STORY</span>
+        <span class="nv-story-s" id="nvStorySub">Age 0 · your life so far</span>
+        <i class="nv-story-c"></i>
+      </button>
 
       <main class="log" id="log">
         <div class="year">
@@ -729,5 +736,6 @@
 </script>
   <script src="../scripts/tools/fullscreen.js?v=7"></script>
   <script src="../scripts/tools/install-app.js?v=2"></script>
+  <script src="../scripts/core/34-v2-ui.js?v=1"></script>
   </body>
 </html>
