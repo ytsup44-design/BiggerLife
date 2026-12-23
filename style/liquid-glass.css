@@ -1,0 +1,113 @@
+/* liquid-glass.css : Liquid Glass skin for BiggerLife. Loaded after game.css. Switch off: add ?lg=0 to the URL, or remove html.lg.
+   Only visuals here. No game logic, no ids or classes are renamed. Tweak the variables below first. */
+html.lg{
+  --lg-bg1:#14103a;--lg-bg2:#26206a;--lg-bg3:#3a2c78;
+  --lg-teal:#2dd4bf;--lg-coral:#ff7a7a;--lg-amber:#ffc24b;
+  --lg-text:#f4f3ff;--lg-muted:rgba(244,243,255,.68);
+  --lg-fill:rgba(255,255,255,.10);--lg-fill2:rgba(255,255,255,.17);
+  --lg-edge:rgba(255,255,255,.55);--lg-line:rgba(255,255,255,.20);
+  --lg-blur:blur(22px) saturate(1.7);--lg-r:22px;
+}
+html.lg body{background:#0c0a24}
+html.lg .phone{
+  background:radial-gradient(60% 40% at 10% 0%,rgba(45,212,191,.28),transparent),
+             radial-gradient(55% 40% at 100% 20%,rgba(255,122,122,.22),transparent),
+             radial-gradient(70% 50% at 70% 100%,rgba(255,194,75,.18),transparent),
+             linear-gradient(165deg,var(--lg-bg1),var(--lg-bg2) 60%,var(--lg-bg3)) !important;
+  color:var(--lg-text);
+}
+/* ---------- top bar + profile ---------- */
+html.lg .phone .topbar{
+  background:var(--lg-fill) !important;backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);
+  border-bottom:1px solid var(--lg-line) !important;box-shadow:inset 0 1px 0 var(--lg-edge),0 8px 24px rgba(5,3,30,.35) !important;
+}
+html.lg .phone .topbar .logo-text,html.lg .phone .topbar *{color:var(--lg-text)}
+html.lg .phone .pill{background:var(--lg-fill2) !important;border:1px solid var(--lg-line) !important;border-radius:999px !important;box-shadow:inset 0 1px 0 var(--lg-edge)}
+html.lg .phone .profile{
+  background:var(--lg-fill) !important;backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);
+  border-bottom:1px solid var(--lg-line) !important;box-shadow:inset 0 1px 0 var(--lg-edge);
+}
+html.lg .phone .profile .name u,html.lg .phone .profile .name{color:#9ff3e6 !important}
+html.lg .phone .profile .sub,html.lg .phone .profile .lbl{color:var(--lg-muted) !important}
+html.lg .phone .profile .amt{color:var(--lg-amber) !important;text-shadow:0 0 14px rgba(255,194,75,.35)}
+html.lg .phone .profile .avatar{border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 6px 16px rgba(5,3,30,.5)}
+/* ---------- life log = computer monitor ---------- */
+html.lg .phone #log{
+  background:rgba(8,6,32,.55) !important;margin:10px 10px 0;border-radius:18px;border:1px solid var(--lg-line);
+  box-shadow:inset 0 1px 0 var(--lg-edge),0 14px 40px rgba(5,3,30,.45);backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);
+  font-family:"FL JetBrains Mono","JetBrains Mono",ui-monospace,Menlo,monospace;position:relative;
+}
+html.lg .phone #log::before{
+  content:"\25CF  \25CF  \25CF      life.log";position:sticky;top:0;z-index:3;display:block;
+  padding:9px 14px;font-size:12px;letter-spacing:.08em;color:var(--lg-muted);
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border-bottom:1px solid var(--lg-line);
+  backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);
+}
+html.lg .phone #log .year{border-color:var(--lg-line) !important;background:transparent !important}
+html.lg .phone #log .year h3{color:var(--lg-teal) !important;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+html.lg .phone #log .year h3::before{content:"> ";color:var(--lg-amber)}
+html.lg .phone #log .year p{color:var(--lg-text) !important;font-size:14.5px;line-height:1.45}
+html.lg .phone #log::after{content:"";position:sticky;bottom:0;display:block;height:26px;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+/* ---------- dock, tabs, age button ---------- */
+html.lg .phone .dock{background:transparent !important}
+html.lg .phone .nav{
+  background:var(--lg-fill) !important;backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);
+  border:1px solid var(--lg-line) !important;border-radius:26px !important;margin:0 10px 8px;
+  box-shadow:inset 0 1.5px 0 var(--lg-edge),0 12px 30px rgba(5,3,30,.45) !important;overflow:hidden;
+}
+html.lg .phone .tab{background:transparent !important;border:0 !important;color:var(--lg-text) !important;transition:background .2s}
+html.lg .phone .tab:active{background:var(--lg-fill2) !important}
+html.lg .phone .tab span{color:var(--lg-text) !important;opacity:.9}
+html.lg .phone .age-btn{
+  background:radial-gradient(circle at 30% 25%,#ffe08a,#ff9d57 55%,#ff6f6f) !important;border:2px solid rgba(255,255,255,.75) !important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 0 26px rgba(255,150,100,.55),0 8px 22px rgba(5,3,30,.5) !important;
+  animation:lgPulse 3.2s ease-in-out infinite;
+}
+@keyframes lgPulse{0%,100%{box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 0 20px rgba(255,150,100,.45),0 8px 22px rgba(5,3,30,.5)}50%{box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 0 34px rgba(255,150,100,.8),0 8px 22px rgba(5,3,30,.5)}}
+html.lg .phone .minus{background:var(--lg-fill2) !important;border:1px solid var(--lg-line) !important}
+html.lg .phone .stats{background:var(--lg-fill) !important;backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);border-top:1px solid var(--lg-line) !important;color:var(--lg-text)}
+html.lg .phone .stats *{color:var(--lg-text)}
+html.lg .phone .community{background:var(--lg-fill2) !important;border:1px solid var(--lg-line) !important;border-radius:999px !important;backdrop-filter:var(--lg-blur)}
+/* ---------- full-screen menus (#screen) ---------- */
+html.lg .phone .screen{background:linear-gradient(165deg,var(--lg-bg1),var(--lg-bg2)) !important;color:var(--lg-text)}
+html.lg .phone .s-head{background:var(--lg-fill) !important;backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);border-bottom:1px solid var(--lg-line) !important;box-shadow:inset 0 1px 0 var(--lg-edge)}
+html.lg .phone .s-head h2{color:var(--lg-text) !important;letter-spacing:.14em}
+html.lg .phone .s-head .circ{background:var(--lg-fill2) !important;border:1px solid var(--lg-edge) !important}
+html.lg .phone .s-sub{background:transparent !important;color:var(--lg-muted) !important}
+html.lg .phone .s-list{background:transparent !important}
+/* ---------- popups ---------- */
+html.lg .phone .jm{
+  background:rgba(30,24,86,.62) !important;backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);
+  border:1px solid var(--lg-line) !important;border-radius:var(--lg-r) !important;color:var(--lg-text) !important;
+  box-shadow:inset 0 1.5px 0 var(--lg-edge),0 24px 60px rgba(5,3,30,.6) !important;animation:lgPop .35s cubic-bezier(.2,1.2,.3,1);
+}
+@keyframes lgPop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+html.lg .phone .jm *{color:inherit}
+html.lg .phone .toast{background:rgba(30,24,86,.7) !important;backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);border:1px solid var(--lg-line) !important;border-radius:var(--lg-r) !important;color:var(--lg-text) !important}
+/* ---------- SCHOOL theme ---------- */
+html.lg .phone .screen[data-theme="school"]{
+  background:radial-gradient(70% 40% at 50% 0%,rgba(255,194,75,.22),transparent),linear-gradient(170deg,#10224a,#1d2f63 60%,#2a2f6e) !important;
+}
+html.lg .phone .screen[data-theme="school"] .s-head h2{font-family:"Bungee","FL Oswald",sans-serif;letter-spacing:.2em;color:var(--lg-amber) !important}
+html.lg .phone .screen[data-theme="school"] .s-list>*{border-radius:var(--lg-r)}
+html.lg .phone .screen[data-theme="school"] .s-list img{filter:saturate(.85) contrast(1.05)}
+html.lg .phone .screen[data-theme="school"] .s-list button,
+html.lg .phone .screen[data-theme="school"] .s-list [class*="card"],
+html.lg .phone .screen[data-theme="school"] .s-list [class*="row"]{
+  background:rgba(255,255,255,.12) !important;border:1px solid var(--lg-line) !important;color:var(--lg-text) !important;
+  border-radius:16px !important;box-shadow:inset 0 1px 0 var(--lg-edge),0 6px 16px rgba(5,3,30,.3) !important;backdrop-filter:blur(12px);
+}
+/* ---------- WORK theme ---------- */
+html.lg .phone .screen[data-theme="work"]{
+  background:radial-gradient(60% 35% at 80% 0%,rgba(45,212,191,.25),transparent),linear-gradient(170deg,#0d1f2d,#17304a 55%,#262a6a) !important;
+}
+html.lg .phone .screen[data-theme="work"] .s-head h2{font-family:"FL Space Grotesk","FL Inter",sans-serif;letter-spacing:.18em;color:var(--lg-teal) !important}
+html.lg .phone .screen[data-theme="work"] .s-list button,
+html.lg .phone .screen[data-theme="work"] .s-list [class*="card"],
+html.lg .phone .screen[data-theme="work"] .s-list [class*="row"]{
+  background:rgba(255,255,255,.10) !important;border:1px solid var(--lg-line) !important;border-left:4px solid var(--lg-teal) !important;color:var(--lg-text) !important;
+  border-radius:14px !important;box-shadow:inset 0 1px 0 var(--lg-edge),0 6px 16px rgba(5,3,30,.3) !important;backdrop-filter:blur(12px);
+}
+/* respect reduced motion */
+@media (prefers-reduced-motion:reduce){html.lg .phone .age-btn,html.lg .phone .jm{animation:none}}

@@ -18,3 +18,16 @@
   }
   window.FL_CORE_EXPORTS = done;
 })();
+
+/* [mod] Liquid Glass skin: loads style/liquid-glass.css and scripts/tools/liquid-glass.js (paths are relative to <base href="unsorted/">).
+ * Off switch: ?lg=0 in the URL. */
+(() => {
+  try {
+    const l = document.createElement("link");
+    l.rel = "stylesheet"; l.href = "../style/liquid-glass.css?v=1";
+    document.head.appendChild(l);
+    const s = document.createElement("script");
+    s.src = "../scripts/tools/liquid-glass.js?v=1";
+    document.body.appendChild(s);
+  } catch {}
+})();
