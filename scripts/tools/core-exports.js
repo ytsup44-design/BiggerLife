@@ -14,14 +14,17 @@
   window.FL_CORE_EXPORTS = done;
 })();
 
-/* School, scene and relationship features are loaded with a fresh timestamp every time, so changes to them
-   never need a version bump in game.html. (Liquid Glass is no longer loaded.) */
+/* Add-on files load in order, each with a version that changes every 2 minutes. A pushed update is picked up
+   on the next page load (within about 2 minutes) with nothing to bump or clear. */
 (() => {
-  try {
-    ['school-life', 'school-leagues', 'scene-stage', 'relations-hall'].forEach(n => {
-      const s = document.createElement('script');
-      s.src = '../scripts/tools/' + n + '.js?t=' + Date.now();
-      document.body.appendChild(s);
-    });
-  } catch {}
+  const v = Math.floor(Date.now() / 120000);
+  const files = ['school-life', 'school-leagues', 'scene-stage', 'relations-hall', 'school-menu'];
+  const next = i => {
+    if (i >= files.length) return;
+    const s = document.createElement('script');
+    s.src = '../scripts/tools/' + files[i] + '.js?t=' + v;
+    s.onload = s.onerror = () => next(i + 1);
+    document.body.appendChild(s);
+  };
+  try { next(0); } catch {}
 })();
