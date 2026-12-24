@@ -1,221 +1,218 @@
-/* relations-hall.js: "Your People". Relationships as a room full of full-body characters.
-   Tap a person to zoom in: you and them stand face to face, the game's own actions for that person appear as
-   buttons on the right, your character walks up to them, and they react (happy, sad or annoyed) to the result.
-   All actions are the game's own, so every rule and safeguard stays in place. */
+/* relations-hall.js v4: a portrait hall. Everyone stands for a family photo.
+   Tap someone and the camera zooms in. Exes wait in a side alcove.
+   Hook-up runs the game's own action, but the picture stays a clothed lean-in. */
 (() => {
-  const css = `.fl-hall{font-family:'Segoe Print','Bradley Hand','Marker Felt','Comic Sans MS',cursive;color:#2c2417;padding:10px 6px 16px;border-radius:14px;margin:4px 0 10px;position:relative;overflow:hidden}
-.fl-hall.e1800{background:radial-gradient(circle at 50% 0,#6a4b2d,#2e1f12 75%);color:#f1e2c4}
-.fl-hall.e1900{background:repeating-linear-gradient(90deg,#e8d5b5 0 22px,#dcc7a3 22px 24px),#e8d5b5}
-.fl-hall.e1950{background:linear-gradient(#c9a074,#a77b52 60%,#6b4a30)}
-.fl-hall.e1990{background:linear-gradient(#bfe0dc,#9ccbc5 55%,#7aa8a2)}
-.fl-hall h3{margin:0 0 2px;font-size:20px}.fl-hall .sub{font-size:13px;opacity:.85;margin-bottom:4px}
-.fl-hall .zone{margin:8px 0 0;font-size:12px;letter-spacing:.07em;text-transform:uppercase;opacity:.9}
-.fl-hall .shelf{display:flex;flex-wrap:wrap;gap:0 2px;align-items:flex-end;padding:4px 0 0;border-bottom:8px solid rgba(60,36,16,.4);background:linear-gradient(transparent 80%,rgba(0,0,0,.12))}
-.fl-hall .slot{all:unset;box-sizing:border-box;width:98px;height:232px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
-.fl-hall .slot .nm{font-size:12px;line-height:14px;background:#fff8e6;color:#3a2a14;border-radius:3px;padding:1px 6px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;z-index:5}
-.fl-hall .slot .rb{display:block;width:56px;height:5px;background:rgba(0,0,0,.3);border-radius:3px;margin-top:2px;overflow:hidden}
-.fl-hall .slot .rb u{display:block;height:100%;background:#4caf50;text-decoration:none}
-.fl-hall .slot.past{opacity:.7;filter:grayscale(.7)}
-.fl-hall .slot .pet{width:70px;height:70px;object-fit:contain;animation:flhop2 2.4s ease-in-out infinite;margin-bottom:60px}
-.fl-hall .slot .heart{position:absolute;top:0;right:8px;color:#e0566b;font-size:22px;animation:flheart2 1.5s ease-in-out infinite;z-index:6}
-.fl-hall .yard{background:linear-gradient(#2a3b2a,#1a261a);border-radius:10px;padding:8px 8px 6px;margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;color:#e8e2d6}
-.fl-hall .yard>span{width:100%;font-size:12px;opacity:.8;text-transform:uppercase;letter-spacing:.06em}
-.fl-hall .grave{all:unset;box-sizing:border-box;width:78px;text-align:center;cursor:pointer;font-size:11px;color:#e8e2d6}
-.fl-hall .grave .st{height:64px;margin:0 auto 3px;width:54px;background:linear-gradient(#9aa0a6,#6c7278);border-radius:27px 27px 3px 3px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
-.fl-hall .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.fl-hall .btns button,.pr-acts button.cl{font:inherit;font-size:14px;color:#2c2417;background:#fff3b8;border:2px solid #2c2417;border-radius:4px 14px 6px 12px;box-shadow:3px 3px 0 #2c2417;padding:7px 12px;cursor:pointer}
-/* full-body figure */
-.fg{position:relative;width:100px;height:230px;transform:scale(var(--sc,1));transform-origin:50% 100%;flex:none}
-.fg .hd{position:absolute;left:8px;top:0;width:84px;height:84px;z-index:3;transform-origin:50% 90%}
-.fg .hd>*{width:84px;height:84px;display:block}
-.fg .nk{position:absolute;left:44px;top:76px;width:12px;height:14px;background:var(--sk);z-index:1}
-.fg .tr{position:absolute;left:26px;top:84px;width:48px;height:76px;border-radius:14px 14px 8px 8px;background:var(--sh);z-index:2;box-shadow:inset 0 -10px 0 rgba(0,0,0,.08)}
-.fg .am{position:absolute;top:88px;width:14px;height:62px;border-radius:7px;background:var(--sh);transform-origin:50% 8px;z-index:2}
-.fg .am.l{left:11px}.fg .am.r{left:75px}
-.fg .am::after{content:'';position:absolute;bottom:-7px;left:1px;width:12px;height:12px;border-radius:50%;background:var(--sk)}
-.fg .lg{position:absolute;top:156px;width:20px;height:66px;border-radius:6px 6px 3px 3px;background:var(--pn);transform-origin:50% 4px;z-index:1}
-.fg .lg.l{left:28px}.fg .lg.r{left:52px}
-.fg .lg::after{content:'';position:absolute;bottom:-6px;left:-3px;width:26px;height:10px;border-radius:6px;background:#2b2118}
-.fg::after{content:'';position:absolute;left:14px;right:14px;bottom:-4px;height:10px;border-radius:50%;background:rgba(0,0,0,.28);z-index:0}
-.fg.idle .tr{animation:fbreath 3.4s ease-in-out infinite}
-.fg.idle .am.l{animation:fsw1 4s ease-in-out infinite}.fg.idle .am.r{animation:fsw2 4s ease-in-out infinite}
-.fg.walk{animation:fbob .42s ease-in-out infinite}
-.fg.walk .lg.l{animation:fstep .42s ease-in-out infinite}.fg.walk .lg.r{animation:fstep .42s ease-in-out infinite reverse}
-.fg.walk .am.l{animation:fstep .42s ease-in-out infinite reverse}.fg.walk .am.r{animation:fstep .42s ease-in-out infinite}
-.fg.happy{animation:fjoy .5s ease-in-out 4}.fg.happy .am.l{transform:rotate(155deg)}.fg.happy .am.r{transform:rotate(-155deg)}
-.fg.sad .hd{transform:rotate(13deg) translateY(7px)}.fg.sad .tr{transform:scaleY(.95);transform-origin:50% 100%}.fg.sad .am.l{transform:rotate(8deg)}.fg.sad .am.r{transform:rotate(-8deg)}
-.fg.angry{animation:fshake .12s linear 8}.fg.angry .am.l{transform:rotate(-24deg)}.fg.angry .am.r{transform:rotate(24deg)}
-.fg.wave .am.r{animation:fwave .5s ease-in-out infinite}
-.fg.talk .hd{animation:ftalk .35s ease-in-out infinite}
-@keyframes fbreath{50%{transform:scaleY(1.025)}}@keyframes fsw1{50%{transform:rotate(4deg)}}@keyframes fsw2{50%{transform:rotate(-4deg)}}
-@keyframes fbob{50%{transform:translateY(-5px) scale(var(--sc,1))}}@keyframes fstep{0%,100%{transform:rotate(26deg)}50%{transform:rotate(-26deg)}}
-@keyframes fjoy{50%{transform:translateY(-16px) scale(var(--sc,1))}}@keyframes fshake{25%{margin-left:-4px}75%{margin-left:4px}}
-@keyframes fwave{0%,100%{transform:rotate(-150deg)}50%{transform:rotate(-125deg)}}@keyframes ftalk{50%{transform:translateY(-3px)}}
-@keyframes flheart2{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}@keyframes flhop2{50%{transform:translateY(-8px)}}
-/* zoomed scene */
-.pr-focus{position:fixed;inset:0;font-family:'Segoe Print','Bradley Hand','Marker Felt','Comic Sans MS',cursive;color:#2c2417;overflow:hidden}
-.pr-focus .bg{position:absolute;inset:0}.pr-focus .bg .wall{position:absolute;inset:0 0 34% 0}.pr-focus .bg .floor{position:absolute;inset:66% 0 0 0}
-.pr-focus .win{position:absolute;left:10%;top:10%;width:30%;height:26%;border:7px solid #5b3a22;background:linear-gradient(#bfe3f5,#f1fbff);border-radius:6px}
-.pr-focus .lamp{position:absolute;right:46%;top:6%;width:26px;height:26px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 50px 22px rgba(255,220,130,.5)}
-.pr-focus .top{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;z-index:9}
-.pr-focus .top span{background:#fff8e6;padding:3px 10px;border-radius:3px;font-size:14px}
-.pr-focus .top .x{font:inherit;background:#fff8e6;border:2px solid #2c2417;border-radius:50%;width:36px;height:36px;cursor:pointer}
-.pr-focus .actors{position:absolute;left:0;bottom:7%;width:58%;height:330px}
-.pr-focus .actors .fg{position:absolute;bottom:0}
-.pr-focus .me{left:2%;transition:left .85s ease-in-out}.pr-focus .them{left:34%}
-.pr-focus .say{position:absolute;left:3%;right:44%;bottom:calc(7% + 350px);min-height:34px;background:#fffaf0;border:2px solid #2c2417;border-radius:14px;padding:6px 10px;font-size:14px;z-index:8;display:none}
-.pr-acts{position:absolute;right:6px;top:52px;bottom:10px;width:40%;overflow:auto;display:flex;flex-direction:column;gap:7px;z-index:9;padding-right:2px}
-.pr-acts button.ac{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;font-size:13px;line-height:15px;color:#2c2417;background:#fff3b8;border:2px solid #2c2417;border-radius:6px 14px 8px 12px;box-shadow:3px 3px 0 #2c2417;padding:6px 8px;cursor:pointer}
-.pr-acts button.ac img{width:30px;height:30px;object-fit:contain;flex:none}
-.pr-acts button.ac small{display:block;font-size:11px;opacity:.75}
-.pr-acts button.ac[disabled]{opacity:.45;box-shadow:none}
-.pr-focus .fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .7s;z-index:20}`;
-  const SKIN = '#e0ac82';
-  const SHIRT = ['#c0392b', '#2e86c1', '#27ae60', '#8e44ad', '#d68910', '#16a085', '#e67e9a', '#566573', '#b9770e'];
-  const PANTS = ['#34495e', '#5d4037', '#2c3e50', '#6c3483', '#1f4e3d', '#7b241c'];
+  const css = `
+.fl-hall{position:relative;min-height:520px;margin:6px 0 14px;border-radius:18px;overflow:hidden;color:#f6efe4;font-family:Georgia,serif;box-shadow:inset 0 0 0 4px rgba(255,220,160,.18)}
+.fl-hall .sky{position:absolute;inset:0}
+.fl-hall.e1800 .sky{background:radial-gradient(circle at 50% 0,#8a5a32,#1a100c 72%)}
+.fl-hall.e1900 .sky{background:linear-gradient(#c9a27a,#5c3b28)}
+.fl-hall.e1950 .sky{background:linear-gradient(#d7b48a,#6a4630)}
+.fl-hall.e1990 .sky{background:linear-gradient(#1b2744,#0e1528)}
+.fl-hall .lamp{position:absolute;left:50%;top:0;width:180px;height:90px;transform:translateX(-50%);background:radial-gradient(circle,#ffe7a8,transparent 70%);opacity:.7;pointer-events:none}
+.fl-hall .stage{position:absolute;left:4%;right:18%;bottom:54px;height:78%;display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.fl-hall .alcove{position:absolute;right:0;top:0;bottom:0;width:17%;background:linear-gradient(90deg,transparent,rgba(0,0,0,.45));border-left:1px solid rgba(255,220,160,.2);padding:8px 4px;overflow:auto}
+.fl-hall .alcove b{display:block;font:700 10px system-ui;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin-bottom:6px}
+.fl-hall h3{position:absolute;left:12px;top:8px;margin:0;z-index:3;text-shadow:0 2px 8px #000}
+.fl-hall .sub{position:absolute;left:12px;top:34px;font:12px system-ui;opacity:.8;z-index:3}
+.fl-hall .btns{position:absolute;left:10px;bottom:8px;display:flex;gap:8px;z-index:3}
+.fl-hall .btns button,.pr-acts button{font:600 13px system-ui;border:0;border-radius:12px;padding:8px 10px;cursor:pointer;background:#fff3c4;color:#2a1c10;box-shadow:0 3px 0 #c9a15a}
+.fg{position:relative;width:92px;height:220px;transform:scale(var(--sc,.82));transform-origin:50% 100%;flex:none;filter:drop-shadow(0 8px 6px rgba(0,0,0,.35));cursor:pointer}
+.fg .hd{position:absolute;left:8px;top:0;width:76px;height:76px;border-radius:38px;overflow:hidden;background:var(--sk);z-index:4}
+.fg .hd>*{width:76px;height:76px;display:block}
+.fg .hair{position:absolute;left:4px;top:-2px;width:84px;height:40px;border-radius:42px 42px 14px 14px;background:var(--hr);z-index:5;pointer-events:none}
+.fg .nk{position:absolute;left:38px;top:70px;width:14px;height:14px;background:var(--sk);z-index:2}
+.fg .tr{position:absolute;left:22px;top:80px;width:48px;height:70px;border-radius:16px;background:var(--sh);z-index:3}
+.fg .am{position:absolute;top:84px;width:14px;height:58px;border-radius:7px;background:var(--sh);transform-origin:50% 6px;z-index:2}
+.fg .am::after{content:'';position:absolute;left:0;bottom:-7px;width:14px;height:14px;border-radius:50%;background:var(--sk)}
+.fg .am.l{left:6px}.fg .am.r{left:72px}
+.fg .lg{position:absolute;top:146px;width:18px;height:60px;border-radius:7px;background:var(--pn);transform-origin:50% 4px}
+.fg .lg.l{left:26px}.fg .lg.r{left:48px}
+.fg .lg::after{content:'';position:absolute;left:-3px;bottom:-6px;width:24px;height:10px;border-radius:5px;background:#22180f}
+.fg .nm{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);font:600 10px system-ui;background:rgba(255,248,234,.92);color:#2a1c10;border-radius:8px;padding:1px 5px;white-space:nowrap;max-width:88px;overflow:hidden}
+.fg.idle .tr{animation:br 3.4s ease-in-out infinite}
+.fg.idle .am.l{animation:sw 4.6s ease-in-out infinite}.fg.idle .am.r{animation:sw 4.6s ease-in-out infinite reverse}
+.fg.walk{animation:bob .36s ease-in-out infinite}.fg.walk .lg.l,.fg.walk .am.r{animation:step .36s ease-in-out infinite}
+.fg.walk .lg.r,.fg.walk .am.l{animation:step .36s ease-in-out infinite reverse}
+.fg.happy{animation:joy .42s ease-in-out 5}.fg.happy .am.l{transform:rotate(150deg)}.fg.happy .am.r{transform:rotate(-150deg)}
+.fg.sad .hd{transform:translateY(5px) rotate(8deg)}
+.fg.blush .hd{box-shadow:inset -14px 14px 0 rgba(226,90,110,.3),inset 14px 14px 0 rgba(226,90,110,.3)}
+.fg.hug .am.l{transform:rotate(68deg)}.fg.hug .am.r{transform:rotate(-68deg)}
+.fg.wave .am.r{animation:wave .4s ease-in-out infinite}
+.fg.dance{animation:dance .55s ease-in-out infinite}
+.fg.lean .am.r{transform:rotate(-40deg)}.fg.lean .hd{transform:rotate(-8deg)}
+.fg.dim{filter:grayscale(.5) brightness(.7);transform:scale(.55)}
+@keyframes br{50%{transform:scaleY(1.03)}}@keyframes sw{50%{transform:rotate(4deg)}}
+@keyframes bob{50%{transform:translateY(-5px) scale(var(--sc,1))}}@keyframes step{50%{transform:rotate(-18deg)}}
+@keyframes joy{40%{transform:translateY(-14px) scale(var(--sc,1))}}
+@keyframes wave{50%{transform:rotate(-130deg)}}@keyframes dance{50%{transform:translateY(-7px) rotate(2deg)}}
+.pr-focus{position:fixed;inset:0;z-index:80;overflow:hidden;font-family:Georgia,serif}
+.pr-focus .cam{position:absolute;inset:0;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.pr-focus .wall{position:absolute;inset:0 0 30% 0}.pr-focus .floor{position:absolute;inset:70% 0 0 0}
+.pr-focus .win{position:absolute;left:8%;top:8%;width:22%;height:22%;border:8px solid #5a3a22;border-radius:8px;background:linear-gradient(#c5e7f8,#fff6d8)}
+.pr-focus .actors{position:absolute;left:6%;bottom:12%;width:70%;height:340px}
+.pr-focus .actors .fg{position:absolute;bottom:0;transition:left .65s ease}
+.pr-focus .me{left:0}.pr-focus .them{left:34%}
+.pr-focus .say{position:absolute;left:8%;bottom:360px;max-width:42%;background:#fffaf2;color:#24180f;border-radius:16px 16px 16px 4px;padding:8px 12px;font:15px/1.3 system-ui;display:none;z-index:5}
+.pr-focus .lamp2{position:absolute;inset:0;background:radial-gradient(circle at 30% 70%,transparent 20%,rgba(40,18,8,.55));pointer-events:none;opacity:0;transition:opacity .6s}
+.pr-focus.night .lamp2{opacity:1}
+.pr-focus .top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;z-index:6}
+.pr-focus .top span,.pr-focus .x{background:#fff8ea;color:#24180f;border-radius:10px;padding:4px 10px;border:0;font:600 14px system-ui}
+.pr-acts{position:absolute;right:8px;top:58px;bottom:10px;width:34%;overflow:auto;display:flex;flex-direction:column;gap:6px;z-index:6}
+.pr-acts .lab{font:700 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:#fff8ea;opacity:.8}
+.pr-acts button small{display:block;font-weight:500;opacity:.7}
+.pr-acts button:disabled{opacity:.4}
+`;
+  const SH = ['#c0392b','#2471a3','#1e8449','#6c3483','#d68910','#117a65','#e598b0','#34495e'];
+  const PN = ['#2c3e50','#5d4037','#1a5276','#4a235a'];
+  const HR = ['#2b2118','#5a3820','#c4a35a','#1c1c1c','#8d5524'];
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const eraCls = () => { const y = Number(state.year) || 2000; return y < 1900 ? 'e1800' : y < 1950 ? 'e1900' : y < 1990 ? 'e1950' : 'e1990'; };
-  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-  const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
-  const hex = c => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : SKIN);
-  const ageOf = (kind, o) => { try { if (kind === 'friend') return friendAge(o); if (kind === 'fam') return relAge(o); if (kind === 'lover') return loverAge(o); if (o.ageAtBirth != null) return o.ageAtBirth + state.age; } catch {} return 30; };
-  const injectCss = () => { if (!document.getElementById('fl-hall-css')) { const s = el('style'); s.id = 'fl-hall-css'; s.textContent = css; document.head.appendChild(s); } };
-
-  function figure(obj, kind, faceEl, who) {
-    const g = el('div', 'fg idle'); const h = hash((obj.first || '') + (obj.last || '') + kind);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const hash = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
+  const era = () => { const y = Number(state.year) || 2000; return y < 1900 ? 'e1800' : y < 1950 ? 'e1900' : y < 1990 ? 'e1950' : 'e1990'; };
+  const ageOf = (k, o) => { try { if (k === 'friend') return friendAge(o); if (k === 'fam') return relAge(o); if (k === 'lover') return loverAge(o); if (o.ageAtBirth != null) return o.ageAtBirth + state.age; } catch {} return 30; };
+  const cssOnce = () => { if (!document.getElementById('fl-hall-css')) { const s = el('style'); s.id = 'fl-hall-css'; s.textContent = css; document.head.appendChild(s); } };
+  function figure(obj, kind, face, who) {
+    const g = el('div', 'fg idle'); const h = hash((obj.first || obj.name || '') + kind);
     const age = who === 'me' ? state.age : ageOf(kind, obj);
-    g.style.setProperty('--sk', hex(obj.look && obj.look.skin));
-    g.style.setProperty('--sh', SHIRT[h % SHIRT.length]); g.style.setProperty('--pn', PANTS[(h >> 3) % PANTS.length]);
-    g.style.setProperty('--sc', age < 4 ? 0.5 : age < 13 ? 0.66 : age < 18 ? 0.88 : 1);
-    const hd = el('div', 'hd'); if (faceEl) hd.append(faceEl);
-    ['hd', 'nk', 'tr', 'am l', 'am r', 'lg l', 'lg r'].forEach(c => { if (c === 'hd') g.append(hd); else g.append(el('div', c)); });
+    g.style.setProperty('--sk', /^#[0-9a-f]{6}$/i.test(obj.look && obj.look.skin) ? obj.look.skin : '#e0ac82');
+    g.style.setProperty('--sh', SH[h % SH.length]); g.style.setProperty('--pn', PN[(h >> 2) % PN.length]); g.style.setProperty('--hr', HR[(h >> 4) % HR.length]);
+    g.style.setProperty('--sc', age < 4 ? '.42' : age < 13 ? '.58' : age < 18 ? '.78' : '.9');
+    const hd = el('div', 'hd'); if (face) hd.append(face);
+    g.append(el('div', 'hair'), hd, el('div', 'nk'), el('div', 'tr'), el('div', 'am l'), el('div', 'am r'), el('div', 'lg l'), el('div', 'lg r'), el('span', 'nm', obj.first || obj.name || '?'));
     return g;
   }
-  function myFace() { try { return npcFace(state.look, PG(), state.age, 'happy', 'face'); } catch { return null; } }
-  function myFigure() { const f = figure({ look: state.look, first: 'me' }, 'me', myFace(), 'me'); return f; }
-
-  /* ---------- zoomed scene ---------- */
+  const myFace = () => { try { return npcFace(state.look, PG(), state.age, 'happy', 'face'); } catch { return null; } };
+  const setMood = (f, m) => { f.classList.remove('idle','walk','happy','sad','blush','hug','wave','dance','lean'); f.classList.add(m); };
+  const stepish = ent => /step/i.test(String((ent.obj && (ent.obj.kind || ent.obj.role)) || '') + (ent.kind || ''));
+  function bothOk(ent, min) { return state.age >= min && ageOf(ent.kind, ent.obj) >= min; }
+  function moments(ent) {
+    const out = [['Friendly', 'A joke', 'You trade a joke.', 4, 'happy'], ['Friendly', 'High five', 'You high-five.', 3, 'happy']];
+    if (stepish(ent)) return out;
+    if (bothOk(ent, 13)) out.push(['Flirty', 'A sincere compliment', 'A warm compliment.', 6, 'blush'], ['Flirty', 'A playful wink', 'You wink.', 4, 'happy']);
+    if (bothOk(ent, 16)) out.push(['Tender', 'Hold hands', 'You hold hands.', 8, 'blush'], ['Tender', 'A slow dance', 'You dance.', 8, 'dance'], ['Tender', 'A kiss on the cheek', 'A cheek kiss.', 7, 'blush']);
+    if (bothOk(ent, 18)) out.push(['Playful', 'A real kiss', 'A kiss. Clothes stay on.', 10, 'blush'], ['Playful', 'Teasing banter', 'Flirty jokes.', 6, 'happy'], ['Playful', 'A close hug', 'A warm hug.', 7, 'hug']);
+    return out;
+  }
   async function focus(ent) {
-    injectCss();
-    ent.row.click(); await sleep(60);
-    const z = (parseInt(getComputedStyle(screen).zIndex, 10) || 40) + 1;
-    const root = el('div', `pr-focus`); root.style.zIndex = String(z);
-    const bg = el('div', 'bg'); const hallCls = eraCls();
-    const wall = el('div', 'wall'), floor = el('div', 'floor');
-    const pal = { e1800: ['#6a4b2d', '#3a2616'], e1900: ['#e0cba6', '#8b6b44'], e1950: ['#c9a074', '#6b4a30'], e1990: ['#bfe0dc', '#7aa8a2'] }[hallCls];
-    wall.style.background = pal[0]; floor.style.background = `repeating-linear-gradient(90deg,${pal[1]} 0 40px,rgba(0,0,0,.18) 40px 42px)`;
-    bg.append(wall, floor, el('div', 'win'), el('div', 'lamp')); root.append(bg);
-    const top = el('div', 'top'); const nameTag = el('span', '', `${ent.obj.first || ''} ${ent.obj.last || ''}`.trim() + (ent.sub ? ` · ${ent.sub}` : ''));
-    const x = el('button', 'x', '✕'); x.type = 'button'; top.append(nameTag, x); root.append(top);
-    const actors = el('div', 'actors'); const me = myFigure(); me.classList.add('me'); const grow = f => f.style.setProperty('--sc', String((parseFloat(f.style.getPropertyValue('--sc')) || 1) * 1.3)); grow(me);
-    const them = ent.fig; them.classList.add('them'); grow(them); actors.append(me, them); root.append(actors);
+    cssOnce();
+    ent.row.click(); await sleep(40);
+    const root = el('div', 'pr-focus');
+    const pal = { e1800: ['#6a4528', '#3a2616'], e1900: ['#e6d2ae', '#8b6a42'], e1950: ['#d2b48c', '#6d4c32'], e1990: ['#243044', '#1a140f'] }[era()];
+    const cam = el('div', 'cam');
+    const wall = el('div', 'wall'); const floor = el('div', 'floor');
+    wall.style.background = pal[0]; floor.style.background = pal[1];
+    cam.append(wall, floor, el('div', 'win'));
+    const actors = el('div', 'actors');
+    const me = figure({ look: state.look, first: 'You' }, 'me', myFace(), 'me'); me.classList.add('me');
+    const grow = f => f.style.setProperty('--sc', String((parseFloat(getComputedStyle(f).getPropertyValue('--sc')) || 0.9) * 1.35));
+    grow(me); const them = ent.fig; them.classList.add('them'); grow(them);
+    actors.append(me, them); cam.append(actors, el('div', 'lamp2')); root.append(cam);
+    const top = el('div', 'top'); const x = el('button', 'x', 'Back'); x.type = 'button';
+    top.append(el('span', '', (ent.obj.first || '') + ' ' + (ent.obj.last || '')), x); root.append(top);
     const say = el('div', 'say'); root.append(say);
-    const acts = el('div', 'pr-acts'); root.append(acts); const fade = el('div', 'fade'); root.append(fade);
+    const acts = el('div', 'pr-acts'); root.append(acts);
     document.body.appendChild(root);
+    cam.style.transform = 'scale(1.15) translate(-8%, -4%)';
     let busy = false, closed = false;
-    const setMood = (f, m) => { f.classList.remove('idle', 'walk', 'happy', 'sad', 'angry', 'wave', 'talk'); f.classList.add(m); };
     const speak = t => { say.textContent = t; say.style.display = t ? 'block' : 'none'; };
     const close = () => { if (closed) return; closed = true; root.remove(); try { openRelationships(); } catch {} };
     x.onclick = close;
-    const readActs = () => [...sList.querySelectorAll('[data-a],[data-ca]')].filter(r => !['edit'].includes(r.dataset.a || r.dataset.ca)).map(r => ({
-      key: r.dataset.a || r.dataset.ca, attr: r.dataset.a != null ? 'data-a' : 'data-ca', title: (r.querySelector('b') || {}).textContent || '?', detail: (r.querySelector('span') || {}).textContent || '', icon: (r.querySelector('img') || {}).src || '', off: r.classList.contains('dis'),
-    }));
-    const stillHere = () => ent.list().includes(ent.obj);
+    const bump = (n, line, mood) => {
+      ent.obj.rel = Math.max(0, Math.min(100, (ent.obj.rel || 40) + n));
+      try { state.stats.Happiness = clamp(state.stats.Happiness + Math.max(1, Math.round(n / 2))); renderStats(); say('I spent time with ' + ent.obj.first + '.'); } catch {}
+      setMood(them, mood); setMood(me, mood === 'sad' ? 'idle' : 'happy'); speak(line);
+    };
+    async function approach(mood) {
+      speak('You walk over.'); setMood(me, 'walk'); me.style.left = '20%'; await sleep(680);
+      setMood(me, mood === 'dance' ? 'dance' : mood === 'lean' ? 'lean' : 'hug');
+      if (mood === 'dance' || mood === 'lean') setMood(them, mood);
+    }
+    async function playMoment(label, line, delta, mood) {
+      if (busy) return; busy = true;
+      await approach(mood); await sleep(640);
+      bump(delta, line, mood); me.style.left = '0%'; setMood(me, 'walk'); await sleep(560); setMood(me, 'idle');
+      setTimeout(() => { if (!closed) setMood(them, 'idle'); }, 2000);
+      busy = false;
+    }
+    async function hookup(row) {
+      if (busy || !bothOk(ent, 18) || stepish(ent)) return;
+      busy = true;
+      await approach('lean'); root.classList.add('night'); speak('The lamps go low. You stay close.');
+      await sleep(900);
+      row.click();
+      await sleep(500);
+      root.classList.remove('night');
+      speak('Morning light. Clothes on. The night is over.');
+      setMood(them, 'blush'); setMood(me, 'idle'); me.style.left = '0%';
+      busy = false;
+    }
     function render() {
       acts.replaceChildren();
-      const list = readActs();
-      list.forEach(a => {
-        const b = el('button', 'ac'); b.type = 'button'; if (a.off) b.disabled = true;
-        if (a.icon) { const im = el('img'); im.src = a.icon; b.append(im); }
-        const t = el('div'); t.append(document.createTextNode(a.title)); if (a.detail) t.append(el('small', '', a.detail)); b.append(t);
-        b.onclick = () => act(a); acts.append(b);
+      let last = '';
+      moments(ent).forEach(([group, label, line, d, mood]) => {
+        if (group !== last) { acts.append(el('div', 'lab', group)); last = group; }
+        const b = el('button'); b.type = 'button'; b.append(document.createTextNode(label), el('small', '', line));
+        b.onclick = () => playMoment(label, pick(['That was nice.', line]), d, mood);
+        acts.append(b);
       });
-      const c = el('button', 'cl', 'Back to the room'); c.type = 'button'; c.onclick = close; acts.append(c);
+      const hook = [...sList.querySelectorAll('[data-a="hookup"],[data-ca="hookup"]')][0];
+      if (hook && bothOk(ent, 18) && !stepish(ent)) {
+        acts.append(el('div', 'lab', 'Night'));
+        const b = el('button'); b.type = 'button'; b.append(document.createTextNode('Spend the night'), el('small', '', 'Uses the game hook-up. The picture stays a lean-in.'));
+        b.onclick = () => hookup(hook); acts.append(b);
+      }
+      const game = [...sList.querySelectorAll('[data-a],[data-ca]')].filter(r => !['edit', 'hookup'].includes(r.dataset.a || r.dataset.ca));
+      if (game.length) acts.append(el('div', 'lab', 'Their menu'));
+      game.forEach(r => {
+        const b = el('button', '', (r.querySelector('b') || {}).textContent || 'Action'); b.type = 'button';
+        if (r.classList.contains('dis')) b.disabled = true;
+        b.onclick = async () => {
+          if (busy) return; busy = true;
+          const before = ent.obj.rel; await approach('hug'); r.click(); await sleep(400);
+          const diff = (ent.obj.rel || 0) - (before || 0);
+          bump(0, diff >= 0 ? 'They seem pleased.' : 'That landed badly.', diff >= 0 ? 'happy' : 'sad');
+          if (diff) ent.obj.rel = before + diff;
+          me.style.left = '0%'; await sleep(400); setMood(me, 'idle'); busy = false;
+          if (!ent.list().includes(ent.obj)) close();
+        };
+        acts.append(b);
+      });
     }
-    async function act(a) {
-      if (busy || closed) return; busy = true;
-      try { play('choice'); } catch {}
-      let row = sList.querySelector(`[${a.attr}="${a.key}"]`);
-      if (!row) { ent.row.click(); await sleep(120); row = sList.querySelector(`[${a.attr}="${a.key}"]`); }
-      if (!row || row.classList.contains('dis')) { busy = false; return; }
-      speak(`${a.title}...`); setMood(me, 'walk'); me.style.left = '24%'; await sleep(900); setMood(me, 'talk'); setMood(them, 'talk');
-      const night = a.key === 'hookup'; if (night) { fade.style.opacity = '1'; await sleep(750); }
-      const before = ent.obj.rel; row.click();
-      let seen = false;
-      for (let i = 0; i < 16 && !seen && !closed; i++) { await sleep(500); const d = (ent.obj.rel ?? 0) - (before ?? 0); if (d !== 0 || !stillHere()) { seen = true; react(d); } }
-      if (!seen) { setMood(them, 'idle'); speak(''); }
-      if (night) { await sleep(600); fade.style.opacity = '0'; }
-      setMood(me, 'walk'); me.style.left = '2%'; await sleep(900); setMood(me, 'idle');
-      busy = false;
-      if (!closed) { if (!stillHere()) { close(); return; } ent.row.click(); await sleep(80); render(); }
-    }
-    function react(d) {
-      if (d > 0) { setMood(them, 'happy'); speak(pickLine(GOOD)); setMood(me, 'happy'); }
-      else if (d < -5) { setMood(them, 'angry'); speak(pickLine(MAD)); }
-      else if (d < 0) { setMood(them, 'sad'); speak(pickLine(SAD)); }
-      setTimeout(() => { if (!closed) { setMood(them, 'idle'); setMood(me, 'idle'); } }, 2600);
-    }
-    const GOOD = ['Aww, thank you!', 'That made my day!', 'You really are the best.', 'I needed that.'];
-    const SAD = ['Oh... okay.', 'That hurt a little.', "I wish you hadn't said that.", 'Hmm.'];
-    const MAD = ['Seriously?!', "Don't talk to me.", 'That was out of line!'];
-    const pickLine = a => a[Math.floor(Math.random() * a.length)];
-    setMood(them, 'wave'); speak('Hi!'); setTimeout(() => { if (!closed && !busy) { setMood(them, 'idle'); speak(''); } }, 1800);
+    setMood(them, 'wave'); speak('Over here.'); setTimeout(() => { if (!busy && !closed) { setMood(them, 'idle'); speak(''); } }, 1200);
     render();
   }
-
-  /* ---------- hall ---------- */
   function build() {
-    if (sTitle.textContent !== 'RELATIONSHIPS' || sList.querySelector('.fl-hall')) return;
-    if (window.__flClassic) { window.__flClassic = false; return; }
-    injectCss();
-    const rows = [...sList.children]; const G = { fam: [], love: [], friends: [], pets: [], past: [] }; let gather = null;
-    const slot = (obj, row, kind, list, extra) => {
-      const s = el('button', 'slot' + (extra || '')); s.type = 'button';
-      const face = row.firstElementChild; const fig = figure(obj, kind, face);
-      if (kind === 'lover') s.append(el('span', 'heart', '♥'));
-      s.append(fig, el('span', 'nm', obj.first || '?'));
-      if (obj.rel != null) { const rb = el('span', 'rb'); const u = el('u'); u.style.width = Math.max(0, Math.min(100, obj.rel)) + '%'; rb.append(u); s.append(rb); }
-      const em = row.querySelector('em'); const sub = em ? em.textContent.replace(/[()]/g, '') : '';
-      s.onclick = () => focus({ obj, row, fig, sub, list: () => list() });
-      return s;
+    if (sTitle.textContent !== 'RELATIONSHIPS' || sList.querySelector('.fl-hall') || window.__flClassic) { if (window.__flClassic) window.__flClassic = false; return; }
+    cssOnce();
+    const rows = [...sList.children];
+    const standing = [], exes = []; let gather = null;
+    const make = (obj, row, kind, list, side) => {
+      const fig = figure(obj, kind, row.firstElementChild);
+      fig.onclick = () => focus({ obj, row, fig, kind, list: () => list() });
+      (side ? exes : standing).push(fig);
     };
     rows.forEach(r => {
       if (r.id === 'spendAll') { gather = r; return; }
       const d = r.dataset; let o;
-      if (d.p != null && (o = state.parents[+d.p])) G.fam.push(slot(o, r, 'parent', () => state.parents));
-      else if (d.fam != null && (o = state.family[+d.fam])) G.fam.push(slot(o, r, 'fam', () => state.family));
-      else if (d.lover != null && (o = state.lovers[+d.lover])) G.love.push(slot(o, r, 'lover', () => state.lovers));
-      else if (d.fr != null && (o = state.friends[+d.fr])) G.friends.push(slot(o, r, 'friend', () => state.friends));
-      else if (d.pet != null && (o = state.pets[+d.pet])) { const s = el('button', 'slot'); s.type = 'button'; const im = r.querySelector('img'); if (im) { im.classList.add('pet'); s.append(im); } s.append(el('span', 'nm', o.name || 'Pet')); s.onclick = () => r.click(); G.pets.push(s); }
-      else if (d.exes != null) { const s = el('button', 'slot past'); s.type = 'button'; const im = r.querySelector('img'); if (im) { im.classList.add('pet'); s.append(im); } s.append(el('span', 'nm', 'Exes')); s.onclick = () => r.click(); G.past.push(s); }
+      if (d.p != null && (o = state.parents[+d.p])) make(o, r, 'parent', () => state.parents);
+      else if (d.fam != null && (o = state.family[+d.fam])) make(o, r, 'fam', () => state.family);
+      else if (d.lover != null && (o = state.lovers[+d.lover])) make(o, r, 'lover', () => state.lovers);
+      else if (d.fr != null && (o = state.friends[+d.fr])) make(o, r, 'friend', () => state.friends);
+      else if (d.pet != null && (o = state.pets[+d.pet])) { const f = figure(o, 'pet', null); f.onclick = () => r.click(); standing.push(f); }
+      else if (d.exes != null) { const f = figure({ first: 'Exes', look: {} }, 'ex', null); f.classList.add('dim'); f.onclick = () => r.click(); exes.push(f); }
     });
-    const hall = el('div', `fl-hall ${eraCls()}`);
-    hall.append(el('h3', '', 'Your People'));
-    const n = G.fam.length + G.love.length + G.friends.length + G.pets.length;
-    hall.append(el('div', 'sub', `${n} in your life. Tap someone to step up and talk.`));
-    const shelf = (t, a) => { if (!a.length) return; hall.append(el('div', 'zone', t)); const s = el('div', 'shelf'); a.forEach(x => s.append(x)); hall.append(s); };
-    shelf('Love', G.love); shelf('Family', G.fam); shelf('Friends', G.friends); shelf('Pets', G.pets); shelf('The past', G.past);
-    const gone = [...(state.parents || []), ...(state.family || [])].map((x, i) => [x, i]).filter(([x]) => x.dead)
-      .sort((a, b) => (Number(b[0].dead) || 0) - (Number(a[0].dead) || 0) || b[1] - a[1]).slice(0, 3).map(a => a[0]);
-    if (gone.length) {
-      const yard = el('div', 'yard'); yard.append(el('span', '', 'In memory'));
-      gone.forEach(x => {
-        const g = el('button', 'grave'); g.type = 'button'; const sn = typeof SURNAME !== 'undefined' ? SURNAME : '';
-        g.append(el('div', 'st', '✝'), el('div', '', `${x.first || '?'} ${x.last || sn}`.trim()), el('div', '', x.role || (() => { try { return relTitle(x); } catch { return ''; } })()));
-        g.onclick = () => {
-          if (x.flowersAt === state.age) { try { notice('Already visited', 'You already left flowers this year.', null, true); } catch {} return; }
-          x.flowersAt = state.age; try { state.stats.Happiness = clamp(state.stats.Happiness + 2); renderStats(); say(`I left flowers at ${x.first}'s grave.`); notice('Flowers', `You left flowers for ${x.first}. It brings a little peace.`, null, true); } catch {}
-        };
-        yard.append(g);
-      });
-      hall.append(yard);
-    }
+    const hall = el('div', 'fl-hall ' + era());
+    hall.append(el('div', 'sky'), el('div', 'lamp'), el('h3', '', 'The Portrait Hall'), el('div', 'sub', 'Everyone in one picture. Tap a person to step closer.'));
+    const stage = el('div', 'stage'); standing.forEach(f => stage.append(f)); hall.append(stage);
+    const alcove = el('div', 'alcove'); alcove.append(el('b', '', 'Aside')); exes.forEach(f => alcove.append(f)); hall.append(alcove);
     const btns = el('div', 'btns');
     if (gather) { const b = el('button', '', 'Gather everyone'); b.type = 'button'; b.onclick = () => gather.click(); btns.append(b); }
     const c = el('button', '', 'Classic list'); c.type = 'button'; c.onclick = () => { window.__flClassic = true; try { openRelationships(); } catch {} }; btns.append(c);
     hall.append(btns);
     rows.forEach(r => { r.style.display = 'none'; });
-    sList.prepend(hall); sList.scrollTop = 0;
+    sList.prepend(hall);
   }
   new MutationObserver(() => { try { build(); } catch (e) { try { console.warn('relations-hall', e); } catch {} } }).observe(sList, { childList: true });
 })();
