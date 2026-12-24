@@ -14,11 +14,11 @@
   window.FL_CORE_EXPORTS = done;
 })();
 
-/* School and scene features are loaded with a fresh timestamp every time, so changes to them
+/* School, scene and relationship features are loaded with a fresh timestamp every time, so changes to them
    never need a version bump in game.html. (Liquid Glass is no longer loaded.) */
 (() => {
   try {
-    ['school-life', 'school-leagues', 'scene-stage'].forEach(n => {
+    ['school-life', 'school-leagues', 'scene-stage', 'relations-hall'].forEach(n => {
       const s = document.createElement('script');
       s.src = '../scripts/tools/' + n + '.js?t=' + Date.now();
       document.body.appendChild(s);
