@@ -14,23 +14,11 @@
   window.FL_CORE_EXPORTS = done;
 })();
 
-/* Liquid Glass; paths are relative to the game's base URL. */
+/* School and scene features are loaded with a fresh timestamp every time, so changes to them
+   never need a version bump in game.html. (Liquid Glass is no longer loaded.) */
 (() => {
   try {
-    const l = document.createElement('link');
-    l.rel = 'stylesheet'; l.href = '../style/liquid-glass.css?v=2';
-    document.head.appendChild(l);
-    const s = document.createElement('script');
-    s.src = '../scripts/tools/liquid-glass.js?v=2';
-    document.body.appendChild(s);
-  } catch {}
-})();
-
-/* School features live in school-life.js and school-leagues.js. They are loaded with a fresh timestamp every time,
-   so changes to them never need a version bump in game.html. */
-(() => {
-  try {
-    ['school-life', 'school-leagues'].forEach(n => {
+    ['school-life', 'school-leagues', 'scene-stage'].forEach(n => {
       const s = document.createElement('script');
       s.src = '../scripts/tools/' + n + '.js?t=' + Date.now();
       document.body.appendChild(s);
