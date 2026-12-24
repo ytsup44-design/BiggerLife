@@ -26,12 +26,14 @@
   } catch {}
 })();
 
-/* School features live in school-life.js. It is loaded with a fresh timestamp every time,
-   so changes to it never need a version bump in game.html. */
+/* School features live in school-life.js and school-leagues.js. They are loaded with a fresh timestamp every time,
+   so changes to them never need a version bump in game.html. */
 (() => {
   try {
-    const s = document.createElement('script');
-    s.src = '../scripts/tools/school-life.js?t=' + Date.now();
-    document.body.appendChild(s);
+    ['school-life', 'school-leagues'].forEach(n => {
+      const s = document.createElement('script');
+      s.src = '../scripts/tools/' + n + '.js?t=' + Date.now();
+      document.body.appendChild(s);
+    });
   } catch {}
 })();
