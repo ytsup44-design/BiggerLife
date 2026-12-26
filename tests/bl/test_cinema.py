@@ -8,8 +8,13 @@ ARGS = {"graduate": "'I graduated from Oak School!'", "promoted": "'I was promot
 def show(make_page):
     return make_page(scenes=True)
 
+def finish(pg):
+    for _ in range(12):
+        if not pg.locator("#blCinema").count(): return
+        pg.evaluate("()=>{const c=document.getElementById('blCinema');(c?.querySelector('.bl-choices button')||c)?.click()}"); pg.wait_for_timeout(350)
+
 def test_all_scenes_play_to_the_end(show):
-    show.evaluate(PREP); show.evaluate("BL.cinema.setEnabled(false)")
+    finish(show); show.evaluate("BL.cinema.setEnabled(false)"); show.evaluate(PREP); show.wait_for_timeout(300)
     keys = show.evaluate("Object.keys(BL.moments)")
     assert len(keys) >= 18
     for k in keys:
@@ -23,14 +28,14 @@ def test_all_scenes_play_to_the_end(show):
     assert show.errors == []
 
 def test_choice_changes_the_relationship(show):
-    show.evaluate(PREP)
-    show.evaluate("BL.cinema.setEnabled(false);void BL.cinema.play({key:'lover',...BL.moments.lover(state.lovers[0])})"); show.wait_for_timeout(800)
+    finish(show); show.evaluate("BL.cinema.setEnabled(false)"); show.evaluate(PREP); show.wait_for_timeout(300)
+    show.evaluate("void BL.cinema.play({key:'lover',...BL.moments.lover(state.lovers[0])})"); show.wait_for_timeout(800)
     show.click(".bl-skip"); show.wait_for_timeout(300)
     show.get_by_text("It was fine, I guess").click(); show.wait_for_timeout(300)
     assert show.evaluate("state.lovers[0].rel") == 42
 
 def test_new_job_triggers_scene_after_popups(show):
-    show.evaluate("()=>{document.getElementById('blCinema')?.remove()}")
+    finish(show)
     show.evaluate("()=>{document.getElementById('evWrap').classList.add('open');state.job={t:'Chef',emp:'Bistro',perf:50};say('I got a job as a Chef at Bistro.')}"); show.wait_for_timeout(900)
     assert show.locator("#blCinema").count() == 0
     show.evaluate("document.getElementById('evWrap').classList.remove('open')"); show.wait_for_timeout(1200)
