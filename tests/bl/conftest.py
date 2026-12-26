@@ -33,10 +33,13 @@ def start_life(pg, url, age=24):
 @pytest.fixture
 def make_page(browser, url):
     made = []
-    def make(w=390, h=844, age=24):
+    def make(w=390, h=844, age=24, scenes=False):
         ctx = browser.new_context(viewport={"width": w, "height": h}, service_workers="block")
         ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(("http://127.0.0.1", "data:")) else r.abort())
+        if not scenes:
+            ctx.add_init_script("try{localStorage.setItem('biggerlife-scenes-off','1')}catch{}")
         pg = ctx.new_page(); pg.errors = []
+        pg.on("console", lambda m: pg.errors.append(m.text) if "[bl]" in m.text else None)
         pg.on("pageerror", lambda e: pg.errors.append(str(e)))
         start_life(pg, url, age); made.append(ctx); return pg
     yield make

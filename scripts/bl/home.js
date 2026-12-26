@@ -55,11 +55,22 @@
       art.src = `bl/room-${key}.svg`;
     }
     const outfit = BL.plainOutfit(state.wardrobe);
-    const acc = JSON.stringify([state.look, state.acc, outfit, state.age, state.gender]);
+    const mood = state.stats.Happiness < 30 ? "sad" : "happy";
+    const acc = JSON.stringify([state.look, state.acc, outfit, state.age, state.gender, mood]);
     if (acc !== drawn) {
       drawn = acc;
       const g = /^f/i.test(state.gender || "") ? "f" : "m";
-      who.replaceChildren(BL.figure({ look: state.look, g, age: state.age, outfit, seed: state.lifeId }));
+      const fig = BL.figure({ look: state.look, g, age: state.age, outfit, seed: state.lifeId, mood });
+      fig.onclick = () => {
+        fig.act(mood === "sad" ? "no" : ["wave", "jump", "nod"][Math.floor(Math.random() * 3)]);
+        const s = state.stats;
+        const t = state.age < 3 ? "Goo!" : s.Health < 30 ? "I don't feel so good..." : mood === "sad" ? "It's been a hard year." : s.Happiness > 80 ? "Life is good!" : "What should I do next?";
+        fig.querySelector(".bl-bubble")?.remove();
+        const b = BL.el("span", "bl-bubble", BL.text(t));
+        fig.append(b);
+        setTimeout(() => b.remove(), 2200);
+      };
+      who.replaceChildren(fig);
     }
     const lines = logEl.querySelectorAll("p");
     card.children[1].textContent = lines.length ? lines[lines.length - 1].textContent.replace(/\s+/g, " ").trim() : "";

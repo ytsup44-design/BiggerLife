@@ -30,6 +30,17 @@
       });
     };
   };
+  /* true while a popup, menu, close-up or cutscene has the player's attention */
+  BL.popup = () => !!document.querySelector(".notice-wrap, #evWrap.open, #jmWrap.open, #hlWrap.open, #toast.show, #picker, #tut, .ll-fl, #deathWrap.open");
+  BL.busy = () => BL.popup() || !!document.querySelector("#screen.open, #blClose:not([hidden]), #blCinema");
+  const sounds = {};
+  BL.sound = (file) => {
+    try {
+      const key = `bl_${file}`;
+      sounds[key] ||= SND[key] = new Audio(`sounds/${file}`);
+      play(key);
+    } catch {}
+  };
   const oldTab = (name) => document.querySelector(`.phone .nav .tab[data-tab="${name}"]`);
 
   const ICONS = {

@@ -11,7 +11,7 @@
           a = Object.values(state.acc).filter(Boolean).length;
         sList.innerHTML =
           '<div class="sec">Store</div>' +
-          e("market", t("cart"), "BitLife++ Marketplace", "Discover new ways to play!", CHEV, "mm-gold") +
+          e("market", t("cart"), "BiggerLife Marketplace", "Discover new ways to play!", CHEV, "mm-gold") +
           '<div class="sec">My Lives</div>' +
           e("newlife", t("bang"), "New Life", "Save this life and start a new one", DOTS) +
           e("save", t("floppy-disk"), "Save Life", "Save this life in this browser", DOTS) +
@@ -22,7 +22,7 @@
           e(
             "community",
             "emoji/1f5e3-fe0f.png",
-            "BitLife++ Community",
+            "BiggerLife Community",
             "See what other BitLife players are doing",
           ) +
           '<div class="sec">Collectibles</div>' +
@@ -447,7 +447,7 @@
             "bitlife",
             "splash/sperm0.png",
             "BitLife Mode",
-            "The classic red BitLife++ look and loading screen",
+            "The classic red look and loading screen",
             o,
           )
         );

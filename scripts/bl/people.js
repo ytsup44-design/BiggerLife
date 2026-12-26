@@ -74,7 +74,8 @@
   tree.onclick = () => openFamilyTree();
   listBtn.onclick = () => { classic = true; openRelationships(); };
 
-  const open = (p) => {
+  /* renders the game's own menu for this person */
+  const open = (P.openMenu = (p) => {
     if (p.kind === "parent") openParent(p.i);
     else if (p.kind === "fam") openRelative(p.i);
     else if (p.kind === "lover") openLover(p.i);
@@ -86,7 +87,7 @@
     }
     sSub.style.display = "none";
     screenEl.classList.add("open");
-  };
+  });
 
   const person = (p, self) => {
     const b = BL.el("button", "bl-person");
@@ -105,7 +106,9 @@
       ? { look: state.look, g, age: state.age, outfit: BL.plainOutfit(state.wardrobe), seed: state.lifeId }
       : { look: p.obj.look, g, age: p.age, seed: p.name, mood: p.rel < 25 ? "sad" : p.rel < 40 ? "angry" : "happy" });
     b.append(fig, label);
-    b.onclick = () => (self ? openProfile() : open(p));
+    b.onclick = () => (self ? openProfile() : p.kind === "ex" ? open(p) : BL.closeup.open(p, b));
+    b.fig = fig;
+    b.p = p;
     return b;
   };
 
@@ -167,6 +170,7 @@
     if (BL.current() !== "people" || classic || sTitle.textContent !== "RELATIONSHIPS" || !sList.querySelector("[data-p],[data-fam],[data-fr]")) return;
     screenEl.classList.remove("open");
     soon();
+    BL.closeup.resume();
   }).observe(sList, { childList: true });
   new MutationObserver(() => {
     if (!screenEl.classList.contains("open")) classic = false;
@@ -175,4 +179,26 @@
   for (const id of ["evWrap", "jmWrap", "toast"]) new MutationObserver(soon).observe(document.getElementById(id), { attributes: true, attributeFilter: ["class"] });
   new MutationObserver(soon).observe(document.getElementById("log"), { childList: true, subtree: true });
   addEventListener("resize", soon);
+
+  /* the yard is alive: every few seconds someone in view waves, or says something true about the two of you */
+  const lineFor = (p) => {
+    if (p.age < 3) return "Goo goo!";
+    if (p.rel < 25) return "Hmph.";
+    if (p.obj.seenAt != null && state.age - p.obj.seenAt >= 2) return "Where have you been?";
+    return p.rel > 75 ? "Hey, you!" : "Hi there.";
+  };
+  setInterval(() => {
+    if (root.hidden || document.hidden || BL.busy()) return;
+    const box = yard.getBoundingClientRect();
+    const seen = [...ground.querySelectorAll(".bl-person")].filter((b) => {
+      const r = b.getBoundingClientRect();
+      return b.p && b.p.kind !== "ex" && r.left >= box.left && r.right <= box.right;
+    });
+    const b = seen[Math.floor(Math.random() * seen.length)];
+    if (!b) return;
+    b.fig.act(b.p.rel < 25 ? "no" : "wave");
+    const bubble = BL.el("span", "bl-bubble", BL.text(lineFor(b.p)));
+    b.fig.append(bubble);
+    setTimeout(() => bubble.remove(), 2200);
+  }, 4200);
 })();

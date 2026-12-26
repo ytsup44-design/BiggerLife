@@ -9,7 +9,7 @@ def test_title_is_biggerlife(page):
 def test_work_and_town_open_old_screens(page):
     for name in ("work", "town"):
         page.click(f"#blTabs [data-bl={name}]"); page.wait_for_timeout(500)
-        assert page.evaluate("screen=document.getElementById('screen');screen.classList.contains('open')")
+        assert page.evaluate("document.getElementById('screen').classList.contains('open')")
         page.evaluate("document.getElementById('screen').classList.remove('open')")
 
 def test_money_opens_assets(page):

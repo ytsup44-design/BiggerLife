@@ -36,14 +36,6 @@ def test_dead_become_portraits(page):
     y = page.evaluate("state.birthYear")
     assert f"{y + 20 - 50} to {y + 20}" in page.inner_text(".bl-portraits")
 
-def test_tap_opens_menu_and_back_returns(page):
-    yard(page, ADD.replace("N", "2"))
-    page.click("[data-key='friend:1']"); page.wait_for_timeout(500)
-    assert page.inner_text("#sTitle") == "FRIEND"
-    page.click("#sBack"); page.wait_for_timeout(700)
-    assert not page.evaluate("document.getElementById('screen').classList.contains('open')")
-    assert page.locator("#blPeople").is_visible()
-
 def test_list_button_opens_classic(page):
     yard(page, ADD.replace("N", "2"))
     page.click(".bl-list"); page.wait_for_timeout(700)
