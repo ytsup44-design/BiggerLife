@@ -7,7 +7,7 @@
     <!-- game files live in unsorted/ for now: every relative path starts there -->
     <base href="unsorted/" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>NaBlooLife</title>
+    <title>BiggerLife</title>
     <link rel="manifest" href="../manifest.webmanifest" />
     <meta name="theme-color" content="#000000" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -60,7 +60,7 @@
             forced = !1; /* PC mode only on wide screens */
           window.PCZ = 1;
           const t = () => {
-            const on = forced || (innerWidth >= 600 && innerWidth > innerHeight * 1.15);
+            const on = false; /* BiggerLife: wide windows keep the upright phone layout */
             e.classList.toggle("pc", on);
             window.PCZ = on ? +Math.max(1, Math.min(1.6, innerHeight / 760)).toFixed(3) : 1;
             e.style.setProperty("--pcz", PCZ);
@@ -125,6 +125,7 @@
     </script>
     <link rel="stylesheet" href="../style/game.css?v=10" />
     <link rel="stylesheet" href="../style/v2.css?v=1" />
+    <link rel="stylesheet" href="../style/bl.css?v=1" />
     <style id="flNoZoom">
       /* [fix] iPhone zoom: iOS Safari zooms in when a text field with text under 16px gets focus (search bars, mod URL/code boxes)
          and on a double tap. Touch fields keep 16px text so focus never zooms, and touch actions skip the double-tap zoom. */
@@ -737,5 +738,10 @@
   <script src="../scripts/tools/fullscreen.js?v=7"></script>
   <script src="../scripts/tools/install-app.js?v=2"></script>
   <script src="../scripts/core/34-v2-ui.js?v=1"></script>
+  <script src="../scripts/bl/frame.js?v=1"></script>
+  <script src="../scripts/bl/figure.js?v=1"></script>
+  <script src="../scripts/bl/home.js?v=1"></script>
+  <script src="../scripts/bl/history.js?v=1"></script>
+  <script src="../scripts/bl/people.js?v=1"></script>
   </body>
 </html>

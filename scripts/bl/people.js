@@ -1,0 +1,178 @@
+/* BiggerLife People: everyone you know, standing in the yard. Tapping someone opens the game's own menu. */
+(() => {
+  "use strict";
+  const BL = window.BL;
+  if (!BL) return;
+  const phone = document.querySelector(".phone");
+  const screenEl = document.getElementById("screen");
+  const P = (BL.people = {});
+  let filter = "all";
+  let classic = false;
+
+  const jailed = (e) => !!(e.jail && e.jail.until > state.age);
+  const tagOf = (kind, e) => (kind === "ex" ? "Ex" : jailed(e) ? "In prison" : e.livesIn && e.livesIn !== state.country ? "Abroad" : "");
+  const entry = (kind, obj, i, age, g) => ({
+    key: `${kind}:${i}`,
+    kind,
+    obj,
+    i,
+    age,
+    g: g || "m",
+    name: `${obj.first || ""} ${obj.last || (kind === "parent" ? SURNAME : "")}`.trim(),
+    rel: kind === "ex" ? 0 : Math.max(0, Math.min(100, Number(obj.rel) || 0)),
+    tag: tagOf(kind, obj),
+  });
+  P.list = () => [
+    ...state.parents.map((o, i) => !o.dead && entry("parent", o, i, o.ageAtBirth + state.age, o.gender)),
+    ...state.family.map((o, i) => !o.dead && famOn(o) && relAge(o) >= 0 && entry("fam", o, i, relAge(o), o.g)),
+    ...state.lovers.map((o, i) => entry("lover", o, i, loverAge(o), o.g)),
+    ...state.exes.map((o, i) => !o.dead && entry("ex", o, i, loverAge(o), o.g)),
+    ...state.friends.map((o, i) => !o.dead && entry("friend", o, i, friendAge(o), o.g)),
+  ].filter(Boolean);
+  const GROUP = { family: ["parent", "fam"], love: ["lover", "ex"], friends: ["friend"] };
+
+  const root = BL.el("section");
+  root.id = "blPeople";
+  root.hidden = true;
+  const head = BL.el("header");
+  const listBtn = BL.el("button", "bl-list", "☰");
+  listBtn.type = "button";
+  listBtn.setAttribute("aria-label", "Full list");
+  head.append(BL.el("h2", "", BL.text("Your People")), listBtn);
+  const wall = BL.el("div", "bl-wall");
+  const tree = BL.el("button", "bl-tree", BL.text("Family Tree"));
+  tree.type = "button";
+  const portraits = BL.el("div", "bl-portraits");
+  wall.append(tree, portraits);
+  const yard = BL.el("div", "bl-yard");
+  const ground = BL.el("div", "bl-ground");
+  yard.append(ground);
+  const filters = BL.el("div", "bl-filters");
+  [["all", "Everyone"], ["family", "Family"], ["love", "Love"], ["friends", "Friends"]].forEach(([k, label]) => {
+    const b = BL.el("button", "", BL.text(label));
+    b.type = "button";
+    b.dataset.f = k;
+    b.onclick = () => { filter = k; render(); yard.scrollLeft = 0; };
+    filters.append(b);
+  });
+  const status = BL.el("p", "bl-status");
+  const acts = BL.el("div", "bl-acts");
+  const act = (id, label, fn) => {
+    const b = BL.el("button", "", BL.text(label));
+    b.type = "button";
+    b.dataset.act = id;
+    b.onclick = fn;
+    acts.append(b);
+    return b;
+  };
+  act("friends", "Make Friends", () => openActivities());
+  act("memories", "Memories", () => (window.FL_LW && FL_LW.openJournal ? (FL_LW.openJournal(), screenEl.classList.add("open")) : BL.history.open()));
+  const spend = act("spend", "Spend Time With All", () => spendTimeWithAll());
+  root.append(head, wall, yard, filters, status, acts);
+  phone.append(root);
+
+  tree.onclick = () => openFamilyTree();
+  listBtn.onclick = () => { classic = true; openRelationships(); };
+
+  const open = (p) => {
+    if (p.kind === "parent") openParent(p.i);
+    else if (p.kind === "fam") openRelative(p.i);
+    else if (p.kind === "lover") openLover(p.i);
+    else if (p.kind === "friend") openFriend(p.i);
+    else {
+      openExes();
+      const row = sList.querySelector(`[data-ex="${p.i}"]`);
+      row && row.click();
+    }
+    sSub.style.display = "none";
+    screenEl.classList.add("open");
+  };
+
+  const person = (p, self) => {
+    const b = BL.el("button", "bl-person");
+    b.type = "button";
+    b.dataset.key = self ? "me" : p.key;
+    const label = BL.el("span", "bl-name");
+    label.append(BL.el("b", "", self ? BL.text("You") : p.name.split(" ")[0] || "?"));
+    if (!self && p.kind !== "ex") {
+      const bar = BL.el("i", p.rel < 25 ? "low" : p.rel < 50 ? "mid" : "");
+      bar.style.setProperty("--rel", `${p.rel}%`);
+      label.append(bar);
+    }
+    if (!self && p.tag) label.append(BL.el("em", "", BL.text(p.tag)));
+    const g = self ? (/^f/i.test(state.gender || "") ? "f" : "m") : p.g;
+    const fig = BL.figure(self
+      ? { look: state.look, g, age: state.age, outfit: BL.plainOutfit(state.wardrobe), seed: state.lifeId }
+      : { look: p.obj.look, g, age: p.age, seed: p.name, mood: p.rel < 25 ? "sad" : p.rel < 40 ? "angry" : "happy" });
+    b.append(fig, label);
+    b.onclick = () => (self ? openProfile() : open(p));
+    return b;
+  };
+
+  /* Two front rows of three fill the first view, closest first. Exes go in a third row at the back. */
+  const PITCH = 118;
+  const place = (node, x, row) => {
+    node.style.left = `${x}px`;
+    node.classList.add(`row${row}`);
+    ground.append(node);
+    return x + PITCH;
+  };
+
+  const portraitList = () => [...state.parents, ...state.family].filter((e) => e.dead);
+  function render() {
+    if (root.hidden || typeof state === "undefined") return;
+    const all = P.list();
+    const shown = all.filter((p) => filter === "all" || GROUP[filter].includes(p.kind));
+    const near = shown.filter((p) => p.kind !== "ex").sort((a, b) => b.rel - a.rel);
+    const exes = shown.filter((p) => p.kind === "ex");
+    root.style.setProperty("--fh", `${Math.max(96, Math.min(196, Math.round(yard.clientHeight * 0.5)))}px`);
+    const left = Math.max(0, (yard.clientWidth - 3 * PITCH) / 2);
+    ground.replaceChildren();
+    place(person(null, true), left + PITCH, 0);
+    let width = yard.clientWidth;
+    near.forEach((p, n) => {
+      /* slots 0-4 surround you; after that, pairs continue to the right */
+      const slot = n < 5 ? [[0, 0], [0, 2], [1, 0.5], [1, 1.5], [1, 2.5]][n] : [(n - 5) % 2, 3 + Math.floor((n - 5) / 2) + ((n - 5) % 2) * 0.5];
+      const [row, col] = [slot[0], slot[1]];
+      width = Math.max(width, place(person(p), left + col * PITCH, row) + left);
+    });
+    exes.forEach((p, n) => (width = Math.max(width, place(person(p), left + (n + 0.25) * PITCH, 2))));
+    ground.style.width = `${width}px`;
+
+    portraits.replaceChildren(...portraitList().map((e) => {
+      const fig = BL.el("figure", "bl-portrait");
+      const frame = BL.el("div");
+      try { frame.append(npcFace(e.look, e.g || e.gender || "m", e.diedAge || 70, "happy", "bl-pface")); } catch {}
+      const died = state.birthYear + e.diedAt;
+      const years = Number.isFinite(died - e.diedAge) ? `${died - e.diedAge} to ${died}` : "";
+      fig.append(frame, BL.el("figcaption", "", e.first || ""), BL.el("small", "", years));
+      return fig;
+    }));
+
+    filters.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.f === filter));
+    const missed = all
+      .filter((p) => p.kind !== "ex" && p.obj.seenAt != null && state.age - p.obj.seenAt >= 2)
+      .sort((a, b) => a.obj.seenAt - b.obj.seenAt)[0];
+    status.textContent = `${all.length} ${all.length === 1 ? "person" : "people"}.` + (missed ? ` ${missed.name} has not seen you in years.` : "");
+    spend.hidden = state.age < 13;
+  }
+  const soon = BL.later(render);
+
+  BL.onChange((name) => {
+    root.hidden = name !== "people";
+    if (!root.hidden) { filter = "all"; yard.scrollLeft = 0; render(); }
+  });
+  /* The game's menus go "back" to the Relationships list. While in People, that means back to the yard. */
+  new MutationObserver(() => {
+    if (BL.current() !== "people" || classic || sTitle.textContent !== "RELATIONSHIPS" || !sList.querySelector("[data-p],[data-fam],[data-fr]")) return;
+    screenEl.classList.remove("open");
+    soon();
+  }).observe(sList, { childList: true });
+  new MutationObserver(() => {
+    if (!screenEl.classList.contains("open")) classic = false;
+    soon();
+  }).observe(screenEl, { attributes: true, attributeFilter: ["class"] });
+  for (const id of ["evWrap", "jmWrap", "toast"]) new MutationObserver(soon).observe(document.getElementById(id), { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(soon).observe(document.getElementById("log"), { childList: true, subtree: true });
+  addEventListener("resize", soon);
+})();
