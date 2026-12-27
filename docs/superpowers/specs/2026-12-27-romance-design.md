@@ -29,3 +29,27 @@ Always: adults 18+ only, never family, nothing explicit. A no costs nothing if r
 - Breakups: ways to end it, recovery, custody and money, exes who come back.
 - Old age: golden anniversary, journal of real moments, caring when ill.
 - Not picked, so left out: chance strangers, fights over text, proposals going wrong, ex at the wedding, cold feet, rival's lies, arguments about habits and money, new loss storyline.
+
+## Nightlife
+- Venues: big club, rooftop or beach bar, karaoke or live music bar, underground party. A few big nights a year.
+- Before: outfit, who comes along. Inside: dance mini-game, drinks, VIP and celebrities, meet people. Flirting = read the person, then line, dance or drink.
+- Trouble: lost phone, wallet or friends; a fight. Endings: go home with someone (both sober enough and willing), swap numbers, late food with friends.
+- Work: DJ, bartender, bouncer, or just a guest. No club ownership.
+
+## University romance (18+; a 17-year-old student gets friendships only)
+- Meet: lectures, study groups, dorm, parties, fraternities and sororities, clubs, teams.
+- People: roommate, best friend, star athlete, academic rival, professor.
+- Professor: serious risk (job loss, expulsion). Grades are never traded for romance.
+- Flirting: notes, late library, dorm games, walking them home. Dates: cheap student dates, formal ball, road trip or spring break, game day.
+- Drama: roommate walks in, two roommates like the same person, gossip page, shared classes after a breakup.
+- Studies: ignoring them hurts, studying together helps, partner pushes you. Graduation: different cities, move in, reunion years later.
+
+## In-laws (adults related by marriage only; never own, step or adoptive family)
+- Partner's sibling, cousin, divorced or widowed parent; your sibling's ex.
+- Start: slow tension, comfort after a fight, old flame, one mistake at a wedding or holiday.
+- Secrecy: hidden messages and code names, excuses to remember, a suspicious relative.
+- Found out: family dinner scene, divorce and split, together anyway, forgiven after years.
+
+## Hookups
+- Club or party, dating app, vacation, someone you know. Different personality, job, home, surprises and mornings.
+- Later: love, a regular casual thing, awkward meeting (new coworker or neighbor), they want more than you do.
