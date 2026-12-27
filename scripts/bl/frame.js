@@ -30,11 +30,38 @@
       });
     };
   };
+  /* fn runs once for every birthday of the life being played, also the first one after loading a save */
+  BL.yearly = (fn) => {
+    let age = null, life = null;
+    const look = () => {
+      if (typeof state === "undefined" || !state.lifeId) return;
+      const aged = life === state.lifeId && state.age === age + 1;
+      age = state.age; life = state.lifeId;
+      if (aged && !state.dead) fn();
+    };
+    const soon = BL.later(look);
+    ["log", "stats"].forEach((id) => new MutationObserver(soon).observe(document.getElementById(id), { childList: true }));
+    look();
+  };
   /* true while a popup, menu, close-up or cutscene has the player's attention */
   BL.popup = () => !!document.querySelector(".notice-wrap, #evWrap.open, #jmWrap.open, #hlWrap.open, #toast.show, #picker, #tut, .ll-fl, #deathWrap.open");
-  BL.busy = () => BL.popup() || !!document.querySelector("#screen.open, #blClose:not([hidden]), #blCinema");
+  BL.busy = () => BL.popup() || !!document.querySelector("#screen.open, #blClose:not([hidden]), #blCinema, .bl-sheet");
   /* locked up: outside life is out of reach */
   BL.confined = () => !!(state.prison || state.ward);
+  /* a full page of its own over the game: BL.sheet(id, title) gives the body to fill */
+  BL.sheet = (id, title, onClose) => {
+    document.getElementById(id)?.remove();
+    const root = BL.el("section", "bl-sheet"), head = BL.el("header"), x = BL.el("button", "bl-pback", "✕"), body = BL.el("div", "bl-sbody");
+    root.id = id;
+    x.type = "button";
+    x.setAttribute("aria-label", BL.text("Close"));
+    const close = () => { root.remove(); onClose && onClose(); };
+    x.onclick = close;
+    head.append(x, BL.el("h2", "", BL.text(title)));
+    root.append(head, body);
+    phone.append(root);
+    return { root, head, body, close };
+  };
   const sounds = {};
   BL.sound = (file) => {
     try {

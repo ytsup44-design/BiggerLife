@@ -15,7 +15,10 @@
   const PAJAMAS = ["#7f9fd1", "#c98bb0", "#7fb59a", "#b79bd6", "#d6a86f"];
 
   /* A beat: { who, say, act, mood, face, cam, bg, near, pose, duo, hide, fade, hearts, sound, music, air, run }
-     or a question in the middle: { ask, reply: [{ label, tone, run, then: beat }] }.
+     under: true hides them under a moving blanket (pose bed) until under: false.
+     swap: [place, person or null] lets someone walk in or leave. silent: nothing is shown, only its changes and run happen. game: async ({root, world, actors, stop}) plays a small game; it is skipped when fast-forwarding.
+     Beats may be added to the list while it plays, so an evening can grow from the choices made in it.
+     or a question in the middle: { ask, reply: [{ label, tone, run, then: beat or beats }] }.
      pose: stand, table, sofa, bed, walk. It stays until another beat changes it; so do bg, music and air. */
   async function play(scene) {
     if (scene.intro) await scene.intro();
@@ -50,10 +53,10 @@
     root.oncontextmenu = (e) => e.preventDefault();
     root.onclick = () => { if (held) { held = false; return; } tap(); };
 
-    const actors = scene.cast.map((p, i) => {
+    const enter = (p, i) => {
       const f = BL.figure({ ...p, seed: p.seed || p.name || i });
       const spot = BL.el("div", "bl-actor");
-      const x = p.x != null ? p.x : scene.cast.length === 1 ? 50 : 28 + (44 / (scene.cast.length - 1)) * i;
+      const x = p.x != null ? p.x : scene.cast.length === 1 ? 50 : 28 + (44 / Math.max(1, scene.cast.length - 1)) * i;
       spot.style.left = `${x}%`;
       spot.append(f);
       cast.append(spot);
@@ -62,14 +65,15 @@
         spot.animate([{ transform: `translateX(${x < 50 ? "-60vw" : "60vw"})` }, { transform: "none" }], { duration: 900, easing: "ease-out" });
       }
       return { f, x, name: p.name, p, spot, seed: p.seed || p.name || i };
-    });
+    };
+    const actors = scene.cast.map(enter);
     const camera = (who) => {
       const a = who == null || scene.pov ? null : actors[who];
       world.style.setProperty("--cz", a ? 1.28 : 1);
       world.style.setProperty("--cx", a ? `${(50 - a.x) * 0.9}%` : "0%");
     };
     const dress = (a, i) => {
-      if (a.pajamas) return;
+      if (!a || a.pajamas) return;
       a.pajamas = true;
       const color = PAJAMAS[(String(a.seed).length + i * 2) % PAJAMAS.length];
       const f = BL.figure({ ...a.p, seed: a.seed, outfit: { top: { color }, bottom: { color } } });
@@ -94,7 +98,7 @@
       const a = who != null && actors[who];
       if (a) box.append(BL.el("b", "", a.name));
       /* short lines float over the speaker; the bar keeps them for screen readers */
-      const float = a && line.length <= 46 && !cast.hidden && !scene.pov;
+      const float = a && line.length <= 46 && !cast.hidden && !scene.pov && !world.classList.contains("under");
       if (float) a.spot.append(BL.el("span", `bl-bubble say${a.x < 40 ? " left" : a.x > 60 ? " right" : ""}`, line));
       box.append(BL.el("p", float ? "bl-sr" : "", line), BL.el("i", "", BL.text("Tap to continue")));
       if (a && BL.audio) BL.audio.blip(a.seed, line);
@@ -103,12 +107,19 @@
       if (b.bg) far.src = `bl/scene-${b.bg}.svg`;
       if (b.near) near.src = `bl/near-${b.near}.svg`;
       if (b.pose && b.pose !== pose) setPose(b.pose);
+      if (b.swap) {
+        const [i, p] = b.swap;
+        if (actors[i]) actors[i].spot.remove();
+        actors[i] = p ? enter(p, i) : null;
+      }
+      /* under: they are under the blanket until a beat says otherwise */
+      if (b.under != null || (b.pose && b.pose !== "bed")) world.classList.toggle("under", !!b.under);
       cast.hidden = !!b.hide;
       behind.style.visibility = front.style.visibility = b.hide ? "hidden" : "";
       cast.dataset.duo = b.duo || "";
       root.classList.toggle("dark", !!b.fade);
       if (BL.audio) { b.music && BL.audio.music(b.music); b.air && BL.audio.air(b.air); }
-      if (b.pose === "walk") actors.forEach((a) => a.f.act("walk", 0));
+      if (b.pose === "walk") actors.forEach((a) => a && a.f.act("walk", 0));
       try { b.run && b.run(); } catch (e) { console.warn("[bl] beat", e); }
     };
     const beat = async (b) => {
@@ -154,7 +165,17 @@
           set(b);
           camera(null);
           const o = await choose(b.ask || "What do you say?", b.reply);
-          if (o.then) await beat(o.then);
+          for (const t of [].concat(o.then || [])) await beat(t);
+        } else if (b.silent) set(b);
+        else if (b.game) {
+          set(b);
+          camera(null);
+          if (!over) {
+            box.replaceChildren(BL.el("p", "", BL.text(b.say || "")));
+            letGo();
+            await b.game({ root, world, actors, stop: (f) => (advance = f) });
+            advance = null;
+          }
         } else if (over) set(b);
         else await beat(b);
       }
@@ -185,7 +206,7 @@
     if (running) return;
     running = true;
     while (queue.length) {
-      while (BL.popup() || document.querySelector("#screen.open, #blClose:not([hidden])")) await sleep(300);
+      while (BL.popup() || document.querySelector("#screen.open, #blClose:not([hidden]), .bl-sheet, #blPhone")) await sleep(300);
       const s = queue.shift();
       if (!s || state.dead || state.lifeId !== s.life) continue;
       try { await play(s); } catch (e) { console.warn("[bl] scene", e); document.getElementById("blCinema")?.remove(); }

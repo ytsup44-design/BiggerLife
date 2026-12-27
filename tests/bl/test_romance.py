@@ -18,13 +18,21 @@ def test_lines_file():
     f = pathlib.Path(__file__).with_name("check_love_lines.mjs")
     assert subprocess.run(["node", str(f)], capture_output=True).returncode == 0
 
+def test_bed_lines_file():
+    f = pathlib.Path(__file__).with_name("check_bed_lines.mjs")
+    assert subprocess.run(["node", str(f)], capture_output=True).returncode == 0
+
+def test_bed_words_fit_the_couple_and_the_place(life):
+    t = life.evaluate("""()=>{const out=[];for(let i=0;i<60;i++){const p=who('Fred');p.obj.intimate=true;const s=BL.love.scene(p,{place:'yacht',touches:[],outfit:'casual',safe:true});s.beats.forEach(b=>b.reply?b.reply.forEach(x=>[].concat(x.then||[]).forEach(t=>out.push(t.say))):out.push(b.say))}return out.join('\\n').toLowerCase()}""")
+    for w in ("love you", "stairs", "neighbor", "candle", "undefined"): assert w not in t, w
+
 def test_no_line_repeats_until_pool_is_used(life):
     r = life.evaluate("()=>{const n=BL_LOVE_LINES['enter.lover'].length;const a=[];for(let i=0;i<n;i++)a.push(BL.romance.pick('enter.lover'));return [n,new Set(a).size]}")
     assert r[0] == r[1]
 
 def test_old_era_has_no_modern_words(life):
     text = life.evaluate("""()=>{const was=BL.romance.old;state.era='1800s';if(!isOldEra())return 'NOERA';const out=[];for(let i=0;i<25;i++){const p=who('Lina');p.obj.intimate=i%2;
-      out.push(...BL.love.scene(p,{place:'home',touches:['music'],outfit:'cozy',safe:true}).beats.flatMap(b=>b.reply?b.reply.flatMap(x=>[x.label,x.then.say]):[b.say]))}return out.join('\\n')}""")
+      out.push(...BL.love.scene(p,{place:'home',touches:['music'],outfit:'cozy',safe:true}).beats.flatMap(b=>b.reply?b.reply.flatMap(x=>[x.label,...[].concat(x.then||[]).map(t=>t.say)]):[b.say]))}return out.join('\\n')}""")
     assert text != "NOERA"
     for w in ("phone", "playlist", "movie", "text me", "email", "taxi"): assert w not in text.lower(), w
 
@@ -32,8 +40,16 @@ def test_big_night_is_long_and_normal_night_short(life):
     n = life.evaluate("""()=>{const plan={place:'home',touches:[],outfit:'casual',safe:true};const p=who('Lina');const cnt=()=>{const a=[];for(let i=0;i<20;i++){const b=BL.love.scene(p,{...plan}).beats;a.push([b.length,b.filter(x=>x.reply).length])}return a};
       p.obj.intimate=false;const big=cnt();p.obj.intimate=true;p.obj.lovedAt=state.age;const small=cnt();return [big,small]}""")
     big, small = n
-    assert all(14 <= b[0] <= 30 and b[1] >= 3 for b in big), big
-    assert all(8 <= s[0] <= 18 and s[1] >= 1 for s in small), small
+    assert all(14 <= b[0] <= 22 and b[1] >= 3 for b in big), big
+    assert all(12 <= s[0] <= 19 and s[1] >= 3 for s in small), small
+
+def test_bed_order_one_line_kiss_bed_blanket_after(life):
+    r = life.evaluate("""()=>{const bad=[];for(let i=0;i<60;i++){const p=who(['Lina','Fred','Exie'][i%3]);p.obj.intimate=i%2;const plan={place:i%4?'home':'theirs',touches:i%5?[]:['dinner'],outfit:'casual',safe:true};const b=BL.love.scene(p,plan).beats;
+      const kiss=b.findIndex(x=>x.duo==='kiss'),bed=b.findIndex(x=>x.pose==='bed'),un=b.findIndex(x=>x.under===true),out=b.findIndex((x,j)=>j>un&&x.under===false);
+      const home=b.findIndex(x=>x.pose==='stand');if(kiss-home!==1)bad.push('talk before the kiss '+(kiss-home));if(i%5&&home!==0)bad.push('intro');
+      if(!(kiss<bed&&bed<un&&un<out))bad.push('order '+[kiss,bed,un,out]);if(un-bed!==4)bad.push('bed talk '+(un-bed));if(b.slice(un,out).filter(x=>x.reply).length!==1)bad.push('one choice during');
+      if(b.slice(out).filter(x=>x.say).length<3)bad.push('after');if(b.some(x=>!x.reply&&!x.say))bad.push('empty');if(plan.morning!==!(i%2))bad.push('morning')}return bad}""")
+    assert r == []
 
 def test_every_place_plays(life):
     life.evaluate("localStorage.removeItem('biggerlife-scenes-off');BL.cinema.queue=()=>{}")

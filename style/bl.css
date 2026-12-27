@@ -392,3 +392,60 @@
 [data-duo=wall] .bl-me .arm-r { transform: rotate(-158deg); } [data-duo=wall] .bl-me .bl-body { transform: perspective(520px) rotateY(24deg); transition: transform .4s; }
 [data-duo=hair] .bl-me { transform: translateX(8%) rotate(3deg); z-index: 2; } [data-duo=hair] .bl-fig:not(.bl-me) { transform: translateX(-8%) rotate(-5deg); }
 [data-duo=hair] .bl-me .arm-r { transform: rotate(-146deg); }
+
+/* ---- full pages: night out, dating app, arrangements ---- */
+.bl-sheet { position: absolute; inset: 0; z-index: 24; display: flex; flex-direction: column; background: linear-gradient(#1a1440, #0d1026); color: #fff; padding-top: env(safe-area-inset-top); animation: bl-fade .25s; }
+.bl-sheet header { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 8px; } .bl-sheet h2 { margin: 0; font-size: 21px; }
+.bl-sbody { flex: 1; min-height: 0; overflow-y: auto; padding: 0 14px calc(18px + env(safe-area-inset-bottom)); }
+.bl-sbody h3 { margin: 14px 0 8px; font-size: calc(16px * var(--bl-fs, 1)); color: #ffd98a; }
+.bl-hint { margin: 8px 0; text-align: center; font-size: calc(14px * var(--bl-fs, 1)); color: #c3c9ea; } .bl-hint.big { font-size: 17px; padding: 40px 10px; }
+.bl-venues { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bl-venues button { height: clamp(96px, 17vh, 142px); border: 3px solid #ffffff2b; border-radius: 16px; background-size: cover; background-position: 50% 45%; color: #fff; font: inherit; text-align: left; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px 10px; cursor: pointer; box-shadow: 0 6px 0 #0006; }
+.bl-venues b { font-size: 15px; } .bl-venues span { font-size: 13px; color: #ffe9a8; } .bl-venues button:disabled { filter: grayscale(.8) brightness(.6); }
+.bl-venues button.on { border-color: #ffd257; box-shadow: 0 6px 0 #0006, 0 0 18px #ffd25788; }
+.bl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.bl-chips button, .bl-plain, .bl-apptabs button { min-height: 44px; padding: 0 14px; border: 2px solid #ffffff3a; border-radius: 22px; background: #ffffff14; color: #fff; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+.bl-chips button.on, .bl-apptabs button.on { background: #ffd257; border-color: #ffd257; color: #2a1c05; }
+.bl-mates { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; }
+.bl-mates button { flex: none; width: 74px; min-height: 92px; border: 3px solid #ffffff2b; border-radius: 16px; background: #ffffff12; color: #fff; font: inherit; font-size: 12px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px; cursor: pointer; }
+.bl-mates button.on { border-color: #ffd257; background: #ffd25726; } .bl-mates span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .bl-mates i { font-style: normal; font-size: 30px; color: #ffd257; }
+.bl-mface { width: 52px !important; height: 52px !important; flex: none; } .bl-bigface { width: 112px !important; height: 112px !important; flex: none; }
+.bl-go, .bl-shift { display: block; width: 100%; min-height: 54px; margin-top: 12px; border: 0; border-radius: 16px; background: linear-gradient(#fff8, #fff0 48%, #0000 52%, #0002) #f4b52e; color: #2a1c05; font: inherit; font-weight: 900; font-size: 18px; box-shadow: inset 0 2px 0 #fffa, 0 5px 0 #9a6710, 0 10px 18px #0006; cursor: pointer; }
+.bl-shift { background-color: #7a5cff; color: #fff; box-shadow: inset 0 2px 0 #fff6, 0 5px 0 #4a34a8; } .bl-go:active, .bl-shift:active { transform: translateY(4px); box-shadow: none; }
+.bl-go:disabled, .bl-shift:disabled { background: #5b6080; color: #c9cde0; box-shadow: none; } .bl-plain { display: block; margin: 12px auto 0; }
+/* rhythm and recipe games */
+.bl-beat { position: absolute; inset: 60px 0 auto 0; height: 58%; z-index: 9; border: 0; background: none; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; color: #fff; font: inherit; }
+.bl-beat::before { content: ""; position: absolute; left: 50%; top: 40%; width: 104px; height: 104px; margin: -52px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #fff, #ff7ac0 38%, #a4216c); box-shadow: 0 10px 26px #000a, inset 0 -8px 14px #0004; }
+.bl-beat i { position: absolute; left: 50%; top: 40%; width: 112px; height: 112px; margin: -56px; border-radius: 50%; border: 6px solid #ffd257; box-sizing: border-box; box-shadow: 0 0 16px #ffd257aa; will-change: transform; }
+.bl-beat.hit::before { animation: bl-thump .22s; } @keyframes bl-thump { 40% { transform: scale(1.14); } }
+.bl-beat b { position: absolute; left: 0; right: 0; top: calc(40% + 84px); font-size: 24px; text-shadow: 0 2px 8px #000; } .bl-beat span { position: absolute; left: 0; right: 0; top: 4px; display: flex; justify-content: center; gap: 7px; }
+.bl-beat u { width: 14px; height: 14px; border-radius: 50%; background: #fff4; border: 2px solid #fff8; } .bl-beat u.best { background: #ffd257; } .bl-beat u.good { background: #6ee48c; } .bl-beat u.miss { background: #d9483b; }
+.bl-recipe { position: absolute; left: 0; right: 0; top: 74px; z-index: 9; text-align: center; } .bl-recipe b { display: inline-flex; align-items: center; justify-content: center; min-width: 120px; min-height: 104px; padding: 0 16px; border-radius: 24px; background: #0d1838e0; font-size: 46px; color: #ffd257; }
+.bl-recipe b.pop { animation: bl-thump .3s; } .bl-recipe div { display: flex; justify-content: center; gap: 8px; margin-top: 16px; padding: 0 8px; } .bl-recipe button { flex: 1; max-width: 68px; aspect-ratio: 1; border: 0; border-radius: 18px; font-size: 30px; background: linear-gradient(#fff, #d5dff2); box-shadow: 0 5px 0 #7484a8; cursor: pointer; } .bl-recipe button:active { transform: translateY(4px); box-shadow: none; }
+/* dating app */
+#blApp { background: linear-gradient(#ff6f91, #c43b77 40%, #6a2466); } #blAppBody { display: flex; flex-direction: column; }
+.bl-apptabs { display: flex; justify-content: center; gap: 8px; padding: 4px 0 10px; } .bl-photo { display: flex; justify-content: center; align-items: flex-end; height: 40vh; max-height: 330px; border-radius: 18px; background: radial-gradient(circle at 50% 30%, #fff6da, #f7b6c9); overflow: hidden; } .bl-photo .bl-fig { height: 150%; align-self: flex-start; margin-top: 8px; }
+.bl-photo .bl-bigface { align-self: center; } .bl-photo:has(.bl-bigface) { height: 150px; }
+.bl-profile { background: #fff; color: #2b1c33; border-radius: 22px; padding: 10px 10px 14px; box-shadow: 0 12px 30px #0006; touch-action: pan-y; transition: transform .25s, opacity .25s; user-select: none; -webkit-user-select: none; }
+.bl-profile h4 { margin: 10px 6px 0; font-size: 22px; } .bl-profile small { margin: 0 6px; color: #7a6384; font-size: 13px; } .bl-profile p { margin: 8px 6px 0; font-size: calc(15px * var(--bl-fs, 1)); line-height: 1.35; } .bl-profile em { display: inline-block; margin: 10px 6px 0; padding: 5px 12px; border-radius: 14px; background: #ffe3ec; color: #a4215c; font-style: normal; font-weight: 800; font-size: 13px; }
+.bl-profile.no { transform: translateX(-120%) rotate(-16deg) !important; opacity: 0; } .bl-profile.yes { transform: translateX(120%) rotate(16deg) !important; opacity: 0; } .bl-profile.star { transform: translateY(-110%) !important; opacity: 0; }
+.bl-swipe { display: flex; justify-content: center; gap: 22px; margin-top: 14px; } .bl-swipe button { width: 64px; height: 64px; border: 0; border-radius: 50%; background: linear-gradient(#fff, #f1e4ec); font-size: 28px; box-shadow: 0 5px 0 #8f2f61, 0 10px 18px #0005; cursor: pointer; } .bl-swipe .no { color: #d9483b; } .bl-swipe .star { color: #3a78c8; } .bl-swipe .yes { color: #e0427a; }
+.bl-match { position: relative; text-align: center; padding: 40px 10px; } .bl-match h3 { font-size: 34px; color: #fff; } .bl-match > div { display: flex; justify-content: center; gap: 12px; }
+.bl-mybio { min-height: 40px; text-align: center; font-weight: 700; } #blAppBody .bl-chat { background: #fff5f8; border-radius: 16px 16px 0 0; min-height: 120px; color: #2b1c33; } #blAppBody .bl-keys { border-radius: 0 0 16px 16px; background: #f6d5e1; } #blAppBody .bl-keys button { color: #a4215c; padding: 6px; } #blAppBody .bl-keys .hot { background: #e0427a; color: #fff; }
+.bl-chathead { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; } .bl-chathead button { width: 44px; height: 44px; border: 0; background: none; color: #fff; font-size: 26px; } #blAppBody .bl-threads { border-radius: 16px; background: #fff; color: #2b1c33; }
+/* arrangements */
+.bl-dealtop { display: flex; align-items: center; gap: 12px; padding: 6px 0; } .bl-dealsay { flex: 1; margin: 0; padding: 12px 14px; border-radius: 18px 18px 18px 4px; background: #fff; color: #1d2b4a; font-weight: 700; line-height: 1.35; }
+.bl-step { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 8px; border-radius: 16px; background: #ffffff14; } .bl-step > div { flex: 1; text-align: center; } .bl-step small { display: block; color: #c3c9ea; } .bl-step b { font-size: 16px; }
+.bl-step button { width: 48px; height: 48px; border: 0; border-radius: 14px; background: linear-gradient(#fff, #d5dff2); font-size: 26px; font-weight: 900; color: #1f4f9c; box-shadow: 0 4px 0 #7484a8; cursor: pointer; } .bl-step button:disabled { opacity: .35; } #blDeal .bl-spark { margin: 14px 0; }  #blDeal .bl-spark span { color: #ffc4d8; }
+.bl-world.flash .bl-far { filter: brightness(1.25) saturate(1.3); } .bl-far { transition: filter .15s; }
+@media (prefers-reduced-motion: reduce) { .bl-world.flash .bl-far { filter: none; } }
+
+/* ---- under the blanket ---- */
+.bl-world[data-pose=bed] .bl-actor { transition: transform .5s ease-in; }
+.bl-world.under .bl-actor { transform: translateY(78%); }
+.bl-world.under .bl-front { animation: bl-blanket 1.15s ease-in-out infinite; transform-origin: 50% 100%; }
+.bl-world.under::before { content: ""; z-index: 5; position: absolute; left: 5%; right: 9%; bottom: 17%; height: 27%; border-radius: 44% 56% 0 0 / 74% 62% 0 0; background: radial-gradient(ellipse at 30% 26%, #fff4, #0000 40%), radial-gradient(ellipse at 72% 60%, #0002, #0000 46%), radial-gradient(circle, #7d99d1 0 5px, #0000 5.5px) 12px 26px / 62px 56px, #5878b8; -webkit-mask: linear-gradient(#000 62%, #0000 96%); mask: linear-gradient(#000 62%, #0000 96%); animation: bl-lump 1.15s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes bl-blanket { 0%, 100% { transform: scale(1.02, 1); } 50% { transform: scale(1.02, 1.025) translateX(.5%); } }
+@keyframes bl-lump { 0%, 100% { transform: translateX(-3%) scale(1, .94); } 50% { transform: translateX(3%) scale(1.03, 1.05); } }
+@media (prefers-reduced-motion: reduce) { .bl-world.under .bl-front, .bl-world.under::before { animation: none; } }
+.bl-talk > b { display: block; margin-bottom: 4px; }

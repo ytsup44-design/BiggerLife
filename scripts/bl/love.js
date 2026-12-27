@@ -38,6 +38,7 @@
     (plan.touches || []).forEach((k) => (c += TOUCHES[k][2] * (t.includes(TOUCHES[k][3]) || l.like.touch === k ? 2 : 1)));
     if (l.like.place === plan.place) c += 0.08;
     if (l.like.outfit === plan.outfit) c += 0.06;
+    if (l.fwb || p.obj.blFun) c += 0.35;
     if (p.kind !== "lover") c += ((state.stats.Looks || 50) - 50) / 300;
     if (p.obj.married && p.kind !== "lover") c -= 0.35;
     if (["tired", "work", "exams"].includes(BL.bonds.circumstance(p))) c -= 0.12;
@@ -68,68 +69,98 @@
   };
   V.big = (kind) => kind !== "again";
 
+  /* One flirty line and a kiss, talk in bed, the blanket, and talk when it's over. Only dinner or drinks come with conversation first.
+     Words are in bed-lines.js, sorted by how somebody flirts: teasing, bossy, needy or sweet. */
+  const BED = (k) => (window.BL_BED_LINES || {})[k];
+  V.style = (p) => {
+    const shy = R.model(p).conf === "shy", x = Math.random();
+    return shy ? (x < 0.4 ? "sweet" : x < 0.75 ? "needy" : x < 0.92 ? "tease" : "bossy") : x < 0.42 ? "tease" : x < 0.78 ? "bossy" : x < 0.92 ? "needy" : "sweet";
+  };
+  V.MOVES = { neck: ["Kiss their neck", "sweet"], whisper: ["Whisper what you want", "bold"], ontop: ["Pull them on top of you", "bold"], wait: ["Tease them and make them wait", "tease"] };
   V.scene = (p, plan) => {
     const v = S.voice(p), kind = V.occasion(p, plan), big = V.big(kind), l = R.model(p), o = p.obj, old = R.old(), place = PLACES[plan.place];
-    const L = (key) => R.fill(R.pick(key), p);
+    const L = (key) => R.fill(R.pick(key), p), touches = plan.touches || [];
+    /* words that only suit some couples and some places */
+    const odd = (t) => (p.kind !== "lover" && /love you|my love|creaky|years|marr/i.test(t)) || (!["home", "theirs"].includes(plan.place) && /stair|hallway|neighbo|\bcat\b|roof|garden|street|key|chess|house/i.test(t)) || (!touches.includes("dinner") && /dinner|soup|guest/i.test(t)) || (!touches.includes("candles") && /candle/i.test(t));
+    const B = (key) => { let t = ""; for (let i = 0; i < 12; i++) { t = R.pick(`bed.${key}`, BED(key) || []); if (!odd(t)) break; } return R.fill(t, p); };
+    /* someone you met out there has a home and words of their own */
+    const W = BL.meet && o.blWho ? BL.meet.lines(p, plan) : null;
+    const room = W && plan.place === "theirs" ? W.bg : place[3](), bed = !place[7];
     const wear = (OUTFITS[plan.outfit] || OUTFITS.casual)[1] || BL.plainOutfit(state.wardrobe);
     const me = { look: state.look, g: /^f/i.test(state.gender || "") ? "f" : "m", age: state.age, name: BL.text("You"), outfit: wear, seed: state.lifeId, x: 30 };
     const them = { look: o.look, g: p.g, age: p.age, name: o.first, seed: p.name, x: 70 };
-    const soft = l.conf === "shy" ? "shy" : "talk", glow = l.conf === "shy" ? "blush" : "laugh";
-    const own = () => L(R.pick("coin", ["a", "b", "c"]) === "a" ? `voice.${l.conf}` : Math.random() < 0.5 ? `voice.${l.style}` : `trait.${BL.bonds.model(p).traits[Math.floor(Math.random() * 2)]}`);
-    const age = p.age < 30 ? "young" : p.age < 50 ? "mid" : p.age < 70 ? "mature" : "old";
+    const glow = l.conf === "shy" ? "blush" : "laugh", soft = l.conf === "shy" ? "shy" : "talk";
     const line = (say, more = {}) => ({ who: 1, say, act: soft, ...more });
+    const mine = (say, more = {}) => ({ who: 0, say, act: "talk", ...more });
     const tell = (say, more = {}) => ({ who: null, say, cam: "wide", ...more });
-    const beats = [];
-    const add = (...b) => beats.push(...b.filter((x) => x && (x.reply || x.say)));
-    const touches = plan.touches || [];
+    const beats = [], put = (list, ...b) => list.push(...b.filter((x) => x && (x.reply || x.say || x.silent)));
+    const add = (...b) => put(beats, ...b);
+    const style = () => V.style(p);
+    plan.morning = kind === "first" || p.kind === "new";
 
-    /* arriving */
-    if (touches.includes("dinner") || touches.includes("drinks")) add(tell(touches.includes("dinner") ? "Dinner first. Neither of you looks at the menu for long." : "One drink each. The good glasses.", { bg: "restaurant", pose: "table", music: "dinner" }), line(own(), { act: "talk" }), big && R.reply(p, "compliment"));
-    add(tell(kind === "makeup" ? "You both start to say sorry at the same time." : big ? "You close the door behind you. Neither of you says anything for a second." : "The evening gets quiet, in a good way.", { bg: place[3](), pose: "stand", music: "tender", air: place[5] || (Math.random() < 0.4 ? "rain" : "") }));
-    add(line(L(`place.${place[4]()}`), { act: "talk" }));
-    if (plan.outfit === "dressy" || l.like.outfit === plan.outfit) add(line(l.conf === "shy" ? "You look... wow. I had a sentence ready." : "Turn around once. Slowly. Yes. Good choice.", { face: glow }));
-    if (big) add(R.reply(p, "room"), line(L(old ? "old.enter" : `enter.${v}`)));
-    else add(line(L(old ? "old.enter" : `enter.${v}`)));
-    if (touches.includes("music") || big) add(R.reply(p, "music", old ? "A fiddle plays down the street. You say..." : "You turn the lights down and put on some music. You say..."));
-    if (touches.includes("massage")) add(tell(`You rub ${o.first}'s shoulders until they finally drop.`, { pose: "sofa" }), line("Right there. How did you know?", { face: "sleepy" }));
-    add(kind !== "again" ? line(L(kind)) : null);
-    if (big) {
-      add(kind === "first" ? R.reply(p, "nerves") : line(L(`age.${age}`)));
-      if (kind !== "first") add(line(L("sweet.met")));
-      if (p.kind === "lover" && !o.blSaidLove && o.rel >= 75 && kind !== "makeup") add(line(L("sweet.ily"), { face: "blush", hearts: 4, run: () => { o.blSaidLove = true; BL.remember(p, "They said \"I love you\""); } }), R.reply(p, "iloveyou"));
-    }
-    add(line(L("sweet.comfort"), { pose: "stand" }), !big && R.reply(p, "comfort"));
+    /* dinner or drinks: the only place for a conversation first */
+    if (touches.includes("dinner") || touches.includes("drinks")) add(tell(touches.includes("dinner") ? "Dinner first. Neither of you looks at the menu for long." : "One drink each. The good glasses.", { bg: "restaurant", pose: "table", music: "dinner" }), line(L(`voice.${l.conf}`), { act: "talk" }), R.reply(p, "compliment"));
+
+    /* through the door: one line, one kiss */
+    const mood = [touches.includes("candles") && "Candles everywhere.", touches.includes("music") && "Their song is playing.", touches.includes("flowers") && "Petals on the floor.", touches.includes("massage") && "Your hands find the knot in their shoulders first."].filter(Boolean).join(" ");
+    const enter = kind === "makeup" || kind === "baby" || (kind === "anniversary" && Math.random() < 0.6) ? L(kind) : W && kind === "first" && W.home ? W.home : B(`arrive.${style()}`);
+    add(line(enter, { bg: room, pose: "stand", music: "tender", air: place[5] || (Math.random() < 0.35 ? "rain" : ""), face: glow }));
 
     if (plan.interrupted) {
       add(tell(place[7] ? L("risky.caught") : old ? "Someone pounds on the front door. Your uncle, with a lost horse." : L("funny.phone"), { sound: place[7] ? "stall-door.mp3" : "" }), line("Ha! Okay. The universe says no. Come here, let's just laugh about it.", { act: "cheer", face: "laugh" }));
-      return { key: "makelove", title: BL.text("Bad timing"), bg: beats[0].bg || place[3](), near: "in", cast: [me, them], beats, lastBg: place[3]() };
+      return { key: "makelove", title: BL.text("Bad timing"), bg: beats[0].bg, pose: beats[0].pose, near: "in", cast: [me, them], beats, lastBg: room };
     }
+    add(tell(`${mood} You kiss ${o.first}. The rest of the room goes away.`.trim(), { duo: "kiss", hearts: 7, sound: "a16_sndHarp.wav" }));
 
-    add(tell(`You kiss ${o.first}. The rest of the room goes away.`, { duo: "kiss", hearts: 7, sound: "a16_sndHarp.wav" }));
-    add(line(L(old ? "old.during" : `during.${v}`), { face: glow }));
-    if (Math.random() < (big ? 0.7 : 0.35)) { const f = old ? "giggles" : R.pick("funny", ["zipper", "giggles", "phone"]); add(line(L(`funny.${f}`), { act: "cheer", face: "laugh" })); }
-    add(tell("The door closes.", { bg: "door", hide: true, sound: "door-open.mp3", pose: "stand" }), tell(L(old ? "hint.old" : "hint.modern"), { hide: true, hearts: 8 }), tell("...", { hide: true, fade: true }));
-    if (place[7]) add(line(L("risky.thrill"), { bg: place[3](), act: "cheer", face: "laugh" }));
+    /* in bed, before */
+    const lie = bed ? { bg: room, pose: "bed" } : {};
+    add(line((W && kind === "first" && W.room) || B(`talk.${style()}`), { ...lie, act: "nod", face: glow }));
+    add(mine(B(`you.${style()}`), { face: "blush" }));
+    add(line(big ? B("sure") : B(`talk.${style()}`), { act: "nod", face: "blush" }));
+    add({ ask: big ? "Your move." : "You...", reply: Object.entries(V.MOVES).map(([k, [label, tone]]) => ({ label, tone, run: () => { R.add(p, R.fits(p, tone) ? 5 : 2); R.tried(p, `move:${k}`); }, then: [tell(B(`${k}.do`), { hearts: 3 }), line(B(`${k}.say`), { act: "nod", face: glow, hearts: 3 })] })) });
 
-    /* under the blanket */
-    if (!place[7] && (big || Math.random() < 0.4)) {
-      const topics = p.kind === "lover" || kind === "makeup" ? ["secret", "future", "howwas", "joke"] : ["howwas", "joke", "secret"];
-      const a = R.pick("pillow", topics), b = R.pick("pillow", topics);
-      add(line(L(`pillow.${a}`), { bg: place[3](), pose: "bed", act: "nod", face: "blush" }), R.reply(p, a, "Under the blanket, you say..."));
-      if (big) add(line(L(`pillow.${b}`), { act: "nod" }));
-      add(line(R.pick("goodnight", ["Five more minutes of this. Then sleep.", "Goodnight, you.", "Don't let go when you fall asleep.", "Shh. Listen. Nothing. It's perfect.", "Your feet are freezing. Stay anyway."]), { act: "nod", face: "sleepy" }), tell("...", { fade: true }));
+    /* during: a moving blanket, hearts, and what they say */
+    const on = bed ? { under: true } : plan.place === "office" ? { bg: "door", hide: true } : { hide: true };
+    const during = (n, more = {}) => {
+      const list = [];
+      put(list, tell(bed ? B("narrate") : L(old ? "hint.old" : "hint.modern"), { ...on, hearts: 6, ...more }));
+      for (let i = 0; i < n; i++) put(list, line(B(`during.${style()}`), { hearts: 5 }));
+      return list;
+    };
+    add(...during(big ? 2 : 1));
+    add({ ask: "Do you...", reply: [["slow", "Slow it right down", "sweet"], ["tease", "Tease them a little", "tease"], ["lead", "Take the lead", "bold"]].map(([k, label, tone]) => ({ label, tone, run: () => { const n = R.fits(p, tone); R.add(p, n ? 5 : 2); o.rel = cl(o.rel + (n ? 1 : 0)); }, then: line(B(`${k}.say`), { hearts: 6 }) })) });
+    add(line(B(`during.${style()}`), { hearts: 8 }), Math.random() < 0.6 && tell(B("narrate"), { hearts: 9 }));
+    if (Math.random() < 0.22) add(line(L(old ? "funny.giggles" : `funny.${R.pick("funny", ["giggles", "phone"])}`), { act: "cheer", face: "laugh" }));
+
+    /* after */
+    const off = bed ? { under: false, bg: room, pose: "bed" } : { hide: false, bg: room };
+    add(tell(bed ? "You both fall back onto the pillows." : "You fix your clothes and try to look normal. It isn't working.", { ...off, hearts: 3 }), line(B("breath"), { act: "cheer", face: "laugh" }));
+    if (place[7]) add(line(L("risky.thrill"), { act: "cheer", face: "laugh" }));
+    if (big || Math.random() < 0.5) {
+      const r = [0, 1, 2].map(() => R.pick("bed.rate", BED("rate") || [])).filter((x, i, a) => x && a.indexOf(x) === i);
+      if (r.length) add({ ask: `"So?" ${o.first} asks. You say...`, reply: r.map((x) => ({ label: R.fill(x.you, p), tone: "tease", then: line(R.fill(x.them, p), { act: "cheer", face: "laugh" }) })) });
     }
-    /* the next morning */
-    const gone = ["new", "ex", "friend"].includes(p.kind) && Math.random() < 0.16;
+    add(line(B("cuddle"), { act: "nod", face: "blush" }));
+    if (big && p.kind === "lover" && !o.blSaidLove && o.rel >= 75 && kind !== "makeup") add(line(L("sweet.ily"), { act: "nod", face: "blush", hearts: 4, run: () => { o.blSaidLove = true; BL.remember(p, "They said \"I love you\""); } }), R.reply(p, "iloveyou"));
+
+    /* what follows depends on whether anybody still has the energy */
+    const gone = plan.morning && ["new", "ex", "friend"].includes(p.kind) && Math.random() < 0.16;
     plan.left = gone;
-    if (gone) add(tell("Morning. The other side of the bed is empty. There's a note.", { bg: "morning", pose: "stand", hide: true, air: "" }), tell(`"${L("note")}"`, { hide: true }));
-    else {
-      add(tell("Morning. Light on the wall, the smell of coffee.", { bg: "morning", pose: "stand" }), line(L(old ? "old.morning" : `morning.${v}`), { act: v === "boss" || v === "employee" ? "nod" : soft }));
-      const w = Math.random();
-      if (big || w < 0.35) add(line(L(w < 0.45 && !old ? "awkward" : "breakfast"), { act: "cheer", face: "laugh" }));
-      if (p.kind !== "lover" || (kind === "first" && !l.agree)) add(R.reply(p, "talk", "What are we now? You say..."));
-    }
-    return { key: "makelove", title: BL.text({ makeup: "Making up", first: "The first night", baby: "Maybe a baby", anniversary: "Our night", again: "A night together" }[kind]), bg: beats[0].bg, pose: beats[0].pose, near: "in", cast: [me, them], beats, lastBg: "morning" };
+    const rest = () => {
+      if (bed) add(line(B("sleep"), { under: false, pose: "bed", act: "nod", face: "sleepy" }), plan.morning && tell("...", { fade: true }));
+      if (!plan.morning) return;
+      if (gone) return add(tell("Morning. The other side of the bed is empty. There's a note.", { bg: "morning", pose: "stand", hide: true, air: "" }), tell(`"${L("note")}"`, { hide: true }));
+      add(tell("Morning. Light on the wall, the smell of coffee.", { bg: "morning", pose: "stand" }), line((W && W.morning) || L(old ? "old.morning" : `morning.${v}`), { act: v === "boss" || v === "employee" ? "nod" : soft }));
+      if (W && W.surprise) add(tell(W.surprise[0]), line(W.surprise[1], { act: "cheer", face: "laugh" }));
+    };
+    const more = () => { plan.twice = true; add(...during(1), line(B("second"), { hearts: 9 }), tell("This time nobody says anything for a while. You're both too busy grinning.", { under: false, ...(bed ? { pose: "bed" } : {}) })); rest(); };
+    if (!bed) rest();
+    else if (Math.random() < 0.45) add(line(B("again.ask"), { act: "nod", face: glow }), { ask: "Again?", reply: [
+      { label: "Come here", tone: "bold", run: more }, { label: "Give me five minutes", tone: "tease", run: more, then: line("Four. I'm counting.", { act: "nod", face: "laugh" }) }, { label: "Sleep. I'm finished", tone: "honest", run: rest, then: line("Ha. Fine. I win, then.", { act: "nod", face: "laugh" }) }] });
+    else add({ ask: "The lamp is still on.", reply: [
+      { label: "\"Again?\"", tone: "bold", run: () => { const yes = Math.random() < 0.35 + l.spark / 200; add(line(B(yes ? "again.yes" : "again.no"), { act: "nod", face: yes ? glow : "sleepy" })); yes ? more() : rest(); } },
+      { label: "Hold them until they sleep", tone: "sweet", run: () => { S.mind(p).trust = cl(S.mind(p).trust + 2); rest(); } }] });
+    return { key: "makelove", title: BL.text({ makeup: "Making up", first: "The first night", baby: "Maybe a baby", anniversary: "Our night", again: "A night together" }[kind]), bg: beats[0].bg, pose: beats[0].pose, near: "in", cast: [me, them], beats, lastBg: plan.morning ? "morning" : room };
   };
 
   const gain = (p, n, s = 0) => () => { p.obj.rel = cl((Number(p.obj.rel) || 0) + n); s && R.add(p, s); renderStats(); };
@@ -141,7 +172,7 @@
       { label: "Friends, with benefits", say: R.model(p).style === "casual" ? "Deal. No drama, and you bring the snacks." : "I'd only end up falling for you. So, no.", act: "nod", run: () => { if (R.model(p).style === "casual") { R.model(p).fwb = true; BL.remember(p, "You agreed on friends with benefits"); gain(p, 3)(); } else gain(p, -2)(); } },
       { label: "Agree to stay just friends", say: "Friends. Who had pancakes.", act: "nod", run: gain(p, 2) });
     else if (v === "ex") options.push({ label: "Ask if this means something", say: o.rel >= 55 ? "Maybe it does. Let's not rush." : "Please don't. Let it be one night.", act: o.rel >= 55 ? "shy" : "no", mood: o.rel >= 55 ? "happy" : "sad", run: gain(p, o.rel >= 55 ? 8 : -5) }, { label: "Say goodbye kindly", say: "Take care of yourself. Really.", act: "wave", run: () => { gain(p, 1)(); S.mind(p).resentment = 0; BL.remember(p, "You finally said a proper goodbye"); } });
-    else if (v === "new") options.push({ label: "Ask to see them again", say: o.rel >= 50 ? "I hoped you'd ask. Yes." : "It was lovely. Let's leave it lovely.", act: o.rel >= 50 ? "jump" : "nod", run: () => o.rel >= 50 && S.keep(p) }, { label: "Slip out quietly", say: "...Hello? Typical.", act: "no", mood: "sad", run: gain(p, -20) });
+    else if (v === "new") options.push({ label: "Ask to see them again", say: o.rel >= 50 ? "I hoped you'd ask. Yes." : "It was lovely. Let's leave it lovely.", act: o.rel >= 50 ? "jump" : "nod", run: () => o.rel >= 50 && S.keep(p) }, { label: "Keep it casual", say: R.model(p).style === "casual" || p.obj.blFun ? "Deal. Here's my number. No good-morning poems." : "I'm not built for casual. But I'm glad I met you.", act: "nod", run: () => { if ((R.model(p).style === "casual" || p.obj.blFun) && BL.meet) { const now = BL.meet.keep(p); R.model(now).fwb = true; BL.remember(now, "You agreed to keep it casual"); } } }, { label: "Slip out quietly", say: "...Hello? Typical.", act: "no", mood: "sad", run: gain(p, -20) });
     else if (["coworker", "boss", "employee"].includes(v)) options.push({ label: "Agree to keep it private", say: "Good. Nobody hears it from me.", act: "nod", run: () => { gain(p, 2)(); S.gossip(p, 0.12); } }, { label: "Say you want more", say: o.rel >= 60 ? "Then we do it properly. No hiding." : "Let's not make this complicated.", act: o.rel >= 60 ? "shy" : "no", run: () => { gain(p, o.rel >= 60 ? 6 : -4)(); S.gossip(p, 0.35); if (o.rel >= 60) V.hr(p); } });
     else options.push({ label: "Stay in bed a little longer", say: "Best idea you've had all year.", act: "shy", run: gain(p, 6, 3) }, { label: "Rush off to work", say: "Oh. Okay. Have a good day, I guess.", act: "no", mood: "sad", run: gain(p, -4, -4) });
     return { ask: "The morning after.", options };
@@ -158,6 +189,9 @@
   };
   V.promote = (p) => {
     const o = p.obj, i = state.friends.indexOf(o);
+    if (state.lovers.includes(o)) return;
+    /* married to somebody else does not make them your husband or wife */
+    if (o.married) { o.married = false; o.blTaken = true; }
     if (i >= 0) state.friends.splice(i, 1);
     o.rel = Math.max(65, o.rel);
     o.since = state.age;
@@ -229,20 +263,20 @@
   };
 
   /* ---- the card ---- */
-  V.open = (p, theirIdea = false) => {
+  V.open = (p, theirIdea = false, quick = false) => {
     const plan = { place: "home", touches: [], outfit: "casual", safe: true, theirIdea };
     const price = (n) => (cost(n) ? ` (${usd(cost(n))})` : "");
     const back = (fn) => ({ id: "back", label: "Back", cls: "", fn: fn || (() => BL.closeup.redraw()) });
     const loves = (k) => (R.model(p).known.includes(k) ? " ♥" : "");
     const where = () => BL.closeup.ask("Where?", [
-      ...Object.entries(PLACES).filter(([k, x]) => !(k === "theirs" && (S.voice(p) === "spouse" || R.model(p).home)) && (!x[6] || x[6]())).map(([k, x]) => ({ id: `place-${k}`, label: x[0] + price(x[1]) + loves(k), off: cost(x[1]) > state.money, half: true, fn: () => { plan.place = k; dress(); } })), back()]);
+      ...Object.entries(PLACES).filter(([k, x]) => !(k === "theirs" && (S.voice(p) === "spouse" || R.model(p).home)) && (!x[6] || x[6]())).map(([k, x]) => ({ id: `place-${k}`, label: x[0] + price(x[1]) + loves(k), off: cost(x[1]) > state.money, half: true, fn: () => { plan.place = k; quick ? (V.babyPossible(p) ? careful() : go()) : dress(); } })), quick ? { id: "back", label: "Say good night instead", cls: "", fn: () => { p.obj.rel = cl(p.obj.rel + 2); BL.closeup.reply({ ok: true, line: "Good night, then. Get home safe.", act: "wave", mood: "happy" }); } } : back()]);
     const dress = () => BL.closeup.ask("What do you wear?", [...Object.entries(OUTFITS).map(([k, [label]]) => ({ id: `outfit-${k}`, label: label + loves(k), fn: () => { plan.outfit = k; mood(); } })), back(where)]);
     const mood = () => BL.closeup.ask("Set the mood. Pick up to two.", [
       { id: "ask", label: V.babyPossible(p) ? "Next" : theirIdea ? "Ready" : `Ask ${p.obj.first}`, cls: "pink", fn: () => (V.babyPossible(p) ? careful() : go()) },
       ...Object.entries(TOUCHES).map(([k, [label, c]]) => ({ id: `touch-${k}`, label: label + price(c) + loves(k), half: true, cls: plan.touches.includes(k) ? "picked" : "", fn: () => { plan.touches = plan.touches.includes(k) ? plan.touches.filter((x) => x !== k) : [...plan.touches, k].slice(-2); mood(); } })), back(dress)]);
     const careful = () => BL.closeup.ask("Use protection?", [
       { id: "safe", label: "Use protection", cls: "pink", fn: () => { plan.safe = true; go(); } },
-      { id: "unsafe", label: p.kind === "lover" && p.obj.married ? "No, let's try for a baby" : "Don't use protection", cls: "pink", fn: () => { plan.safe = false; go(); } }, back(mood)]);
+      { id: "unsafe", label: p.kind === "lover" && p.obj.married ? "No, let's try for a baby" : "Don't use protection", cls: "pink", fn: () => { plan.safe = false; go(); } }, back(quick ? where : mood)]);
     const go = async () => {
       const r = V.ask(p, plan);
       if (r.broke) return BL.closeup.reply({ ok: false, line: "Can we even afford that?", act: "nod" });
@@ -254,7 +288,7 @@
       }
       const life = state.lifeId;
       BL.closeup.hide();
-      const morning = plan.interrupted || plan.left ? null : V.morning(p);
+      const morning = plan.interrupted || plan.left || !plan.morning ? null : V.morning(p);
       V.after(p, plan);
       if (BL.cinema.enabled()) await BL.cinema.play({ ...r.scene, choice: morning });
       if (state.lifeId !== life || state.dead) return;

@@ -22,6 +22,9 @@
   const TUNES = {
     tender: { bar: 3200, chords: [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 65]] },
     dinner: { bar: 2400, chords: [[50, 57, 65, 72], [43, 53, 59, 69], [48, 55, 64, 71], [45, 55, 61, 67]] },
+    club: { bar: 1920, drums: 4, chords: [[45, 57, 64, 69], [41, 53, 60, 69], [48, 60, 64, 67], [43, 55, 62, 71]] },
+    dark: { bar: 1760, drums: 4, chords: [[38, 50, 57, 62], [38, 50, 58, 62], [36, 48, 55, 63], [41, 53, 56, 60]] },
+    lounge: { bar: 2600, drums: 2, chords: [[46, 53, 62, 69], [51, 58, 63, 70], [48, 55, 63, 70], [53, 60, 63, 69]] },
     playful: { bar: 1500, chords: [[53, 60, 69, 76], [48, 55, 64, 72], [50, 57, 65, 74], [46, 53, 62, 70]] },
   };
   const note = (out, midi, at, len, level) => {
@@ -36,7 +39,17 @@
     o.connect(g); h.connect(hg); hg.connect(g); g.connect(out);
     o.start(at); h.start(at); o.stop(at + len); h.stop(at + len);
   };
+  const kick = (out, at) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(130, at);
+    o.frequency.exponentialRampToValueAtTime(42, at + 0.14);
+    g.gain.setValueAtTime(0.5, at);
+    g.gain.exponentialRampToValueAtTime(0.001, at + 0.24);
+    o.connect(g); g.connect(out); o.start(at); o.stop(at + 0.26);
+  };
   const A = (BL.audio = {
+    /* one drum hit right now, for the dance game */
+    drum() { if (vol.music && !muted() && ctx()) { const g = ac.createGain(); g.gain.value = vol.music; g.connect(ac.destination); kick(g, ac.currentTime); setTimeout(() => g.disconnect(), 500); } },
     vol,
     music(name) {
       if (music && music.name === name) return;
@@ -49,6 +62,7 @@
       const bar = () => {
         const c = t.chords[i++ % t.chords.length], now = ac.currentTime + 0.05, s = t.bar / 1000;
         c.forEach((n, k) => note(m.out, n, now + k * s * 0.12, s * 1.5, k ? 0.09 : 0.14));
+        for (let k = 0; k < (t.drums || 0); k++) kick(m.out, now + (s * k) / t.drums);
         [0.5, 0.75].forEach((p) => Math.random() < 0.7 && note(m.out, c[1 + Math.floor(Math.random() * 3)] + 12, now + s * p, s, 0.07));
       };
       bar();

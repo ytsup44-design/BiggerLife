@@ -101,6 +101,7 @@
       { label: "Walk them home and talk", say: "We passed my door twice. I didn't say anything.", act: "talk", run: () => { S.mind(p).trust = cl(S.mind(p).trust + 4); } },
     ];
     if (p.kind === "new") options.push({ label: "Ask for a second date", get say() { return nice() ? "I was going to ask you. Yes." : "You're nice. I don't think so, though."; }, act: "nod", run: () => nice() && S.keep(p) });
+    else if (p.kind === "friend" && R.stage(p) >= 1) options.push({ label: "Ask to be together", get say() { return nice() && p.obj.rel >= 55 ? "I thought you'd never say it. Yes." : "Not yet. But don't stop asking me out."; }, act: "shy", run: () => { if (nice() && p.obj.rel >= 55) { if (state.lovers.length) S.cheat(p, true); else BL.love.promote(p); } } });
     else if (BL.love && BL.love.can(p) && (p.kind === "lover" || p.obj.intimate)) options.push({ label: "Ask if they want to stay over", say: "I packed a toothbrush. Just in case.", act: "cheer", run: () => (score.stay = true) });
     if (R.old()) options[0].say = "Write to me when you're home. Or knock on my window.";
     return { ask: "How does the evening end?", options };

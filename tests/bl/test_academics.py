@@ -227,7 +227,9 @@ def test_scholarship_and_low_marks_routes(page):
     page.evaluate(CLEAN)
 
     # weak marks, well liked: a job through people; already working, so the card says what is given up
-    graduate(page, LOW, 85, prep="state.job={t:'<b>Cook</b>',c:'Restaurant',pay:20000,emp:'X',icon:'',ladder:[],rank:0,perf:50,yrs:0,kind:'fulltime',coworkers:[]}")
+    # the job starts after the birthday: career-life.js can lay people off on one (up to 12% in a recession year)
+    graduate(page, LOW, 85)
+    page.evaluate("state.job={t:'<b>Cook</b>',c:'Restaurant',pay:20000,emp:'X',icon:'',ladder:[],rank:0,perf:50,yrs:0,kind:'fulltime',coworkers:[]}")
     until(page, "offer")
     assert "<b>Cook</b>" in page.inner_text("#ev")
     choose(page, 1)

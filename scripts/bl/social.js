@@ -177,6 +177,7 @@
   S.keep = (p) => {
     const o = p.obj;
     if ([...state.lovers, ...state.friends].includes(o)) return;
+    if (o.married) { o.married = false; o.blTaken = true; }
     if (state.lovers.length) state.friends.push(Object.assign(o, { rel: Math.max(45, o.rel) }));
     else { o.rel = Math.max(55, o.rel); addLover(o); say(`I started seeing ${esc(p.name)}.`); }
   };

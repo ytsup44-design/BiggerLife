@@ -94,3 +94,7 @@ def test_card_fits_small_phone(make_page):
     assert pg.evaluate("(()=>{const c=document.querySelector('.bl-card');return c.scrollWidth<=c.clientWidth+1&&c.getBoundingClientRect().right<=320})()")
     pg.locator("[data-do=makelove]").scroll_into_view_if_needed(); pg.click("[data-do=makelove]")
     assert pg.locator("[data-do=place-home]").is_visible()
+
+def test_someone_elses_spouse_does_not_become_yours(life):
+    r = life.evaluate("()=>{state.lovers=[];const f=who('Fred');f.obj.married=true;BL.love.promote(f);BL.love.promote(who('Fred'));const p=BL.people.stranger();p.obj.married=true;state.lovers=[];BL.social.keep(p);return [state.lovers.length,state.lovers[0].married,f.obj.married]}")
+    assert r == [1, False, False]

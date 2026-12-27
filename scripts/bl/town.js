@@ -23,9 +23,20 @@
     busy = true;
     if (!sList.querySelector(".bl-townbar")) show = "all";
     sList.querySelectorAll(".bl-townbar, .bl-part").forEach((e) => e.remove());
+    /* rows that only exist in BiggerLife: [id, part, icon, name, text, when, what it does] */
+    (BL.townRows || []).filter((x) => x[5]() && !rows.some((r) => r.dataset.act === x[0])).forEach(([id, , icon, name, sub, , go]) => {
+      const r = BL.el("div", "row"), i = BL.el("img"), t = BL.el("div", "t");
+      r.dataset.act = id;
+      i.src = icon; i.alt = "";
+      t.append(BL.el("b", "", BL.text(name)), BL.el("span", "", BL.text(sub)));
+      r.append(i, t);
+      r.onclick = (e) => { e.stopPropagation(); go(); };
+      rows.push(r);
+    });
+    const own = Object.fromEntries((BL.townRows || []).map((x) => [x[0], x[1]]));
     const end = document.getElementById("actSurrender");
     const put = (e) => (end ? end.before(e) : sList.append(e));
-    rows.forEach((r) => (r.dataset.part = partOf[r.dataset.act] || "more"));
+    rows.forEach((r) => (r.dataset.part = own[r.dataset.act] || partOf[r.dataset.act] || "more"));
     const groups = [...PARTS, ["more", "More"]].filter(([k]) => rows.some((r) => r.dataset.part === k));
     /* the game's "All" heading is empty now, unless an add-on put its own rows under it */
     const all = [...sList.querySelectorAll(":scope > .sec")].find((e) => e.textContent.trim() === "All");
