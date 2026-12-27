@@ -77,7 +77,7 @@
       html:not(.pc) .phone { max-width: var(--phone-max-w, 420px); }
       /* [mod] sideways / wide windows: never leave blank bars, even before the script adds the pc class */
       @media (orientation: landscape) and (min-width: 600px) {
-        .phone {
+        .phone:not(.bl) {
           max-width: none;
           box-shadow: none;
         }

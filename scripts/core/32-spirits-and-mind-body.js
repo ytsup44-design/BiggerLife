@@ -613,16 +613,16 @@
           iconSrc: "act/pray.png",
           title: "Pray",
           close: !0,
-          lead: `Pray to the BitLife devs today!<label class="hr-lab" style="text-align:left;margin-top:16px">Pick your wish:</label><div class="hr-sel"><select id="praySel">${PRAY_WISHES.map((e) => `<option>${e}</option>`).join("")}</select></div>`,
+          lead: `Pray to the BiggerLife devs today!<label class="hr-lab" style="text-align:left;margin-top:16px">Pick your wish:</label><div class="hr-sel"><select id="praySel">${PRAY_WISHES.map((e) => `<option>${e}</option>`).join("")}</select></div>`,
           choices: [
             [
-              '<img src="heirloom/ui-video.png" alt="" style="height:20px;vertical-align:-4px;margin-right:8px">Pray to the BitLife devs',
+              '<img src="heirloom/ui-video.png" alt="" style="height:20px;vertical-align:-4px;margin-right:8px">Pray to the BiggerLife devs',
               () => answerPrayer(document.getElementById("praySel")?.value || "General"),
               "dark",
             ],
             [
               "Curse them instead",
-              () => iosConfirm("Confirm", "Are you sure you want to curse the BitLife devs?", curseDevs),
+              () => iosConfirm("Confirm", "Are you sure you want to curse the BiggerLife devs?", curseDevs),
             ],
           ],
         });
@@ -632,21 +632,21 @@
       function answerPrayer(e) {
         if ((showPrayOffer(!1), state.prayedAt === state.age))
           return (
-            say("I prayed to the BitLife devs again, but they were done listening for the year."),
-            notice("Unanswered prayers", "The BitLife devs already answered your prayers this year.")
+            say("I prayed to the BiggerLife devs again, but they were done listening for the year."),
+            notice("Unanswered prayers", "The BiggerLife devs already answered your prayers this year.")
           );
         if (
           ((state.prayedAt = state.age),
-          say(`I prayed to the BitLife devs for ${"General" === e ? "a better life" : e.toLowerCase()}.`),
+          say(`I prayed to the BiggerLife devs for ${"General" === e ? "a better life" : e.toLowerCase()}.`),
           !chance(0.7))
         )
-          return notice("Unanswered prayers", "The BitLife devs didn't answer your prayers.");
+          return notice("Unanswered prayers", "The BiggerLife devs didn't answer your prayers.");
         const t = state.stats,
           a = () => rint(10, 25),
           o = {
             Wealth: () => {
               const e = rint(5, 50) * (state.age >= 18 ? 1e3 : 100);
-              return (state.money += e), `The BitLife devs blessed you with ${usd(e)}!`;
+              return (state.money += e), `The BiggerLife devs blessed you with ${usd(e)}!`;
             },
             General: () => {
               for (const e in t) t[e] = clamp(t[e] + rint(3, 8));
@@ -690,9 +690,9 @@
         showPrayOffer(!1),
           say(
             any([
-              "I cursed the BitLife devs and spat at the ground.",
-              "I cursed the BitLife devs at the top of my lungs.",
-              "While at a hockey game, I thought about the BitLife devs and spat at the ground.",
+              "I cursed the BiggerLife devs and spat at the ground.",
+              "I cursed the BiggerLife devs at the top of my lungs.",
+              "While at a hockey game, I thought about the BiggerLife devs and spat at the ground.",
             ]),
           ),
           devStrike();
@@ -701,15 +701,15 @@
         if (e < 0.35 && state.money > 0) {
           const e = Math.round(state.money * (0.3 + 0.7 * Math.random()));
           (state.money -= e),
-            say(`The BitLife devs took ${usd(e)} from me.`),
+            say(`The BiggerLife devs took ${usd(e)} from me.`),
             (t = `<br><br>The devs took ${usd(e)} from your bank account.`);
         } else if (e < 0.6) {
           for (const e in state.stats) state.stats[e] = rint(0, 12);
-          say("The BitLife devs wrecked my life."),
+          say("The BiggerLife devs wrecked my life."),
             (t = "<br><br>The devs struck back and wrecked all of your stats.");
         }
         renderStats(),
-          setTimeout(() => notice("How the turns have tabled", `You cursed the BitLife devs!${t}`), 1900);
+          setTimeout(() => notice("How the turns have tabled", `You cursed the BiggerLife devs!${t}`), 1900);
       }
       heirBtn.addEventListener(
         "click",

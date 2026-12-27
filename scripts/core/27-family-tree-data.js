@@ -537,7 +537,7 @@
               });
           };
         t(
-          '<p class="pk-q"><img src="emoji/1f30e.png" alt="">Become someone else in BitLife.</p><p class="pk-q">Start by picking a gender.</p>\n      <button class="pk-btn pk-m" data-g="m"><span class="pk-sym">&#9794;</span>Male</button>\n      <button class="pk-btn pk-f" data-g="f"><span class="pk-sym">&#9792;</span>Female</button>',
+          '<p class="pk-q"><img src="emoji/1f30e.png" alt="">Become someone else in BiggerLife.</p><p class="pk-q">Start by picking a gender.</p>\n      <button class="pk-btn pk-m" data-g="m"><span class="pk-sym">&#9794;</span>Male</button>\n      <button class="pk-btn pk-f" data-g="f"><span class="pk-sym">&#9792;</span>Female</button>',
         ),
           e.querySelectorAll("[data-g]").forEach(
             (e) =>
@@ -647,7 +647,7 @@
                 return n(
                   ((e = s(
                     document.querySelector(".phone > .profile"),
-                    document.querySelector("#log .year h3"),
+                    document.getElementById("blCard") || document.querySelector("#log .year h3"),
                   )),
                   { ...e, h: e.h + 16 }),
                   "12px",
@@ -677,7 +677,7 @@
                     h: r,
                   },
                   "50%",
-                  '<p><img src="splash/point-up.png" alt="">Press <b>Age</b> to grow older one year at a time.</p><p class="more">Make choices as you go.</p><p class="more">Live your best (or worst) life.</p>',
+                  '<p><img src="splash/point-up.png" alt="">Press <b>Next year</b> to grow older one year at a time.</p><p class="more">Make choices as you go.</p><p class="more">Live your best (or worst) life.</p>',
                   !1,
                   !1,
                   s(document.querySelector(".dock")).t - 40,

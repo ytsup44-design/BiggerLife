@@ -268,7 +268,7 @@
                           notice(
                             "Mod Enabled",
                             e
-                              ? `${c.name} will be back on the next time BitLife++ loads.`
+                              ? `${c.name} will be back on the next time BiggerLife loads.`
                               : `${c.name} is now on.`,
                             null,
                             !0,
@@ -280,7 +280,7 @@
                         notice(
                           "Mod Disabled",
                           a.has(t)
-                            ? `${c.name} will be turned off the next time BitLife++ loads.`
+                            ? `${c.name} will be turned off the next time BiggerLife loads.`
                             : `${c.name} is now off.`,
                           null,
                           !0,
@@ -297,7 +297,7 @@
                             l(),
                             notice(
                               "Mod Deleted",
-                              `${c.name} was deleted.${a.has(t) ? " It will be fully removed the next time BitLife++ loads." : ""}`,
+                              `${c.name} was deleted.${a.has(t) ? " It will be fully removed the next time BiggerLife loads." : ""}`,
                               null,
                               !0,
                             );

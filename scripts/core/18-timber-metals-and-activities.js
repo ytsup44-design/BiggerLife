@@ -1128,7 +1128,7 @@
             ["nightlife", "Nightlife", "Go clubbing", 1],
             ["pets", "Pets", "Get a pet", 1],
             ["surgery", "Plastic Surgery", "Go under the knife"],
-            ["pray", "Pray", "Pray to the BitLife devs", 1],
+            ["pray", "Pray", "Pray to the BiggerLife devs", 1],
             ["rehab", "Rehab", "Battle your addictions"],
             ["salon", "Salon & Spa", "Take time for yourself"],
             ["shopping", "Shopping", "Go shopping", 1],

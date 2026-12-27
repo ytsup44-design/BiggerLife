@@ -25,3 +25,6 @@ webview-app/ios/*.xcodeproj/
 webview-app/ios/build/
 .neon
 .env.local
+
+__pycache__/
+.pytest_cache/

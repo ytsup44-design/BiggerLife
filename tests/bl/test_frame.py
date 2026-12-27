@@ -1,0 +1,22 @@
+def test_tabs_present_and_old_nav_hidden(page):
+    assert page.locator("#blTabs [data-bl]").count() == 4
+    assert not page.locator(".phone .nav").is_visible()
+
+def test_title_is_biggerlife(page):
+    assert page.title() == "BiggerLife"
+    assert "BitLife" not in page.inner_text("body")
+
+def test_work_and_town_open_old_screens(page):
+    for name in ("work", "town"):
+        page.click(f"#blTabs [data-bl={name}]"); page.wait_for_timeout(500)
+        assert page.evaluate("document.getElementById('screen').classList.contains('open')")
+        page.evaluate("document.getElementById('screen').classList.remove('open')")
+
+def test_money_opens_assets(page):
+    page.click(".phone > .profile .money"); page.wait_for_timeout(500)
+    assert "ASSETS" in page.inner_text("#sTitle").upper()
+
+def test_wide_window_stays_phone(make_page):
+    pg = make_page(1440, 844)
+    assert not pg.evaluate("document.documentElement.classList.contains('pc')")
+    assert pg.evaluate("document.querySelector('.phone').offsetWidth") <= 440
