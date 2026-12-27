@@ -23,7 +23,7 @@
             "community",
             "emoji/1f5e3-fe0f.png",
             "BiggerLife Community",
-            "See what other BitLife players are doing",
+            "See what other BiggerLife players are doing",
           ) +
           '<div class="sec">Collectibles</div>' +
           e("acc", t("hat-womens"), `Accessories <em>(${a})</em>`, "Own them all") +

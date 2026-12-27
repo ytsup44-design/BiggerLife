@@ -20,7 +20,7 @@
       const file = wardrobe && wardrobe[slot];
       if (!file) continue;
       const label = labels()[file] || file.replace(/^.*\//, "").replace(/\.\w+$/, "").replace(/-/g, " ");
-      out[slot] = BRAND.test(label) ? { color: colorOf(label, null) } : { src: file };
+      out[slot] = slot === "shoes" || BRAND.test(label) ? { color: colorOf(label, null) } : { src: file };
     }
     return out;
   };

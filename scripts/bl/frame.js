@@ -33,6 +33,8 @@
   /* true while a popup, menu, close-up or cutscene has the player's attention */
   BL.popup = () => !!document.querySelector(".notice-wrap, #evWrap.open, #jmWrap.open, #hlWrap.open, #toast.show, #picker, #tut, .ll-fl, #deathWrap.open");
   BL.busy = () => BL.popup() || !!document.querySelector("#screen.open, #blClose:not([hidden]), #blCinema");
+  /* locked up: outside life is out of reach */
+  BL.confined = () => !!(state.prison || state.ward);
   const sounds = {};
   BL.sound = (file) => {
     try {
@@ -76,8 +78,14 @@
 
   /* the money chips are the way into Assets now */
   document.querySelector(".phone > .profile .money").addEventListener("click", (e) => {
-    e.stopPropagation();
+    e.stopImmediatePropagation();
     const t = oldTab("Assets");
     t && t.click();
-  });
+  }, true);
+
+  /* the game's "Back" shortcut to the last screen lived in the old tab bar */
+  const nav = document.querySelector(".phone .nav");
+  const moveBack = () => { const b = nav.querySelector(".back-tab"); b && phone.append(b); };
+  new MutationObserver(moveBack).observe(nav, { childList: true });
+  moveBack();
 })();

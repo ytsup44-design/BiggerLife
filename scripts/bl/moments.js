@@ -69,7 +69,7 @@
     was = now;
     if (!b || b.id !== now.id || b.who !== now.who) {
       /* a brand-new life opens on the birth; a loaded one does not replay anything */
-      if (state.age === 0 && !state.blBorn && now.lines <= 3) { state.blBorn = 1; go("born"); }
+      if (state.age === 0 && !state.blBorn && logEl.querySelectorAll(".year").length === 1) { state.blBorn = 1; go("born"); }
       return;
     }
     const lines = [...logEl.querySelectorAll("p")].slice(b.lines).map((p) => p.textContent.trim());

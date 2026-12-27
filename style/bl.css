@@ -186,3 +186,16 @@
 }
 .phone.bl-close > #screen { visibility: hidden; }
 .bl-grid button:not(.wide):nth-child(odd):nth-last-child(3) { grid-column: 1 / -1; }
+
+.phone.bl #blPeople [hidden] { display: none; }
+.phone.bl > .back-tab { left: 8px !important; right: auto !important; top: auto !important; bottom: calc(56px + env(safe-area-inset-bottom)) !important; z-index: 6; }
+/* a phone held sideways: keep the controls, let the room shrink */
+@media (max-height: 520px) {
+  .phone.bl #flTicker, .bl-wall, .bl-status { display: none !important; }
+  #blRoom { min-height: 0; }
+  .phone.bl #blRoom .strip { display: none; }
+  .phone.bl .dock #stats { max-height: 52px; }
+  #blTabs button { min-height: 44px; }
+  #blClose { flex-direction: row; }
+  .bl-card { width: 58%; max-height: none; margin-top: 8px; }
+}

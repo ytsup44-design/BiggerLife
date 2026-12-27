@@ -56,7 +56,7 @@
     }
     const outfit = BL.plainOutfit(state.wardrobe);
     const mood = state.stats.Happiness < 30 ? "sad" : "happy";
-    const acc = JSON.stringify([state.look, state.acc, outfit, state.age, state.gender, mood]);
+    const acc = JSON.stringify([state.look, state.mod, window.FL_JEWEL_KEY ? FL_JEWEL_KEY() : 0, state.acc, outfit, state.age, state.gender, mood]);
     if (acc !== drawn) {
       drawn = acc;
       const g = /^f/i.test(state.gender || "") ? "f" : "m";

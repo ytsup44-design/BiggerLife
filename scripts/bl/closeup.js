@@ -111,18 +111,21 @@
     waiting = Date.now();
     row.click();
     setTimeout(() => {
-      if (cur && screenEl.classList.contains("open") && sTitle.textContent !== title) tuck();
+      if (!cur || tucked) return;
+      if (screenEl.classList.contains("open") && sTitle.textContent !== title) tuck();
+      else screenEl.classList.remove("open");
     }, 60);
   };
   /* steps aside for a full game screen, then comes back */
   const tuck = () => { tucked = true; root.hidden = true; phone.classList.remove("bl-close"); };
-  const show = () => { tucked = false; root.hidden = false; phone.classList.add("bl-close"); };
+  /* the menu's rows stay readable, but a screen left "open" would hold back the game's follow-up popups */
+  const show = () => { tucked = false; screenEl.classList.remove("open"); root.hidden = false; phone.classList.add("bl-close"); };
   const stillHere = () => BL.people.list().find((p) => p.obj === cur.obj);
 
   const tick = () => {
     if (!cur) return;
     if (tucked) {
-      if (!screenEl.classList.contains("open") && !BL.popup()) resume();
+      if (!screenEl.classList.contains("open") && !BL.popup() && !popupQueue.length) resume();
       return;
     }
     /* cards that need an answer cover the person, so the reaction waits for them */

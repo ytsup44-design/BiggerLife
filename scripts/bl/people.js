@@ -89,6 +89,16 @@
     screenEl.classList.add("open");
   });
 
+  /* prison and the psychiatric ward cut you off: you can look, but visits go through the Work tab's own menu */
+  const missYou = (b) => {
+    fig(b).act("wave");
+    b.querySelector(".bl-bubble")?.remove();
+    const s = BL.el("span", "bl-bubble", BL.text("I miss you. Come home soon."));
+    fig(b).append(s);
+    setTimeout(() => s.remove(), 2400);
+  };
+  const fig = (b) => b.fig;
+
   const person = (p, self) => {
     const b = BL.el("button", "bl-person");
     b.type = "button";
@@ -106,7 +116,7 @@
       ? { look: state.look, g, age: state.age, outfit: BL.plainOutfit(state.wardrobe), seed: state.lifeId }
       : { look: p.obj.look, g, age: p.age, seed: p.name, mood: p.rel < 25 ? "sad" : p.rel < 40 ? "angry" : "happy" });
     b.append(fig, label);
-    b.onclick = () => (self ? openProfile() : p.kind === "ex" ? open(p) : BL.closeup.open(p, b));
+    b.onclick = () => (BL.confined() && !self ? missYou(b) : self ? openProfile() : p.kind === "ex" ? open(p) : BL.closeup.open(p, b));
     b.fig = fig;
     b.p = p;
     return b;
@@ -157,6 +167,9 @@
       .filter((p) => p.kind !== "ex" && p.obj.seenAt != null && state.age - p.obj.seenAt >= 2)
       .sort((a, b) => a.obj.seenAt - b.obj.seenAt)[0];
     status.textContent = `${all.length} ${all.length === 1 ? "person" : "people"}.` + (missed ? ` ${missed.name} has not seen you in years.` : "");
+    const shut = BL.confined();
+    acts.hidden = listBtn.hidden = shut;
+    if (shut) status.textContent = BL.text("You can't reach anyone from in here. Visits and letters are in Work.");
     spend.hidden = state.age < 13;
   }
   const soon = BL.later(render);
@@ -167,7 +180,7 @@
   });
   /* The game's menus go "back" to the Relationships list. While in People, that means back to the yard. */
   new MutationObserver(() => {
-    if (BL.current() !== "people" || classic || sTitle.textContent !== "RELATIONSHIPS" || !sList.querySelector("[data-p],[data-fam],[data-fr]")) return;
+    if (BL.current() !== "people" || classic || sTitle.textContent !== "RELATIONSHIPS" || !sList.querySelector("[data-p],[data-fam],[data-fr],[data-lover],[data-exes],[data-pet]")) return;
     screenEl.classList.remove("open");
     soon();
     BL.closeup.resume();

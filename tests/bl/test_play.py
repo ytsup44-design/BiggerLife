@@ -6,7 +6,8 @@ STEP = """()=>{
   for(const id of ['evWrap','jmWrap','hlWrap']){const w=document.getElementById(id);if(w.classList.contains('open')){
     const b=[...w.querySelectorAll('button,.jm-x')].filter(vis);const x=b[Math.floor(Math.random()*b.length)];x?x.click():w.classList.remove('open');return id}}
   const t=document.querySelector('#toast.show button');if(t){t.click();return 'toast'}
-  document.getElementById('screen').classList.remove('open');
+  const sc=document.getElementById('screen');if(sc.classList.contains('open'))sc.classList.remove('open');
+  if(popupQueue.length)return 'queue';
   if(state.dead)return 'dead';
   state.stats.Health=100;state.prison=null;document.getElementById('ageBtn').click();return 'age'}"""
 

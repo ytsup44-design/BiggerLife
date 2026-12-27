@@ -773,7 +773,7 @@
           ["Case Closed", "Thriller"],
         ],
         TALK_TOPICS = [
-          "the secret ribbons on BitLife",
+          "the secret ribbons on BiggerLife",
           "the weather",
           "politics",
           "your future",
