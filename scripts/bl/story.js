@@ -67,9 +67,10 @@
   /* ---- the page ---- */
   let root = null;
   T.open = () => !!root;
-  T.close = () => { if (!root) return; root.remove(); root = null; phone.classList.remove("bl-storyon"); };
+  T.close = () => { T.skin = ""; if (!root) return; root.remove(); root = null; phone.classList.remove("bl-storyon"); };
   T.page = (title, back) => {
     if (!root) { root = BL.el("section", "bl-storypage"); root.id = "blStory"; phone.append(root); phone.classList.add("bl-storyon"); }
+    root.classList.toggle("work", T.skin === "work");
     const head = BL.el("header"), body = BL.el("div", "bl-schoolbody");
     if (back !== null) { const b = BL.el("button", "bl-pback", back ? "‹" : "✕"); b.type = "button"; b.setAttribute("aria-label", BL.text(back ? "Back" : "Close")); b.dataset.story = "back"; b.onclick = back || T.close; head.append(b); }
     head.append(BL.el("h2", "", title)); root.replaceChildren(head, body);
@@ -81,8 +82,8 @@
   const wed = (g, seed, age) => { const w = { ...BL.clothes.pick("formal", g, seed, age) }; if (w.dress) w.dress = { ...w.dress, color: "#fdfcf7" }; return w; };
   T.actor = (p, wear, mood) => BL.figure({ look: p.obj.look, g: p.g, age: p.age, seed: p.name, setting: wear || "street", mood: mood || "happy", ...(wear === "wedding" ? { outfit: wed(p.g, p.name, p.age) } : {}) });
   T.me = (wear, age = state.age) => BL.figure({ look: state.look, g: PG(), age, seed: state.lifeId, setting: wear || "street", ...(wear && wear !== "street" ? { outfit: wear === "wedding" ? wed(PG(), state.lifeId, state.age) : { look: wear } } : {}) });
-  T.stage = (body, bg, people = [], wear, mood) => {
-    const st = BL.el("div", `bl-roomview${people.length > 2 ? " many" : people.length === 2 ? " three" : ""}`), me = T.me(wear);
+  T.stage = (body, bg, people = [], wear, mood, mine) => {
+    const st = BL.el("div", `bl-roomview${people.length > 2 ? " many" : people.length === 2 ? " three" : ""}`), me = T.me(mine || wear);
     st.style.backgroundImage = `url(bl/scene-${bg}.webp)`; BL.light(st, bg); st.append(me);
     const figs = people.map((p) => { const w = BL.el("div", "bl-pupil"), f = T.actor(p, wear, mood); w.append(f, BL.el("b", "", p.obj.first)); st.append(w); return f; });
     body.append(st); return { el: st, me, people: figs };
@@ -95,7 +96,7 @@
   /* e: { title, bg, wear, who, other, others, text, choices, note, photo, mood, pick(i, result) }. pick may return the next scene. */
   T.play = (e, done = T.close) => {
     const p = e.who || null, q = e.other || null, folk = [...(p && !e.alone ? [p] : []), ...(q ? [q] : []), ...(e.others || [])].slice(0, 3);
-    const body = T.page(BL.text(e.title), null), art = T.stage(body, e.bg || "livingroom", folk, e.wear, e.mood);
+    const body = T.page(BL.text(e.title), null), art = T.stage(body, e.bg || "livingroom", folk, e.wear, e.mood, e.myWear);
     if (e.sound) BL.sound(e.sound);
     if (e.note) body.append(BL.el("p", "bl-again", BL.text(e.note)));
     const card = BL.el("div", "bl-schoolcard"), list = BL.el("div", "bl-schoolacts"); card.append(BL.el("p", "", T.fill(e.text, p, q)), list);

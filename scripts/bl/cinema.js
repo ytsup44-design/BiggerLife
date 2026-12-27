@@ -21,7 +21,7 @@
      or a question in the middle: { ask, reply: [{ label, tone, run, then: beat or beats }] }.
      pose: stand, table, sofa, bed, walk. It stays until another beat changes it; so do bg, music and air. */
   /* people take on the light of the place they stand in: "eve" is a warm lamp-lit night, "neon" a club, "low" a low sun */
-  const LIGHT = { neon: "club underground vip karaoke tvstudio arcade stage", low: "beach park paris roof cemetery love-island", eve: "evening restaurant gala opera cinema diner door rooftop rink stars penthouse dorm birth-old love-small love-nice love-theirs love-dorm love-motel love-suite love-mansion love-beachhouse love-cabin love-office love-bath love-tent love-car love-yacht" };
+  const LIGHT = { neon: "club underground vip karaoke tvstudio arcade stage", low: "beach ceo park paris roof cemetery love-island", eve: "storage hotel parking studio evening restaurant gala opera cinema diner door rooftop rink stars penthouse dorm birth-old love-small love-nice love-theirs love-dorm love-motel love-suite love-mansion love-beachhouse love-cabin love-office love-bath love-tent love-car love-yacht" };
   BL.light = (el, bg) => { el.dataset.light = Object.keys(LIGHT).find((k) => LIGHT[k].split(" ").includes(bg)) || "day"; };
   async function play(scene) {
     if (scene.intro) await scene.intro();

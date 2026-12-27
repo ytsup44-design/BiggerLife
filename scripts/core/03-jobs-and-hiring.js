@@ -637,6 +637,7 @@
                 )
               );
             }
+            if (window.BL && BL.work && BL.work.canInterview(e, t)) return BL.work.interview(e, t, s); // [BiggerLife] a real interview
             if (!perkHire() && Math.random() < 0.25 - 0.0015 * state.stats.Smarts - (window.blSkillHelp ? blSkillHelp(e) : 0))
               return (
                 (state.stats.Happiness = clamp(
