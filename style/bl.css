@@ -616,6 +616,6 @@
 /* love updates */
 .bl-roomview.bl-dark::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 60%, #ff7a5a22, #1a0626b8 75%); pointer-events: none; }
 .bl-said > div { background: #fff; border-radius: 14px; padding: 10px 14px; margin: 0 0 8px; color: #3a1530; } .bl-said p { margin: 4px 0 0; font-size: 14px; line-height: 1.35; }
-.bl-storypage.bl-late { background: linear-gradient(#160c2c, #2a1240); } .bl-latechat { display: flex; flex-direction: column; gap: 8px; padding: 14px; min-height: 45vh; }
+#blStory.bl-late { background: linear-gradient(#160c2c, #2a1240); } .bl-latechat { display: flex; flex-direction: column; gap: 8px; padding: 14px; min-height: 45vh; }
 .bl-latechat p { margin: 0; max-width: 78%; padding: 10px 14px; border-radius: 20px 20px 20px 5px; background: #3b2a5c; color: #fff; font-size: 16px; line-height: 1.3; align-self: flex-start; animation: blPop .2s ease-out; } .bl-latechat p.mine { align-self: flex-end; background: #e2447f; border-radius: 20px 20px 5px 20px; } .bl-latechat p.dots { opacity: .6; }
 @keyframes blPop { from { transform: scale(.85); opacity: 0; } }
