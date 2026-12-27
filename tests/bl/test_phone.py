@@ -9,7 +9,7 @@ def test_words(page):
     assert r == []
 
 def test_every_app(page):
-    page.evaluate(SET); page.evaluate(KID, 20); page.evaluate("()=>{for(const g of ['m','f']){const o=makeLover({g,ages:[28,32]});o.rel=70;state.friends.push(o)}state.birthYear=1995;BL.tab('home')}"); page.wait_for_timeout(300); page.click("#blMail"); page.wait_for_timeout(200); clean(page); assert page.locator("[data-story^=app-]").count() == 12
+    page.evaluate(SET); page.evaluate(KID, 20); page.evaluate("()=>{for(const g of ['m','f']){const o=makeLover({g,ages:[28,32]});o.rel=70;state.friends.push(o)}state.birthYear=1995;BL.tab('home')}"); page.wait_for_timeout(300); page.click("#blMail"); page.wait_for_timeout(200); clean(page); assert page.locator("[data-story^=app-]").count() == 13
     for a in ("picto", "camera", "photos", "news", "bank", "food", "shop", "call", "groups"): page.evaluate("BL.phone.open()"); page.click(f"[data-story=app-{a}]"); page.wait_for_timeout(80); clean(page)
     for k in page.evaluate("Object.keys(BL.PHONE.POST)"): page.evaluate("k=>{BL.phone.data().left=4;BL.phone.data().fans=9000;BL.phone.post(k)}", k); end(page) if page.locator("[data-story^=choice-]").count() else None
     page.evaluate("BL.phone.picto()"); clean(page); page.click("[data-story=deal]"); choose(page, 1)

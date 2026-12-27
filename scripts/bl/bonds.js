@@ -27,6 +27,7 @@
     if (!n.promise || !PROMISES[n.promise.what] || !Number.isFinite(n.promise.due)) n.promise = null;
     return n;
   };
+  B.PAIRS = PAIRS;
   const model = (B.model = (p) => modelOf(p.obj, p.name));
 
   /* what this year is like for them: same person, same year, same answer */
