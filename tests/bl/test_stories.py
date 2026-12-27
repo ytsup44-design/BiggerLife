@@ -1,0 +1,77 @@
+"""Love expansion: the story engine and everything built on it."""
+import re, pytest
+
+LIFE = """([age,rel,spk])=>{state.age=age;state.money=900000;state.school=null;syncProfile();renderStats();notice=()=>{};popupQueue.length=0;BL.cinema.enabled=()=>false;
+  const p=BL.meet.make({ages:[Math.max(18,age-2),age+2]});p.obj.rel=rel;p.obj.since=age-2;delete p.obj.livesIn;addLover(p.obj);const q=BL.people.find(p.obj);BL.romance.model(q).spark=spk;return q.name}"""
+
+@pytest.fixture
+def love(page):
+    page.evaluate(LIFE, [30, 75, 60]); return page
+
+def click(pg, id): pg.click(f"[data-story={id}]")
+def walk(pg, choice=0, limit=60):
+    """clicks through every scene until the page closes or shows something else"""
+    for _ in range(limit):
+        if not pg.locator("#blStory").count(): return
+        if pg.locator("[data-story=next]").count(): click(pg, "next"); continue
+        if pg.locator("[data-story=skipgame]").count(): click(pg, "skipgame"); pg.wait_for_timeout(80); continue
+        n = pg.locator("[data-story^=choice-]").count()
+        if not n: return
+        click(pg, f"choice-{min(choice, n - 1)}")
+    raise AssertionError("never ended")
+
+FX = r"^(>\w+|[A-Za-z]+[+-]\d+)$"
+KNOWN = "hap hea sma loo rel tru res spk mon perf fame speaking team craft computers performing leading".split()
+
+def test_all_story_choices_are_well_formed(love):
+    r = love.evaluate("""()=>{const T=BL.story,known=new Set([...'KNOWN'.split(' '),...Object.keys(T.fx)]),bad=[];let n=0;const p=T.partner();
+      const look=(id,text,choices)=>{if(!text||text.length>210)bad.push(id+' text '+(text||'').length);if(!choices||choices.length<2)bad.push(id+' few');(choices||[]).forEach((c,i)=>{n++;if(!c[0]||(!c[2]&&c[2]!==''))bad.push(id+i+' shape');if(c[1]&&(!/^(~(sweet|tease|honest|bold)|[LSHFKTPC])\\.\\d+$/.test(c[1])||c[4]==null))bad.push(id+i+' check');for(const f of [c[3],c[5]].filter(Boolean))for(const x of f.split(' ')){if(x[0]==='>'){if(!T.LATER[x.slice(1)])bad.push(id+i+x)}else{const m=x.match(/^([A-Za-z]+)[+-]\\d+$/);if(!m||!known.has(m[1]))bad.push(id+i+x)}}})};
+      const play=T.play;T.play=(e)=>look(e.title,e.text,e.choices);T.page0=T.page;
+      for(const [k,a] of Object.entries(T.ARCS)){const o=BL.meet.make().obj,arc={id:k,o,o2:BL.meet.make().obj,step:0,score:0};const s=typeof a.steps==='function'?a.steps(arc,T.person(o)):a.steps;s.forEach((x,i)=>{const b=typeof x==='function'?x(arc,T.person(o),T.person(arc.o2)):x;look(k+i,b[0],b[1])})}
+      T.play=play;return [bad,n]}""".replace("KNOWN", " ".join(KNOWN)))
+    assert r[0] == [], r[0][:20]
+
+def test_couple_page_ask_plan_and_trip(love):
+    love.evaluate("BL.couple.page(BL.story.partner())"); assert love.locator(".bl-knows > div").count() == 6
+    click(love, "ask"); love.click("[data-story=guess-right]"); click(love, "next"); assert love.evaluate("state.lovers[0].blKnow.length") == 1
+    click(love, "plan"); love.click("[data-story=at-beach]"); love.click("[data-story=do-cooking]"); love.click("[data-story=gift-flowers]"); love.click("[data-story=end-words]"); walk(love)
+    assert love.locator(".bl-album figure").count() >= 1 or love.evaluate("state.lovers[0].blAlbum.length") >= 1
+    love.evaluate("BL.couple.page(BL.story.partner())"); assert love.locator("[data-story=plan]").is_disabled(); click(love, "trip"); love.click("[data-story=trip-camping]")
+    for _ in range(4): 
+        if love.locator("[data-story=choice-0]").count(): click(love, "choice-0")
+        click(love, "next")
+    assert love.locator(".bl-album figure").count() >= 2 and love.errors == []
+
+def test_special_day_right_and_wrong(love):
+    love.evaluate("BL.couple.special(BL.story.partner())"); love.click("[data-story=day-right]"); click(love, "choice-0"); click(love, "next")
+    love.evaluate("BL.couple.special(BL.story.partner())"); love.locator("[data-story^=day-]:not([data-story=day-right])").first.click(); r = love.evaluate("state.lovers[0].rel"); click(love, "choice-2"); assert love.evaluate("state.lovers[0].rel") < r; click(love, "next"); assert love.errors == []
+
+def test_every_event_opens_a_good_scene(love):
+    """each event, with whatever people it asks for, shows a scene whose choices all work"""
+    r = love.evaluate("""()=>{const T=BL.story,bad=[],seen=[];const play=T.play,known=new Set([...'KNOWN'.split(' '),...Object.keys(T.fx)]);T.play=(e)=>{seen.push(1);if(!e.text||e.text.length>230)bad.push(e.title+' text');if(!e.choices||e.choices.length<2)bad.push(e.title+' few');(e.choices||[]).forEach((c,i)=>{if(!c[0]||c[2]==null||(c[1]&&(!/^(~(sweet|tease|honest|bold)|[LSHFKTPC])\\.\\d+$/.test(c[1])||c[4]==null)))bad.push(e.title+i);for(const f of [c[3],c[5]].filter(Boolean))for(const x of f.split(' ')){if(x[0]==='>'){if(!T.LATER[x.slice(1)])bad.push(e.title+x);continue}const m=x.match(/^([A-Za-z]+)[+-]\\d+$/);if(!m||!known.has(m[1]))bad.push(e.title+i+x)}})};
+      const ids=T.EVENTS.map(e=>e.id);if(new Set(ids).size!==ids.length)bad.push('double id');let ran=0;for(const e of T.EVENTS){if(e.once||e.id==='special')continue;let c=null;try{c=e.when()}catch(x){bad.push(e.id+x)}if(!c)continue;ran++;try{e.run(c===true?null:c)}catch(x){bad.push(e.id+' '+x)}}T.play=play;T.close();return [bad,ran,ids.length]}""".replace("KNOWN", " ".join(KNOWN)))
+    assert r[0] == [] and r[1] >= 7, r
+
+def test_speed_dating(love):
+    love.evaluate("()=>{state.lovers=[];BL.loveMeet.speed()}")
+    for _ in range(5): love.click("[data-story=way-right]"); click(love, "next")
+    for i in range(5): love.click(f"[data-story=like-{i}]")
+    love.click("[data-story=handin]"); assert love.evaluate("state.friends.length") >= 5; click(love, "next"); assert love.locator("#blStory").count() == 0 and love.errors == []
+
+@pytest.mark.parametrize("way", [0, 1])
+def test_dating_show(love, way):
+    love.evaluate("()=>{state.lovers=[];BL.loveMeet.show()}"); click(love, f"choice-{way}"); love.wait_for_timeout(50); click(love, "next")
+    for _ in range(40):
+        if not love.locator("#blStory").count(): break
+        for s in ["next", "skipgame", "ans-0", "send-0", "send-1", "send-2", "send-3", "choice-0"]:
+            if love.locator(f"[data-story={s}]").count(): click(love, s); love.wait_for_timeout(60); break
+    assert love.locator("#blStory").count() == 0 and love.errors == []
+
+def test_matchmaker_and_enemies(love):
+    love.evaluate("()=>{state.lovers=[];BL.loveMeet.matchmaker()}"); walk(love); assert love.evaluate("state.friends.length") >= 1
+    love.evaluate("()=>{const T=BL.story,p=T.make();T.step(T.begin('enemies',p.obj))}")
+    for _ in range(4): walk(love); love.evaluate("()=>{const a=BL.story.running('enemies');if(a)BL.story.step(a)}")
+    walk(love); assert love.evaluate("!BL.story.running('enemies')") and love.evaluate("state.lovers.length+state.friends.length") >= 2 and love.errors == []
+
+def test_town_rows_and_minors(love):
+    assert love.evaluate("()=>{state.age=17;const r=BL.townRows.filter(x=>['speeddate','loveshow','matchmaker'].includes(x[0])).map(x=>x[5]());return [r,BL.story.free(),BL.story.partner(),BL.story.available().length]}") == [[False, False, False], False, None, 0]

@@ -45,7 +45,7 @@
   };
   /* true while a popup, menu, close-up or cutscene has the player's attention */
   BL.popup = () => !!document.querySelector(".notice-wrap, #evWrap.open, #jmWrap.open, #hlWrap.open, #toast.show, #picker, #tut, .ll-fl, #deathWrap.open");
-  BL.busy = () => BL.popup() || !!document.querySelector("#screen.open, #blClose:not([hidden]), #blCinema, .bl-sheet");
+  BL.busy = () => BL.popup() || !!document.querySelector("#screen.open, #blClose:not([hidden]), #blCinema, .bl-sheet, #blStory");
   /* locked up: outside life is out of reach */
   BL.confined = () => !!(state.prison || state.ward);
   /* a full page of its own over the game: BL.sheet(id, title) gives the body to fill */

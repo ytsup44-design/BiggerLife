@@ -1080,6 +1080,7 @@
     );
   }),
     (window.MARRIAGE = {
+      wed: M,
       proposeCard: b,
       weddingCard: w,
       elope: k,
