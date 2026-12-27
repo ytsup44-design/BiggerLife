@@ -53,3 +53,33 @@ Always: adults 18+ only, never family, nothing explicit. A no costs nothing if r
 ## Hookups
 - Club or party, dating app, vacation, someone you know. Different personality, job, home, surprises and mornings.
 - Later: love, a regular casual thing, awkward meeting (new coworker or neighbor), they want more than you do.
+
+## In the room (Make Love detail)
+- Big nights 15-20 lines, normal nights about 6. About 1000 different lines overall; no line repeats until its pool is used up (track per life).
+- 3-4 reply choices per scene: sweet, teasing, nervous/honest, bold. Every reply must change something (their answer, spark, trust or a memory).
+- Walking in: they comment on your room; you pick music and lights; or straight to the kiss.
+- Funny: stuck zipper, phone at the worst time, sneeze or giggles. Sweet: first "I love you", checking you are both comfortable, remembering how you met.
+- Voice: romantic movie style; each personality has its own voice. Flirty and suggestive, never explicit.
+
+## Look and feel
+- Characters turn to face each other for hugs and kisses; sit, lie down, walk hand in hand; faces: blush, laugh, cry, sleepy.
+- Bed scene: pajamas under a blanket. Rooms: match the real home, dorm, hotels cheap to luxury, beach house, cabin, yacht.
+- Slow cinematic camera. Bubbles for short lines, bar for important ones. Soft talking blips, one pitch per person.
+- Hold to fast forward (replaces Skip). Settings: text size, music and sound volume.
+
+## Rules
+- Attraction: opposite gender only by default (owner's choice), for the player and for romance candidates.
+- Several loves at once, openly or in secret. Stages shown as a path with hearts. Spark: drops when ignored or after fights, rises with new experiences and making up.
+- No love achievements. Life is realistic; a few meaningful things a year. Big memories last, small ones fade.
+- Other people: jobs, moving, marrying, calls, visits, asking for help, problems. Family: raising kids, ageing parents, sibling rivalry, play on as your child. Friend group, best friend, betrayal, reconnecting. Enemies: bullies, work rivals, bitter exes.
+- Devices: iPhone/iPad and computer browser, 3-5 years old. English only for now. Old lives should keep working if possible.
+- Big updates, less often. Dealbreakers: repeated dialogue, choices that do not matter.
+
+## Sugar mom / sugar dad (everyone 18+)
+- Both sides. Meet by special app, VIP table, luxury places, or they notice you. Age gap 10-25 years. Comfortable, millionaire, billionaire.
+- You get: allowance, gifts, connections. They want: dates and company, being available, secrecy. Gifts never oblige intimacy; it stays a separate yes or no.
+- Negotiation scene. Types: lonely and kind, controlling, fun and wild.
+- Trouble: they are married, jealous or possessive. Friends jealous or worried; gossip.
+- Feelings: either falls, real relationship, one wants to stop the money. Endings: good terms, replaced, marriage, inheritance fight.
+- Scenes: shopping spree, jet or yacht, gala, penthouse. As the rich one: only want money, really like you, ask for more, make you feel young.
+- Several at once, with a risk of mixing them up.
