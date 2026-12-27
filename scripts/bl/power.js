@@ -146,6 +146,6 @@
     const ORDER = ["council", "mayor", "president"], at = ORDER.indexOf(d.seat); if (d.seat !== "dictator" && !(d.ex != null && state.age - d.ex < 15)) ORDER.forEach((k, i) => { if (i < at) return; const s = D.SEAT[k], c = Math.round(localPrice(s[2])), e = btn(`${BL.text(k === d.seat ? "Run again" : "Run for")}: ${BL.text(s[0])}`, "", () => P.run(k), `run-${k}`), no = state.age < s[1] ? `${BL.text("From age")} ${s[1]}` : d.ran === state.age ? BL.text("One campaign a year") : k === d.seat && d.until - state.age > 1 ? BL.text("Not yet") : ""; e.append(BL.el("small", "", no || usd(c))); e.disabled = !!no || state.money < c; a.append(e); });
     if (royal()) a.append(btn("The palace", "", P.palace, "palace")); b.append(a);
   };
-  BL.townRows.push(["power", "work", "emoji/1f3db-fe0f.png", "Politics and Power", "Run for office, make laws", () => P.can(), P.open]);
+  BL.townRows.push(["power", "more", "emoji/1f3db-fe0f.png", "Politics and Power", "Run for office, make laws", () => P.can(), P.open]);
   BL.townRows.push(["palace", "love", "emoji/1f451.png", "The Palace", "Your family, your duties, your heir", () => P.can() && royal(), P.palace]);
 })();
