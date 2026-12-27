@@ -101,3 +101,9 @@ Three rounds of back and forth; compliments, teasing, pick-up lines, gestures, t
 - Cutting contact with parents or by your children. Stalkers (friend, lover, stranger).
 - More sibling interactions. Divorce in depth. More arguments with a partner.
 - Manipulation: done to you (red flags, isolation, guilt, money control, twisting the truth) and by you (with lasting cost). Help from friends, therapy, leaving safely.
+
+## Requested 2026-12-27 (afternoon)
+- Activities page: 3D town map (day and night, badges) plus a "Needs you" list. Chosen over street and cards.
+- People with a partner (adults only): starts by slow flirting, after a fight at home, one night at a party or trip, or an open relationship. Decided by happiness at home, loyalty, spark, Looks; a no is respected. Friends with benefits: rules, secret places, feelings, guilt and pauses. Their partner gets suspicious and asks, or confronts you. Ends: they leave for you, they choose their partner, both get caught.
+- Clothes for men and women: streetwear, dresses, suits, party, swimwear, sports, pajamas, hats, glasses, bags, jewelry.
+- Flutter: choose nationality, long distance, travel to meet, a mode to be a sugar dad or mom. No minimum of 28 for that; everyone stays 18+.

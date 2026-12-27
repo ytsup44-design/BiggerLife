@@ -36,6 +36,8 @@
     const job = p.post === "employee" ? `Works for you at ${p.biz.name || "your business"}` : p.kind === "work" && state.job ? `${o.role || (p.post === "boss" ? "Supervisor" : state.job.t)} at ${state.job.emp}` : f.job;
     if (st) out.push(["Relationship status", st.text]);
     if (job) out.push(["Job", job]);
+    if (o.blNat && COUNTRIES[o.blNat]) out.push(["From", COUNTRIES[o.blNat][0]]);
+    if (o.livesIn && COUNTRIES[o.livesIn]) out.push(["Lives in", COUNTRIES[o.livesIn][0]]);
     if (f.edu) out.push(["Education", f.edu]);
     if (p.age >= 13) out.push(["Money", usd(f.money || 0)]);
     if (state.age >= 5 && p.age >= 5) out.push(["Personality", BL.bonds.model(p).traits.map((t) => BL.text(t[0].toUpperCase() + t.slice(1))).join(", ")]);

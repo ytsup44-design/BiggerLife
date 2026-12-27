@@ -1,5 +1,5 @@
 /* BiggerLife sugar stories: a rich older person who spoils you, or, once you are rich yourself, someone you spoil.
-   Everyone is 18 or older and ten to twenty-five years apart. Money pays for time and company; a night together is always its own yes or no.
+   Everyone is 18 or older and usually ten to twenty-five years apart. Money pays for time and company; a night together is always its own yes or no.
    The deal lives on the person as obj.blSugar. */
 (() => {
   "use strict";
@@ -12,7 +12,6 @@
   const roll = (a) => a[Math.floor(Math.random() * a.length)];
   const cost = (n) => localPrice(n);
   const tell = (say, more = {}) => ({ who: null, say, cam: "wide", ...more });
-  const RICH = 250000;
 
   const LEVEL = [["comfortable", 6000], ["a millionaire", 30000], ["a billionaire", 140000]];
   /* what they are like: hello, a yes, a no, a jealous line, a goodbye */
@@ -28,12 +27,13 @@
   G.open = () => state.age >= 18 && !BL.confined();
   G.deals = () => BL.people.list().filter((p) => p.obj.blSugar && p.kind !== "ex" && p.age >= 18);
   G.title = (p) => (p.obj.blSugar.side === "me" ? "The one you spoil" : p.g === "f" ? "Sugar mom" : "Sugar dad");
-  G.canSpoil = () => state.age >= 28 && state.money >= cost(RICH);
+  /* any adult who can pay for it */
+  G.canSpoil = () => G.open() && state.money >= cost(LEVEL[0][1]);
   const old = (p) => `${p.obj.first}`;
 
   /* side "them": they are the rich one */
   G.make = (side = "them") => {
-    const p = M.make({ ages: side === "them" ? [state.age + 10, Math.min(82, state.age + 25)] : [Math.max(18, state.age - 25), Math.max(18, state.age - 10)] });
+    const p = M.make({ ages: side === "them" ? [state.age + 10, Math.min(82, state.age + 25)] : [Math.max(18, state.age - 25), Math.max(18, state.age < 32 ? state.age : state.age - 10)] });
     const o = p.obj, x = Math.random(), level = x < 0.55 ? 0 : x < 0.92 ? 1 : 2;
     delete o.blWho;
     o.blRich = { side, type: roll(Object.keys(TYPE)), level, heart: roll(["gold", "real", "real", "grow"]), wed: side === "them" && Math.random() < 0.35 };

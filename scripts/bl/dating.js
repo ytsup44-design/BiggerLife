@@ -18,6 +18,12 @@
   };
   const GOALS = { love: ["Something real", "Looking for: something real"], fun: ["Something fun", "Looking for: fun, no strings"], open: ["I'll know when I see it", "Looking for: not sure yet"] };
   const LINES = { funny: ["Funny", "Two truths and a lie: I'm tall, I'm rich, I can cook."], honest: ["Honest", "New to this. I ask real questions and I show up on time."], bold: ["Bold", "Swipe right. You already want to."] };
+  /* what you use the app for, and where the people are */
+  const MODES = { date: ["Dating"], spoiled: ["Find a sugar mom or dad"], spoil: ["Be a sugar mom or dad"] };
+  const WHERE = { near: ["Near me"], far: ["In another country"], any: ["Anywhere"] };
+  const RICHBIO = { lonely: ["The house is too quiet. I'm a good listener and a better cook.", "Widowed garden, big library, one chair too many."], control: ["I know what I like. I expect you to be on time.", "Serious people only. My driver can pick you up."], wild: ["Life's short, my boat isn't.", "Looking for someone to say yes to bad ideas with."] };
+  const HOPE = { gold: ["I have expensive taste and I'm honest about it.", "I like rooftops, good shoes, and being spoiled."], real: ["Student, two jobs, still smiling. I'd love some help and good company.", "I don't need much. A nice dinner and somebody kind."], grow: ["Not sure this is for me. Convince me.", "I've never done this. My friend made the profile."] };
+  D.mode = () => (state.blApp && MODES[state.blApp.mode] ? state.blApp.mode : "date");
   const PROMPT = ["My perfect Sunday: nobody calls.", "I'm weirdly good at: parking.", "Worst habit: starting sentences and then", "Will argue about: pineapple. Always pineapple.", "First date: somewhere we can leave if it's awful.", "I'm looking for: someone who claps at the end of films.", "Green flag: you're nice to waiters.", "My mother thinks: I should be married. Hi, Mum.", "Let's agree: no fish photos.", "Biggest fear: group games.", "I'll bring: snacks. You bring: opinions.", "Last thing I laughed at: a goose."];
   const ODD = {
     bot: ["hello dear. i am very real person. i love walk on beach and your credit card is beautiful", "Click my link friend!! hot sun hot fun"],
@@ -27,7 +33,16 @@
   };
   D.make = () => {
     const x = Math.random(), kind = x < 0.7 ? "real" : x < 0.76 ? "bot" : x < 0.84 ? "married" : x < 0.91 ? "fake" : "ghost";
-    const p = M.make(), ob = p.obj;
+    const set = db(), mode = D.mode(), sugar = mode !== "date" && BL.sugar;
+    const p0 = sugar ? BL.sugar.make(mode === "spoil" ? "me" : "them") : M.make(), ob = p0.obj;
+    const away = set.where === "far" || (set.where === "any" && Math.random() < 0.5), codes = Object.keys(COUNTRIES).filter((c) => c !== state.country);
+    if (BL.abroad) BL.abroad.from(ob, set.from || (away ? roll(codes) : ""), away && set.from !== state.country);
+    const p = M.entry(ob);
+    if (sugar) {
+      const r = ob.blRich;
+      ob.blApp = { kind: x < 0.9 ? "real" : "ghost", sugar: true, goal: "open", km: 1 + Math.floor(Math.random() * 30), bio: roll(r.side === "them" ? RICHBIO[r.type] : HOPE[r.heart]), extra: r.side === "them" ? ["Comfortable", "Millionaire", "Billionaire"][r.level] : R.pick("app.prompt", PROMPT), chat: [], step: 0, mood: 0 };
+      return p;
+    }
     ob.blApp = { kind, goal: kind === "married" ? "fun" : roll(["love", "fun", "open"]), km: 1 + Math.floor(Math.random() * 30), bio: kind === "real" ? M.who(p).bio : roll(ODD[kind]), extra: R.pick("app.prompt", PROMPT), chat: [], step: 0, mood: 0 };
     return p;
   };
@@ -36,6 +51,7 @@
   D.odds = (p, star) => {
     const a = p.obj.blApp, me = db();
     if (a.kind === "bot") return 1;
+    if (a.sugar) return p.obj.blRich.side === "me" ? 0.85 : Math.max(0.1, Math.min(0.9, 0.35 + ((state.stats.Looks || 50) - 50) / 110 + (star ? 0.25 : 0)));
     return Math.max(0.08, Math.min(0.95, 0.38 + ((state.stats.Looks || 50) - 50) / 160 + (a.goal === me.goal || a.goal === "open" || me.goal === "open" ? 0.12 : -0.12) - ((p.obj.looks || 50) - 50) / 260 + (R.fits(p, { funny: "tease", honest: "honest", bold: "bold" }[me.line]) ? 0.12 : 0) + (star ? 0.25 : 0)));
   };
   /* returns true on a match */
@@ -85,14 +101,23 @@
   D.drop = (p) => { const a = db(); a.list = a.list.filter((x) => x !== p.obj); };
 
   const card = (p, title, lead, choices, mood = "happy") => jCard({ tag: "Love", iconSrc: "act/love.png", title: BL.text(title), person: { name: esc(p.name), look: p.obj.look, g: p.g, age: p.age, mood }, lead: esc(lead), choices: choices.map(([l, f]) => [BL.text(l), () => { f(); renderStats(); }]) });
-  D.meet = (p) => {
-    const a = p.obj.blApp, kind = a.kind;
+  D.meet = (p, paid) => {
+    const a = p.obj.blApp, kind = a.kind, far = BL.abroad && BL.abroad.far(p.obj);
+    /* someone far away: fly there, or stay in touch and see */
+    if (far && !paid) {
+      const fare = BL.abroad.fare(), place = BL.abroad.name(p.obj.livesIn);
+      return void card(p, "A Very Long Way", `${p.obj.first} lives in ${place}. A flight costs ${usd(fare)}.`, [
+        ...(state.money >= fare ? [[`Fly to ${place}`, () => { state.money -= fare; say(`I flew to ${place} to meet someone from the internet.`); p.obj.blLivesIn = p.obj.livesIn; delete p.obj.livesIn; setTimeout(() => D.meet(p, true), 250); }]] : []),
+        ...(kind === "bot" ? [] : [["Keep talking from far away", () => { D.drop(p); if (kind === "ghost") return notice(BL.text("Seen"), BL.text("The answers get shorter, then they stop."), null, true); if (kind === "married") { p.obj.blTaken = true; } delete p.obj.blApp; const now = M.keep(p, "You met on the internet, an ocean apart"); notice(BL.text("Pen pals"), esc(`${p.obj.first} is in your People now. Call, visit, or invite them over.`), null, true); return now; }]]),
+        ["Stay home for now", () => {}]]);
+    }
     D.drop(p);
     const open = () => { p.obj.blFun = a.goal === "fun" && db().goal !== "love"; delete p.obj.blApp; if (a.mood >= 2) R.add(p, 10); say(`I met ${esc(p.name)} from a dating app.`); BL.closeup.open(p); };
     const leave = () => { fx({ Happiness: -1 }, ""); say(`I met ${esc(p.obj.first)} from a dating app. I left early.`); };
     if (kind === "real" && a.mood < 0 && Math.random() < 0.6) { fx({ Happiness: -3 }, ""); say("My date from the app didn't come."); return notice(BL.text("Table for one"), esc(`You wait forty minutes. ${p.obj.first} never comes. The waiter brings you bread and pity.`), null, true) || "alone"; }
+    if (kind === "real" && a.sugar) { delete p.obj.blApp; say(`I met ${esc(p.name)} from a dating app.`); void BL.sugar.meet(p); return "sugar"; }
     if (kind === "real") { open(); return "met"; }
-    if (kind === "bot") { card(p, "Not a Person", `Nobody is at the café. Your phone buzzes: "dear i am in hospital in other country. please send ${usd(localPrice(500))}"`, [["Block and report", () => { state.stats.Smarts = clamp(state.stats.Smarts + 1); say("I reported a fake profile."); }], ["Send the money", () => { state.money -= Math.min(Math.max(0, state.money), localPrice(500)); fx({ Happiness: -4 }, ""); say("I sent money to someone who doesn't exist."); }]], "sad"); return "bot"; }
+    if (kind === "bot") { card(p, "Not a Person", `Nobody is there. Your phone buzzes: "dear i am in hospital in other country. please send ${usd(localPrice(500))}"`, [["Block and report", () => { state.stats.Smarts = clamp(state.stats.Smarts + 1); say("I reported a fake profile."); }], ["Send the money", () => { state.money -= Math.min(Math.max(0, state.money), localPrice(500)); fx({ Happiness: -4 }, ""); say("I sent money to someone who doesn't exist."); }]], "sad"); return "bot"; }
     if (kind === "married") { card(p, "The Ring", `${p.obj.first} is charming, funny, and has a pale line where a ring should be. "It's complicated," they say, before you've asked.`, [["Leave", () => { fx({ Happiness: 1 }, ""); say(`I walked out on ${esc(p.obj.first)}, who turned out to be married.`); }], ["Tell their partner", () => { say(`I told ${esc(p.obj.first)}'s partner the truth.`); notice(BL.text("The other end of the phone"), BL.text("A long silence. \"Thank you. I knew. I just needed somebody to say it.\""), null, true); }], ["Stay for one drink", () => { /* "married" on a partner would mean married to you */ p.obj.blTaken = true; BL.remember(p, "They turned out to be married"); delete p.obj.blApp; BL.closeup.open(p); }]], "sad"); return "married"; }
     if (kind === "fake") {
       p.obj.look = randomLook(p.g, p.age + 6);
@@ -111,17 +136,30 @@
     body.id = "blAppBody";
     const btn = (label, cls, fn, id) => { const b = BL.el("button", cls, BL.text(label)); b.type = "button"; if (id) b.dataset.app = id; b.onclick = fn; return b; };
     const setup = () => {
-      const a = db(), ready = () => (go.disabled = !(a.goal && a.line));
+      const a = db(), ready = () => (go.disabled = !((a.goal || D.mode() !== "date") && a.line) || (a.mode === "spoil" && !BL.sugar.canSpoil()));
+      a.mode ||= "date"; a.where ||= "near"; a.from ||= "";
       const chips = (title, set, key) => {
         const box = BL.el("div", "bl-chips");
-        Object.entries(set).forEach(([k, v]) => { const b = btn(v[0], a[key] === k ? "on" : "", () => { a[key] = k; box.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); bio(); ready(); }, `${key}-${k}`); box.append(b); });
+        Object.entries(set).forEach(([k, v]) => { const b = btn(v[0], a[key] === k ? "on" : "", () => { a[key] = k; box.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); if (key === "mode") { ready(); hint(); } else { bio(); ready(); } }, `${key}-${k}`); box.append(b); });
         body.append(BL.el("h3", "", BL.text(title)), box);
       };
       const line = BL.el("p", "bl-mybio"), bio = () => (line.textContent = [a.goal && BL.text(GOALS[a.goal][1]), a.line && BL.text(LINES[a.line][1])].filter(Boolean).join(". "));
       body.replaceChildren(BL.el("p", "bl-hint", BL.text("Make your profile. Everyone here is over 18.")));
       const face = BL.el("div", "bl-photo"); face.append(npcFace(state.look, PG(), state.age, "happy", "bl-bigface")); body.append(face, line);
-      chips("What are you looking for?", GOALS, "goal"); chips("How do you write?", LINES, "line");
-      const go = btn("Start looking", "bl-go", () => { a.ready = true; feed(); }, "start");
+      chips("What do you want to do here?", MODES, "mode");
+      const poor = BL.el("p", "bl-hint"), hint = () => (poor.textContent = a.mode === "spoil" ? BL.text(BL.sugar.canSpoil() ? "You pay an allowance and choose the rules together." : "You need more money to spoil somebody.") : "");
+      body.append(poor); hint();
+      chips("What are you looking for?", GOALS, "goal");
+      chips("Where should they live?", WHERE, "where");
+      const pick = BL.el("select", "bl-select"), any = BL.el("option", "", BL.text("Any nationality"));
+      any.value = "";
+      pick.setAttribute("aria-label", BL.text("Nationality"));
+      pick.append(any, ...BL.abroad.list().map(([c, n]) => { const e = BL.el("option", "", n); e.value = c; return e; }));
+      pick.value = a.from;
+      pick.onchange = () => { a.from = pick.value; };
+      body.append(BL.el("h3", "", BL.text("Nationality")), pick);
+      chips("How do you write?", LINES, "line");
+      const go = btn("Start looking", "bl-go", () => { a.ready = true; a.now = null; feed(); }, "start");
       body.append(go); bio(); ready();
     };
     const tabs = (on) => { const t = BL.el("div", "bl-apptabs"), a = db(); t.append(btn("Find", on === "find" ? "on" : "", feed, "find"), btn(`${BL.text("Matches")} (${a.list.length})`, on === "list" ? "on" : "", list, "list"), btn("My profile", "", setup, "me")); return t; };
@@ -132,7 +170,8 @@
       const ob = a.now && loverAge(a.now) >= 18 ? a.now : (a.now = D.make().obj), p = M.entry(ob), x = ob.blApp;
       const c = BL.el("div", "bl-profile"), pic = BL.el("div", "bl-photo");
       pic.append(BL.figure({ look: ob.look, g: p.g, age: p.age, seed: p.name, mood: "happy" }));
-      c.append(pic, BL.el("h4", "", `${ob.first}, ${p.age}`), BL.el("small", "", `${ob.job} · ${x.km} km`), BL.el("p", "", x.bio), BL.el("p", "", x.extra), BL.el("em", "", BL.text(GOALS[x.goal][1])));
+      c.append(pic, BL.el("h4", "", `${ob.first}, ${p.age}`), BL.el("small", "", `${x.sugar && ob.blRich.side === "me" ? "" : `${ob.job} · `}${ob.livesIn && BL.abroad ? BL.abroad.name(ob.livesIn) : `${x.km} km${ob.blNat && ob.blNat !== state.country ? ` · ${BL.text("from")} ${BL.abroad.name(ob.blNat)}` : ""}`}`), BL.el("p", "", x.bio), BL.el("p", "", x.extra), x.sugar ? "" : BL.el("em", "", BL.text(GOALS[x.goal][1])));
+      if (ob.blNat) { const f = BL.el("img", "bl-flag"); f.alt = BL.abroad.name(ob.blNat); f.src = `flags/${ob.blNat}.png`; f.onerror = () => f.remove(); pic.append(f); }
       const row = BL.el("div", "bl-swipe");
       const act = (how) => () => { if (row.dataset.used) return; row.dataset.used = 1; c.classList.add(how); const hit = D.swipe(p, how); setTimeout(() => { if (!sheet.root.isConnected) return; hit ? match(p) : feed(); }, 260); };
       const b = (label, icon, how) => { const e = btn(icon, how, act(how), how); e.setAttribute("aria-label", BL.text(label)); return e; };
