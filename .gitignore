@@ -28,3 +28,6 @@ webview-app/ios/build/
 
 __pycache__/
 .pytest_cache/
+
+# Test logs and working notes
+.superpowers/
