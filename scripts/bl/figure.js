@@ -87,7 +87,9 @@
     const age = Number(p.age) || 0;
     const h = hash(p.seed != null ? p.seed : JSON.stringify(p.look || {}));
     const skin = safe(p.look && p.look.skin, "#c68a5e");
-    const worn = p.outfit || {};
+    /* pieces from clothes.js; older picture clothes and plain colors still work */
+    const worn = (BL.clothes && age >= 3 ? BL.clothes.resolve(p) : p.outfit) || {};
+    const drawnUp = BL.clothes && (worn.dress || (worn.top && worn.top.type));
     const shirt = (worn.top && worn.top.color) || SHIRTS[(h >>> 2) % SHIRTS.length];
     const pants = (worn.bottom && worn.bottom.color) || PANTS[(h >>> 6) % PANTS.length];
     const shoes = (worn.shoes && worn.shoes.color) || ["#f4f4f4", "#3a3f4a", "#c9574b", "#8a5f3c"][(h >>> 9) % 4];
@@ -102,6 +104,7 @@
     root.style.setProperty("--d", `-${h % 40 / 10}s`);
     const cloth = ["#a9cdf0", "#f3c1cf", "#f6e3a4", "#b9e0c6", "#d3c4ee"][h % 5];
     const inside = stage === "newborn" ? newborn(skin, cloth, id) : stage === "sitting" ? sitting(skin, cloth, id)
+      : drawnUp ? BL.clothes.draw({ skin, id, h, g: p.g, age }, worn)
       : grown({ skin, shirt, pants, shoes, id, h, g: p.g, age, coat: ["#4a5a78", "#6d4c3a", "#2f3a35", "#7a3b45"][(h >>> 5) % 4], plainTop: !!worn.top, plainLow: !!worn.bottom });
     root.innerHTML = `<div class="bl-body"><svg viewBox="0 0 100 200" aria-hidden="true"><defs><linearGradient id="s${id}"><stop stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient></defs>${inside}</svg></div>`;
     const body = root.firstChild;
@@ -117,6 +120,7 @@
     root.setMood = (m) => {
       if (m === mood) return;
       mood = m;
+      if (p.body) return;
       try {
         const face = npcFace(p.look, p.g || "m", age, m, "bl-face");
         const old = body.querySelector(".bl-face");

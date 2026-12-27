@@ -226,7 +226,7 @@
     loadMenu();
     stage = BL.el("div", "bl-stage");
     card = BL.el("div", "bl-card");
-    fig = BL.figure({ look: p.obj.look, g: p.g, age: p.age, seed: p.name, mood: baseMood() });
+    fig = BL.figure({ look: p.obj.look, g: p.g, age: p.age, seed: p.name, mood: baseMood(), setting: p.kind === "work" ? "work" : "" });
     stage.append(fig);
     root.replaceChildren(stage, card);
     delete root.dataset.reaction;

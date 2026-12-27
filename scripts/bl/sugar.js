@@ -109,7 +109,7 @@
   /* dinner first, then the table */
   G.meet = async (p) => {
     const life = state.lifeId;
-    if (BL.cinema.enabled()) await BL.cinema.play({ key: "sugarmeet", title: BL.text("A Polite Proposal"), bg: "restaurant", near: "in", pose: "table", music: "dinner", cast: [M.me({ top: { color: "#23262f" }, bottom: { color: "#23262f" } }), M.actor(p)], beats: [
+    if (BL.cinema.enabled()) await BL.cinema.play({ key: "sugarmeet", title: BL.text("A Polite Proposal"), bg: "restaurant", near: "in", pose: "table", music: "dinner", cast: [M.me({ look: "formal" }), M.actor(p)], beats: [
       tell(p.obj.blRich.side === "them" ? "A private room, one candle, and a menu without prices." : "You order for two. They stare at the prices and go pale."),
       { who: 1, say: "You came. I wasn't sure you would.", act: "talk" },
       ...(p.obj.blRich.wed ? [tell("There's a pale line on the ring finger. You notice. They notice you noticing.")] : []),
@@ -146,7 +146,7 @@
     let feel = 1;
     BL.closeup.hide();
     const beats = [tell(t.open), ...((me && t.mine) || t.asks).flatMap(([q, opts]) => [/^"/.test(q) ? { who: 1, say: q.replace(/^"|"$/g, ""), act: "talk" } : tell(q), { ask: "What do you do?", reply: opts.map((x) => ({ label: x.label, tone: x.tone, run: () => { feel += x.feel + R.fits(p, x.tone); }, then: { who: 1, say: x.say, act: "cheer", face: "laugh" } })) }]), { who: 1, say: roll([me ? "I keep thinking somebody will ask me to leave. Thank you." : "You're the only person who doesn't want something. Well. You do. But you're honest about it.", "I'd forgotten evenings could be this short.", "Stay for one more song. Not because of the deal."]), act: "shy", face: "blush" }];
-    if (BL.cinema.enabled()) await BL.cinema.play({ key: "trip", title: BL.text(t.label), bg: t.bg, near: "in", music: t.music, cast: [M.me({ top: { color: "#23262f" }, bottom: { color: "#23262f" } }), M.actor(p)], beats });
+    if (BL.cinema.enabled()) await BL.cinema.play({ key: "trip", title: BL.text(t.label), bg: t.bg, near: "in", music: t.music, cast: [M.me({ look: "formal" }), M.actor(p)], beats });
     if (state.lifeId !== life || state.dead) return;
     s.feel += feel;
     R.tried(p, `trip:${k}`);
@@ -299,7 +299,7 @@
         close(); b.n++; state.money -= cost(price);
         const luck = Math.random() < 0.45 + ((state.stats.Looks || 50) - 50) / 160, p = luck ? G.make(side) : null, life = state.lifeId;
         say(`I spent an evening in high society: ${label.toLowerCase()}.`); fx({ Happiness: 2 }, "");
-        if (BL.cinema.enabled()) await BL.cinema.play({ key: "lux", title: BL.text(label), bg, near: k === "golf" ? "out" : "in", music: "lounge", cast: [M.me({ top: { color: "#23262f" }, bottom: { color: "#23262f" } })], beats: [tell(open), ...(p ? [tell("Someone sits down next to you.", { swap: [1, M.actor(p)] }), { who: 1, say: G.hello(p), act: "talk" }] : [tell("You talk to a duke, a dentist and a very small dog. The dog was the best of them.")])] });
+        if (BL.cinema.enabled()) await BL.cinema.play({ key: "lux", title: BL.text(label), bg, near: k === "golf" ? "out" : "in", music: "lounge", cast: [M.me({ look: "formal" })], beats: [tell(open), ...(p ? [tell("Someone sits down next to you.", { swap: [1, M.actor(p)] }), { who: 1, say: G.hello(p), act: "talk" }] : [tell("You talk to a duke, a dentist and a very small dog. The dog was the best of them.")])] });
         if (p && state.lifeId === life && !state.dead) void G.meet(p);
       };
       box.append(v);

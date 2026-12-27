@@ -54,7 +54,7 @@
     root.onclick = () => { if (held) { held = false; return; } tap(); };
 
     const enter = (p, i) => {
-      const f = BL.figure({ ...p, seed: p.seed || p.name || i });
+      const f = BL.figure({ setting: BL.clothes ? BL.clothes.forScene(scene.bg) : "", ...p, seed: p.seed || p.name || i });
       const spot = BL.el("div", "bl-actor");
       const x = p.x != null ? p.x : scene.cast.length === 1 ? 50 : 28 + (44 / Math.max(1, scene.cast.length - 1)) * i;
       spot.style.left = `${x}%`;
@@ -76,7 +76,7 @@
       if (!a || a.pajamas) return;
       a.pajamas = true;
       const color = PAJAMAS[(String(a.seed).length + i * 2) % PAJAMAS.length];
-      const f = BL.figure({ ...a.p, seed: a.seed, outfit: { top: { color }, bottom: { color } } });
+      const f = BL.figure({ ...a.p, seed: a.seed, outfit: BL.clothes ? { look: "sleep" } : { top: { color }, bottom: { color } } });
       a.f.replaceWith(f);
       a.f = f;
     };

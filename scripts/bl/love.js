@@ -26,7 +26,7 @@
     car: ["Your parked car", 0, 0.02, () => "love-car", () => "car", "rain", () => !!(state.cars || []).length && !R.old(), 1],
   });
   const TOUCHES = (V.TOUCHES = { dinner: ["Dinner first", 60, 0.1, "outgoing"], drinks: ["Drinks together", 25, 0.07, "outgoing"], candles: ["Candles", 8, 0.07, "private"], music: ["Their favorite song", 0, 0.07, "playful"], flowers: ["Flowers", 25, 0.08, "patient"], talk: ["Just talk for a while", 0, 0.08, "guarded"], toast: ["Toast to their success", 20, 0.08, "ambitious"], massage: ["A shoulder massage", 0, 0.07, "patient"] });
-  const OUTFITS = { casual: ["Casual", null], dressy: ["Dressed up", { top: { color: "#23262f" }, bottom: { color: "#23262f" } }], cozy: ["Soft and cozy", { top: { color: "#d9b9a0" }, bottom: { color: "#8a93a6" } }] };
+  const OUTFITS = { casual: ["Casual", null], dressy: ["Dressed up", { look: "smart" }], cozy: ["Soft and cozy", { look: "cozy" }] };
 
   V.can = (p) => S.romantic(p) && !BL.confined() && !(p.obj.jail && p.obj.jail.until > state.age) && !(p.obj.livesIn && p.obj.livesIn !== state.country);
 

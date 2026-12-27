@@ -107,3 +107,16 @@ Three rounds of back and forth; compliments, teasing, pick-up lines, gestures, t
 - People with a partner (adults only): starts by slow flirting, after a fight at home, one night at a party or trip, or an open relationship. Decided by happiness at home, loyalty, spark, Looks; a no is respected. Friends with benefits: rules, secret places, feelings, guilt and pauses. Their partner gets suspicious and asks, or confronts you. Ends: they leave for you, they choose their partner, both get caught.
 - Clothes for men and women: streetwear, dresses, suits, party, swimwear, sports, pajamas, hats, glasses, bags, jewelry.
 - Flutter: choose nationality, long distance, travel to meet, a mode to be a sugar dad or mom. No minimum of 28 for that; everyone stays 18+.
+
+## Order of phases (2026-12-27, school first by request)
+A School. B Workplace expansion. C Town map and "Needs you". D Taken people, cheating, weddings, in-laws, arranged marriage, manipulation, divorce. E University. F Family and home. G Prison and phone.
+
+## Workplace expansion (plan)
+- The workplace as a place: rooms per kind of job (office, hospital, kitchen, shop, site, studio, station), your desk, colleagues in work clothes.
+- A work day: morning, tasks, lunch, meeting, after work; energy and time to spend.
+- Job mini-games by field; skills that grow; projects with deadlines.
+- Colleagues with characters: mentor, rival, gossip, work friend, lazy one, crush. Boss types.
+- Interviews, contracts and pay talks, promotion paths, reviews, awards, burnout, sick days, vacation requests.
+- Office life: parties, trips, birthdays, pranks, group chat. Drama: credit stolen, blackmail, whistleblowing, strikes, layoffs, HR.
+- Work romance, always a free choice: a no never costs a job.
+- Run it: hire, fire, schedules, culture; start a company with coworkers; side jobs; retirement party.

@@ -20,7 +20,7 @@
     karaoke: { label: "Karaoke Bar", bg: "karaoke", price: 15, wear: "casual", music: "playful", log: "a karaoke bar", tempo: 560, open: ["A man in a tie is destroying a love song. The room adores him.", "The microphone is sticky. Nobody asks why.", "The song book is four hundred pages. You flick straight to the bad ones."], game: ["Sing something", "Hit every word!"], special: "duet" },
     underground: { label: "Underground Party", bg: "underground", price: 10, wear: "leather", music: "dark", log: "an underground party", tempo: 420, open: ["An address, a password, a very long staircase.", "There's no sign. There's a cat, and the cat lets you in.", "You feel the music in your teeth."], game: ["Lose yourself in the music", "Fast. Tap on the beat!"], special: "secret" },
   };
-  N.OUTFITS = { casual: ["Casual", null], dressy: ["Dressed up", { top: { color: "#23262f" }, bottom: { color: "#23262f" } }], sparkle: ["Something sparkly", { top: { color: "#d64fa0" }, bottom: { color: "#3a2a66" } }], leather: ["All black", { top: { color: "#1c1c22" }, bottom: { color: "#2d2530" } }] };
+  N.OUTFITS = { casual: ["Casual", null], dressy: ["Dressed up", { look: "smart" }], sparkle: ["Something sparkly", { look: "sparkle" }], leather: ["All black", { look: "leather" }] };
   const OK = ["Fine", "Tipsy", "Wobbly", "Too much"];
   N.level = (d) => OK[d <= 1 ? 0 : d <= SOBER ? 1 : d < STOP ? 2 : 3];
   N.left = () => LIMIT - (state.blNight && state.blNight.age === state.age ? state.blNight.n : 0);
@@ -159,7 +159,7 @@
     /* the dancers on the stage: watching, tipping and talking. On stage they work, so nobody touches them there. */
     const dancers = () => {
       n.moves++; n.dancer = true;
-      const p = M.make({ who: R.pick("night.dancer", M.DANCERS), ages: [Math.max(21, state.age - 5), Math.max(24, state.age + 8)] }), act = { ...M.actor(p), outfit: { top: { color: "#e2bd58" }, bottom: { color: "#7a1f4f" } } };
+      const p = M.make({ who: R.pick("night.dancer", M.DANCERS), ages: [Math.max(21, state.age - 5), Math.max(24, state.age + 8)] }), act = { ...M.actor(p), outfit: { look: "sparkle" } };
       const mood = { into: 0, drinks: 0 }, w = M.who(p);
       n.stranger = p;
       const like = (x, fun) => () => { mood.into += x; n.fun += fun; };
