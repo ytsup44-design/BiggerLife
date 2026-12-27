@@ -23,6 +23,8 @@
   const G = (BL.schoolGames = {});
   const game = (fn) => (host, level, onSkip) => new Promise((done) => { const g = fn(host, level, done); onSkip && onSkip(() => g.finish(0.5)); g.start(); });
 
+  G.kit = { frame, game, btn, rnd, roll, mix };
+
   G.Math = game((host, level, done) => {
     const n = 8, g = frame(host, "Math Race", "Tap the right answer. Fast.", n, level === "E" ? 34 : 30, done);
     const next = () => {

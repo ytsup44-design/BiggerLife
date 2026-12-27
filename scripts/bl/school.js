@@ -207,11 +207,11 @@
     const teacher = here.find((o) => o.role);
     body.append(BL.el("p", "bl-hint", teacher ? `${full(teacher)}: ${BL.text(CHARS[C.char(teacher)][0].toLowerCase())}. ${BL.text("Tap people to talk to them.")}` : BL.text("Tap people to talk to them.")));
     const box = BL.el("div", "bl-schoolacts"), add = (label, id, fn, free) => { const b = btn(label, free ? "free" : "", fn, id); if (!free) { b.append(BL.el("i", "", "●")); b.disabled = d.left <= 0; } box.append(b); };
-    add({ class: "Sit in class", cafeteria: "Get in line for lunch", hall: "Hang around", out: "See what happens", yard: "Go and play", gym: "Join in", library: "Look around", arts: "See what's going on", office: "Go in", secret: "Stay a while" }[k], "moment", () => C.moment(k));
+    add({ class: "Sit in class", cafeteria: "Get in line for lunch", hall: "Hang around", out: "See what happens", dorm: "Lights out in ten minutes", yard: "Go and play", gym: "Join in", library: "Look around", arts: "See what's going on", office: "Go in", secret: "Stay a while" }[k], "moment", () => C.moment(k));
     const lesson = (sub) => add(`${{ Math: "Math Race", Science: "Mix It", English: "Word Builder", History: "Put It in Order", Arts: "Copy the Tune", PE: "Perfect Timing" }[sub]}: ${sub}`, `lesson-${sub}`, () => C.lesson(sub));
     if (k === "class") ["Math", "English", "History"].forEach(lesson);
     if (k === "gym") { lesson("PE"); if (window.SCHOOL_LEAGUES) add("Your sports team", "team", () => { openList(SCHOOL_LEAGUES.sports); }, true); }
-    if (k === "arts") { lesson("Science"); lesson("Arts"); if (C.level() !== "E") { add("Clubs", "clubs", () => openList(() => (s.club ? schoolAction("myclub") : openClubs())), true); if (window.SCHOOL_LEAGUES) add("Lead a club", "leaders", () => openList(SCHOOL_LEAGUES.clubs), true); } }
+    if (k === "arts") { lesson("Science"); lesson("Arts"); }
     if (k === "library") { add("Study hard for one subject", "study", () => { if (s.studied) return notice(BL.text("Enough books"), BL.text("You already studied extra hard this year."), null, true); spend(); openList(() => A().open(true)); }); }
     if (k === "office") { add("See the nurse", "nurse", () => { spend(); schoolAction("nurse"); C.room(k); }); add("Skip school today", "skip", () => { spend(); schoolAction("skip"); C.on() ? C.open() : C.close(); }); }
     C.acts.forEach((f) => f(k, add, d));
@@ -352,13 +352,13 @@
     add("School info", schoolTitle(s), "info", act("info"));
     add("My class", `${(s.classmates || []).length} classmates`, "class", act("class"));
     add("Teachers", "Talk to your teachers", "faculty", act("faculty"));
-    if (C.level() !== "E") add(s.club ? "My activity" : "Join an activity", s.club ? clubBy(s.club.id)[1] : "Clubs and teams", "clubs", act(s.club ? "myclub" : "clubs"));
+    if (C.level() !== "E") add(s.club ? "My activity" : "Join a team", s.club ? clubBy(s.club.id)[1] : "More teams and clubs", "clubs", act(s.club ? "myclub" : "clubs"));
     if (state.job) add("My job", state.job.t, "myjob", act("myjob"));
     else if (state.age >= (old() ? 7 : 14)) add("Part-time job", "Earn some money", "parttime", act("parttime"));
     if (state.age >= 12) add("Small gigs", "Quick money", "gigs", act("gigs"));
     if (mods.painting) add("Painting", "Paint and sell your art", "paint", act("paint"));
     C.offices.forEach((f) => f(add, openList));
-    add("Change schools", s.type === "Public" ? "Ask for a private school" : "Ask for a public school", "change", act("change"));
+    add("Change schools", "Private, boarding, sports, arts", "change", () => (C.clubs ? C.clubs.types() : act("change")()));
     if (state.age >= 16) add("Drop out", "Leave school for good", "drop", () => BL.closeup && iosConfirm("Drop out?", "You can't come back to this school.", () => { C.close(); schoolAction("drop"); }));
     body.append(box);
   };
