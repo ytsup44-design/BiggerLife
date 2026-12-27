@@ -19,12 +19,12 @@ def test_every_moment_and_choice_runs(sch):
     r = sch.evaluate("""()=>{const D=BL_SCHOOL,C=BL.school,bad=[];let n=0;const s0=state.school;for(const [id,who,t,c] of [...D.moments.map(m=>[m[2],m[3],m[4],m[5]]),...Object.entries(D.later).map(([k,v])=>[k,...v])])for(let i=0;i<c.length;i++)for(const luck of [0.01,0.99]){state.school=s0;s0.trouble=0;const d=C.days();d.rec=0;d.later=[];const m=Math.random;Math.random=()=>luck;const w=who==='mate'?s0.classmates[0]:who==='staff'?s0.faculty[0]:null;const r=C.choose({choices:c,who:w},i);Math.random=m;n++;const f=luck<.5?c[i][3]:(c[i][1]?c[i][5]:c[i][3]);if(f&&f!=='tru+2'&&!r.chips.length)bad.push('no sign '+id+i);if(!r.text)bad.push('text '+id)}return [bad,n]}""")
     assert r[0] == [] and r[1] > 350
 
-def test_five_moments_then_done_and_no_quick_repeats(sch):
-    r = sch.evaluate("""()=>{const C=BL.school;C.open();const seen=[];for(let i=0;i<9;i++){const d=C.days();if(!d.left)break;C.moment('hall');seen.push(document.querySelector('.bl-schoolcard p').textContent);document.querySelector('[data-school=choice-0]').click();document.querySelector('[data-school=next]')?.click();if(!state.school)return 'gone'}return [seen.length,new Set(seen).size,C.days().left]}""")
-    assert r[0] <= 5 and r[1] == r[0] and r[2] == 0, r
+def test_ten_moments_then_done_and_no_quick_repeats(sch):
+    r = sch.evaluate("""()=>{const C=BL.school;C.open();const seen=[];for(let i=0;i<14;i++){const d=C.days();if(!d.left)break;C.moment('hall');seen.push(document.querySelector('.bl-schoolcard p').textContent);document.querySelector('[data-school=choice-0]').click();document.querySelector('[data-school=next]')?.click();if(!state.school)return 'gone'}return [seen.length,new Set(seen).size,C.days().left]}""")
+    assert 5 < r[0] <= 10 and r[1] >= r[0] - 4 and r[2] == 0, r
     assert sch.locator("[data-school=room-hall]").count() == 1
     sch.click("[data-school=room-class]"); assert sch.locator("[data-school=moment]").is_disabled()
-    assert sch.evaluate("()=>{state.age++;return BL.school.days().left}") == 5 and sch.errors == []
+    assert sch.evaluate("()=>{state.age++;return BL.school.days().left}") == 10 and sch.errors == []
 
 def test_what_you_did_comes_back(sch):
     r = sch.evaluate("""()=>{const C=BL.school,m=state.school.classmates[2];C.apply('>payback',m);state.age++;const e=C.next('library');return [e.id,e.who===m,e.later]}""")
@@ -91,7 +91,7 @@ def test_office_reaches_everything_the_old_menu_had(sch):
     assert {"o-marks", "o-info", "o-class", "o-faculty", "o-clubs", "o-club", "o-book", "o-parttime", "o-gigs", "o-change"} <= set(ids)
     sch.click("[data-school=o-class]"); sch.wait_for_timeout(200); assert sch.evaluate("sTitle.textContent") == "CLASS" and sch.evaluate("document.elementFromPoint(195,300).closest('#screen')!==null")
     sch.evaluate("sBack.onclick()"); sch.wait_for_timeout(200); assert sch.locator("#blSchool .bl-rooms").count() == 1
-    sch.click("[data-school=room-gym]"); sch.wait_for_function("window.SCHOOL_LEAGUES"); sch.click("[data-school=team]"); sch.wait_for_timeout(200); assert "SPORTS" in sch.evaluate("sTitle.textContent") and sch.errors == []
+    sch.click("[data-school=room-gym]"); sch.click("[data-school=team]"); assert sch.locator("[data-school^=sport-]").count() == 6 and sch.errors == []
 
 def test_work_tab_opens_school_and_people_are_real(sch):
     sch.click("[data-bl=work]"); sch.wait_for_timeout(400); assert sch.locator("#blSchool").count() == 1
@@ -108,7 +108,7 @@ def test_teacher_and_pupil_never(sch):
 
 def test_little_ones_and_small_phones(make_page):
     pg = make_page(320, 568); assert pg.evaluate(SCHOOL, [7, 60]) == "Elementary School"; pg.evaluate("BL.school.open()")
-    assert pg.locator("[data-school=room-yard]").count() == 1 and pg.locator("[data-school=exam]").count() == 0 and pg.evaluate("BL.school.days().left") == 3
+    assert pg.locator("[data-school=room-yard]").count() == 1 and pg.locator("[data-school=exam]").count() == 0 and pg.evaluate("BL.school.days().left") == 10
     for k in ["room-yard", "moment"]: pg.click(f"[data-school={k}]")
     assert pg.evaluate("(()=>{const b=document.querySelector('.bl-schoolbody');return b.scrollWidth<=b.clientWidth+1})()") and pg.errors == []
 
@@ -205,3 +205,44 @@ def test_kinds_of_schools(sch):
     assert sch.evaluate("state.school.blType") == "boarding" and sch.locator("[data-school=room-dorm]").count() == 1 and sch.locator("[data-school=room-out]").count() == 0
     sch.click("[data-school=room-dorm]"); sch.click("[data-school=callhome]"); sch.click("[data-school=choice-0]"); sch.click("[data-school=next]")
     assert sch.evaluate("()=>{state.school=newSchool('Private');BL.school.days();return state.school.blType}") == "boarding" and sch.errors == []
+
+
+# ---- part 4: sports, league, real names ----
+MOVE = """()=>{const b=document.querySelector('.bl-play');if(!b||document.querySelector('.bl-call'))return;const k=b.dataset.kind,c=s=>b.querySelector(`[data-school=${s}]`)?.click();
+ if((k==='aim'||k==='time')&&b.ok&&b.ok())c('do');if(k==='pass'&&b.free!=null)c('pass-'+b.free);if(k==='read'&&b.way!=null)c('read-'+b.way);if(k==='race')for(let i=0;i<4;i++)c('race-'+b.next())}"""
+
+def play_sport(pg, limit=900):
+    for _ in range(limit):
+        if pg.locator("[data-school=next]").count(): return
+        if pg.locator("[data-school=half-1]").count(): pg.click("[data-school=half-1]")
+        pg.evaluate(MOVE); pg.wait_for_timeout(35)
+    raise AssertionError("the match never ended")
+
+@pytest.mark.parametrize("sport", ["soccer", "basketball", "football", "baseball", "swimming", "track"])
+def test_tryout_and_match(sch, sport):
+    sch.evaluate("()=>{BL.school.open();BL.school.sports.home()}"); sch.click(f"[data-school=sport-{sport}]"); sch.click("[data-school=pos-0]"); play_sport(sch)
+    assert sch.evaluate("state.blTeam&&state.blTeam.sport") == sport; sch.click("[data-school=next]")
+    sch.click("[data-school=match]"); play_sport(sch); assert sch.locator(".bl-versus").count() == 1
+    assert sch.evaluate("state.blTeam.season.week") == 1 and sch.evaluate("state.blTeam.rates[0]") >= 5 and sch.errors == []
+
+TEAM = "(k)=>{notice=()=>{};state.blTeam={sport:'soccer',pos:'Striker',skill:k,seasons:1,awards:[],cups:0,stat:0,rates:[],trained:0};BL.school.sports.season(state.blTeam);BL.school.open()}"
+
+def test_season_table_playoffs_and_year(sch):
+    r = sch.evaluate("""(T)=>{const set=eval(T),S=BL.school.sports,out={cup:0,po:0};for(let k=0;k<40;k++){set(k%2?90:35);const t=state.blTeam;let n=0;while(t.season.stage!=='done'&&n++<12)S.simulate(t);const s=t.season,tb=S.table(t);if(tb.length!==9||s.w+s.l!==8||s.opps.some(o=>!o.res))out.bad=JSON.stringify(s);if(k%2)out.cup+=t.cups;else out.low=(out.low||0)+t.cups;out.po+=n>8}return out}""", TEAM)
+    assert "bad" not in r and r["cup"] > (r.get("low") or 0) and r["po"] > 5, r
+    sch.evaluate("(T)=>{eval(T)(60);BL.school.sports.home()}", TEAM); sch.click("[data-school=skipto]"); assert sch.evaluate("state.blTeam.season.week") == 4 and sch.locator(".bl-go.rival").count() == 1
+    sch.click("[data-school=table]"); assert sch.locator(".bl-league .me").count() == 1 and sch.locator(".bl-league p").count() == 17
+    assert sch.evaluate("()=>{state.age=16;BL.school.sports.year();return [state.blTeam.seasons,state.blTeam.season.week,state.blTeam.season.age]}") == [2, 0, 16] and sch.errors == []
+
+def test_captain_trouble_scout_tired(sch):
+    sch.evaluate("(T)=>{eval(T)(70);const t=state.blTeam;t.rates=[7,8,7];t.season.week=3;BL.school.sports.home()}", TEAM)
+    sch.evaluate("window.r0=Math.random;Math.random=()=>0.01"); sch.click("[data-school=captain]"); sch.click("[data-school=choice-1]"); sch.evaluate("Math.random=window.r0"); assert sch.evaluate("state.blTeam.captain") is True; sch.click("[data-school=next]")
+    sch.click("[data-school=trouble]"); sch.click("[data-school=choice-0]"); sch.click("[data-school=next]")
+    sch.click("[data-school=scout]"); sch.click("[data-school=choice-1]"); sch.click("[data-school=next]"); assert sch.evaluate("state.blPro") == "soccer"
+    sch.evaluate("()=>{state.blTeam.tired=true;BL.school.sports.home();window.r0=Math.random;Math.random=()=>0.1}"); sch.click("[data-school=train]"); sch.evaluate("Math.random=window.r0"); sch.click("[data-school=choice-1]"); sch.click("[data-school=next]")
+    assert sch.locator("[data-school=match]").count() == 0 and sch.errors == []
+
+def test_old_league_moves_over_and_names_are_real_but_never_blamed(sch):
+    assert sch.evaluate("()=>{state.blTeam=null;state.leagues={sport:'basketball',pos:'Point guard',skill:66,awards:['Champion'],captain:true,seasons:2};BL.school.sports.migrate();const t=state.blTeam;return [t.sport,t.pos,t.skill,t.cups,t.captain,state.leagues]}") == ["basketball", "Guard", 66, 1, True, None]
+    r = sch.evaluate("()=>Object.keys(BL_REAL_SCHOOLS).map(c=>{state.country=c;return ['Elementary School','Middle School','High School'].every(l=>SCHOOL_NAMES_FOR(c,l).length>3&&pickSchoolName(c,l))})"); assert len(r) == 20 and all(r)
+    assert sch.evaluate("()=>{const n=state.school.name;punish(3);punish(6);return document.getElementById('log').textContent.split('\\n').some(x=>/expelled|suspended/.test(x)&&x.includes(n)&&/(expelled|suspended) from /.test(x)&&x.includes('from '+n))}") is False

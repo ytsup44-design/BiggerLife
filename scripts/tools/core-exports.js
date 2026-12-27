@@ -19,7 +19,7 @@
    shows for a few seconds after load: how many add-ons loaded, and any error. */
 (() => {
   const v = Math.floor(Date.now() / 120000);
-  const files = ['school-life', 'school-leagues', 'scene-stage', 'relations-hall', 'ui-skin'];
+  const files = ['school-life', 'scene-stage', 'relations-hall', 'ui-skin'];
   const ok = [], bad = [], errs = [];
   let box = null, timer = null, last = 0;
   const show = (text, good) => {

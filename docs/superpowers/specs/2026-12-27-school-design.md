@@ -8,7 +8,7 @@ School should feel like years you lived. Today it is a set of lists you tap thro
 **Main rule: every moment is a decision or a small game.** A scene may show at most two lines before the player acts. Every choice changes something you can see (a mark, a person, a group, your energy, your record) and at least one in three comes back later. No choice is only flavor.
 
 ## Goals
-- Walk into your own school, choose where to spend about five free moments a year, and never have time for everything.
+- Walk into your own school, choose where to spend ten free moments a year, and never have time for everything.
 - Classmates and teachers are lasting people: friend, rival, bully, crush, mentor.
 - Clubs and teams are played, not joined.
 - School choices follow you into work, love and friendships.
@@ -36,7 +36,7 @@ School should feel like years you lived. Today it is a set of lists you tap thro
 3. Every school day: most detail, but twelve years would get slow.
 
 ## Your school
-Opens from the Work tab, which already says School. A drawn building with rooms to tap and the free moments left this year (five; three in the first two years of school).
+Opens from the Work tab, which already says School. A drawn building with rooms to tap and the free moments left this year (ten at every age; the owner found three and five too few, 27 December).
 
 | Room | What you choose |
 |---|---|

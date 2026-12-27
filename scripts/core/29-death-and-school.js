@@ -3054,12 +3054,12 @@
         if (a) {
           if (((a.trouble = (a.trouble || 0) + e), a.trouble >= 6))
             return (
-              say(`I was expelled from ${a.name}.`),
+              say("I was expelled from my school."),
               queuePopup(() =>
                 eduCard({
                   icon: "1f97e",
                   title: "Expelled",
-                  lead: `You have been expelled from ${a.name} for disciplinary issues! You'll have to start at a new school next year.`,
+                  lead: `You have been expelled from your school for disciplinary issues! You'll have to start at a new school next year.`,
                   rows: [
                     ["Reason", "Disciplinary"],
                     ["Back At School", "Next year"],
@@ -3067,7 +3067,7 @@
                 }),
               2),
               parentArgument("expel"),
-              (state.expelled = { from: a.name, type: a.type, grades: clamp(a.grades - 8) }),
+              (state.expelled = { from: "my old school", type: a.type, grades: clamp(a.grades - 8) }),
               (state.school = null),
               void updateDockTab()
             );
@@ -3075,12 +3075,12 @@
             return (
               (a.suspended = !0),
               (a.grades = clamp(a.grades - 6)),
-              say(`I was suspended from ${a.name}.`),
+              say("I was suspended from my school."),
               queuePopup(() =>
                 eduCard({
                   icon: "1f6ab",
                   title: "Suspended",
-                  lead: `You have been suspended from ${a.name} for disciplinary issues!`,
+                  lead: `You have been suspended from your school for disciplinary issues!`,
                   rows: [
                     ["Reason", "Disciplinary"],
                     ["Length", `${rint(2, 5)} days`],

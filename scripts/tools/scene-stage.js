@@ -217,7 +217,7 @@
     const nodes = [row('Campus scenes', 'See the people you are with, up close.')];
     nodes.push(row(age >= 16 ? 'Go on a date' : 'Hang out with a classmate', 'Talk, choose well and build chemistry', run(hangScene)));
     nodes.push(row('Interview', 'Practice for a leadership role or job', run(interviewScene)));
-    if (state.leagues && state.leagues.sport) nodes.push(row('Team photo', 'You and your teammates', run(() => photoScene('gym', `${state.leagues.pos} — team photo`, mates().slice(0, 4), 'The whole team lines up.'))));
+    if (state.blTeam) nodes.push(row('Team photo', 'You and your teammates', run(() => photoScene('gym', `${state.blTeam.pos} — team photo`, mates().slice(0, 4), 'The whole team lines up.'))));
     if (club) nodes.push(row('Club photo', club[0], run(() => photoScene('school', `${club[0]} — club photo`, mates().slice(0, 3), 'The club gathers for a picture.'))));
     nodes.push(row('Family photo', 'Everyone together', run(() => photoScene('home', 'Family photo', famList(), 'The family squeezes onto the couch.'))));
     nodes.push(row('Album', `${album().length} saved photos`, albumPage));

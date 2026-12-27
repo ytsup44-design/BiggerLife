@@ -1,4 +1,4 @@
-/* BiggerLife school: a place with rooms, about five free moments a year, lessons and exams you play, teachers with a character,
+/* BiggerLife school: a place with rooms, ten free moments a year, lessons and exams you play, teachers with a character,
    and trouble that sticks. Every moment is a choice or a small game; what it changed is shown right away.
    Kept on the school itself: state.school.blDays { v, age, left, later:[{id,name,age}], rec, secret, exam }. Seen moments: state.blSchoolSeen.
    The game's own school data (grades, popularity, trouble, faculty, classmates) stays the truth. */
@@ -13,12 +13,13 @@
   const hash = (s) => [...String(s)].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 5);
   C.on = () => !!(state.school && !state.school.college && !state.dead && !BL.confined());
   C.level = () => ({ "Elementary School": "E", "Middle School": "M", "High School": "H" }[state.school.level] || "H");
-  const FREE = 5;
+  const FREE = (C.FREE = 10);
   const days = (C.days = () => {
     const s = state.school, d = (s.blDays ||= { v: 1, age: null, left: 0, later: [], rec: 0 });
+    if (d.age === state.age && !d.cap) { d.left += FREE - 5; d.cap = FREE; } /* a save from when a year had five */
     if (d.age !== state.age) {
       d.age = state.age;
-      d.left = state.age <= 7 ? 3 : FREE;
+      d.left = d.cap = FREE;
       d.played = 0;
       newYear(d);
     }
@@ -151,7 +152,7 @@
     b.type = "button"; b.setAttribute("aria-label", BL.text(back ? "Back" : "Close")); b.dataset.school = "back";
     b.onclick = back || (() => { C.close(); BL.tab("home"); });
     head.append(b, BL.el("h2", "", title));
-    if (C.on()) { const d = days(), dots = BL.el("span", "bl-dots"); dots.setAttribute("aria-label", `${d.left} ${BL.text("free moments left")}`); for (let i = 0; i < (state.age <= 7 ? 3 : FREE); i++) dots.append(BL.el("i", i < d.left ? "on" : "")); head.append(dots); }
+    if (C.on()) { const d = days(), dots = BL.el("span", "bl-dots"); dots.setAttribute("aria-label", `${d.left} ${BL.text("free moments left")}`); dots.append(BL.el("i", d.left ? "on" : ""), BL.el("b", "", String(d.left))); head.append(dots); }
     root.replaceChildren(head, body);
     return body;
   };
@@ -210,7 +211,7 @@
     add({ class: "Sit in class", cafeteria: "Get in line for lunch", hall: "Hang around", out: "See what happens", dorm: "Lights out in ten minutes", yard: "Go and play", gym: "Join in", library: "Look around", arts: "See what's going on", office: "Go in", secret: "Stay a while" }[k], "moment", () => C.moment(k));
     const lesson = (sub) => add(`${{ Math: "Math Race", Science: "Mix It", English: "Word Builder", History: "Put It in Order", Arts: "Copy the Tune", PE: "Perfect Timing" }[sub]}: ${sub}`, `lesson-${sub}`, () => C.lesson(sub));
     if (k === "class") ["Math", "English", "History"].forEach(lesson);
-    if (k === "gym") { lesson("PE"); if (window.SCHOOL_LEAGUES) add("Your sports team", "team", () => { openList(SCHOOL_LEAGUES.sports); }, true); }
+    if (k === "gym") lesson("PE");
     if (k === "arts") { lesson("Science"); lesson("Arts"); }
     if (k === "library") { add("Study hard for one subject", "study", () => { if (s.studied) return notice(BL.text("Enough books"), BL.text("You already studied extra hard this year."), null, true); spend(); openList(() => A().open(true)); }); }
     if (k === "office") { add("See the nurse", "nurse", () => { spend(); schoolAction("nurse"); C.room(k); }); add("Skip school today", "skip", () => { spend(); schoolAction("skip"); C.on() ? C.open() : C.close(); }); }
