@@ -7,9 +7,9 @@ def test_title_is_biggerlife(page):
     assert "BitLife" not in page.inner_text("body")
 
 def test_work_and_town_open_old_screens(page):
-    for name in ("work", "assets", "town"):
+    for name, sel in (("work", "#blStory, #screen.open"), ("assets", "#screen.open"), ("town", "#blTown")):
         page.click(f"#blTabs [data-bl={name}]"); page.wait_for_timeout(500)
-        assert page.evaluate("document.getElementById('screen').classList.contains('open')")
+        assert page.locator(sel).count() == 1, name
         page.evaluate("document.getElementById('screen').classList.remove('open')")
 
 def test_assets_tab_opens_assets(page):

@@ -70,7 +70,7 @@
   T.close = () => { T.skin = ""; if (!root) return; root.remove(); root = null; phone.classList.remove("bl-storyon"); };
   T.page = (title, back) => {
     if (!root) { root = BL.el("section", "bl-storypage"); root.id = "blStory"; phone.append(root); phone.classList.add("bl-storyon"); }
-    root.classList.toggle("work", T.skin === "work"); root.classList.toggle("town", T.skin === "town");
+    root.classList.toggle("work", T.skin === "work"); root.classList.toggle("town", T.skin === "town"); root.classList.toggle("uni", T.skin === "uni");
     const head = BL.el("header"), body = BL.el("div", "bl-schoolbody");
     if (back !== null) { const b = BL.el("button", "bl-pback", back ? "‹" : "✕"); b.type = "button"; b.setAttribute("aria-label", BL.text(back ? "Back" : "Close")); b.dataset.story = "back"; b.onclick = back || T.close; head.append(b); }
     head.append(BL.el("h2", "", title)); root.replaceChildren(head, body);
