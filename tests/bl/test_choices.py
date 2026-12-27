@@ -16,7 +16,7 @@ def test_every_row_of_the_old_menu_is_on_the_card(life):
         flat = {x for k, v in card.items() if k != "_" for x in v}
         rows = life.evaluate("n=>{BL.people.openMenu(who(n));return [...sList.querySelectorAll('.row')].filter(r=>!r.classList.contains('dis')&&(r.classList.contains('sm')||r.dataset.a)).map(r=>r.dataset.a||r.dataset.mg||r.dataset.exAct||(r.dataset.prof?'prof':'?'))}", n)
         life.evaluate("document.getElementById('screen').classList.remove('open')")
-        same = {"makelove": "makelove", "hookup": "makelove", "reconcile": "reunite"}
+        same = {"makelove": "makelove", "hookup": "makelove", "reconcile": "reunite", "propose": "bigask", "wedding": "bigday"}
         missing = [r for r in rows if r not in flat and same.get(r) not in flat]
         assert rows and not missing, (n, missing, flat)
         assert have >= 14, (n, have)

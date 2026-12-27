@@ -11,6 +11,7 @@ AVG_OK = """()=>{const b=state.school.blSubjects,v=Object.values(b.marks);return
 STEP = """()=>{
   const vis=b=>b.offsetParent&&!b.disabled, c=document.getElementById('blCinema');
   if(c){(c.querySelector('.bl-choices button')||c).click();return 'scene'}
+  if(document.getElementById('blStory')){BL.story.close();return 'scene'}
   const n=document.querySelector('.notice-wrap');if(n){n.click();return 'notice'}
   const w=document.getElementById('evWrap');
   if(w.classList.contains('open')){const h=(w.querySelector('h4')||{}).innerText||'';
@@ -48,7 +49,8 @@ def until(pg, title, tries=150):
         if title.lower() in r.lower() and not r.startswith("card:"):
             return seen
         pg.wait_for_timeout(150)
-    raise AssertionError(f"{title} never came: {seen}")
+    open_now = pg.evaluate("[BL.busy(),overlayOpen(),popupQueue.length,...[...document.querySelectorAll('#blStory,#blCinema,.bl-sheet,#screen.open,#blClose:not([hidden]),#ios')].map(e=>e.id+':'+e.innerText.slice(0,80))]")
+    raise AssertionError(f"{title} never came: {seen}, still open: {open_now}")
 
 
 def quiet(pg, ms):
