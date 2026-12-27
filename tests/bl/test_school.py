@@ -275,3 +275,7 @@ def test_invitation_card_and_pro_contract(sch):
 
 def test_skills_help_at_work(sch):
     assert sch.evaluate("()=>{state.blSkills={computers:80};const j=JOB_DATA.fulltime.find(x=>/Program|Software/.test(x.t));const a=blSkillHelp(j),b=blSkillHelp(JOB_DATA.fulltime.find(x=>/Baker/.test(x.t)));return a>0.15&&b===0}")
+
+def test_marks_open_even_while_a_message_shows(sch):
+    sch.evaluate("()=>{BL.school.open();BL.school.office();toast.classList.add('show')}"); sch.evaluate("document.querySelector('[data-school=o-marks]').click()"); sch.evaluate("toast.classList.remove('show')")
+    assert "%" in sch.inner_text("[data-bl-mark=Math]") and sch.errors == []

@@ -219,7 +219,7 @@
     body.append(box);
   };
   /* the game's own lists open on top; closing them comes back here */
-  const openList = (fn) => { fn(); if (!screen.classList.contains("open") && !BL.popup()) screen.classList.add("open"); };
+  const openList = (fn) => { fn(); if (!document.querySelector(".notice-wrap, #evWrap.open, #jmWrap.open")) screen.classList.add("open"); };
 
   const chipsRow = (chips) => { const c = BL.el("div", "bl-chiprow"); chips.forEach(([t, n], i) => { const e = BL.el("span", n > 0 ? "up" : n < 0 ? "down" : "later", `${BL.text(t)}${n && Math.abs(n) > 1 && !/Expelled|Suspended|Money/.test(t) ? ` ${n > 0 ? "+" : "−"}${Math.abs(n)}` : ""}`); e.style.animationDelay = `${i * 0.12}s`; c.append(e); }); return c; };
   const after = () => { const f = C.sentence; C.sentence = null; if (f) f(); if (!C.on()) return C.close(); days().left > 0 && room ? C.room(room) : C.open(); };
