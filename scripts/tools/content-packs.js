@@ -259,7 +259,7 @@
         "../mod/content-packs/crime-update-options.js?v=1",
         "../mod/content-packs/crime-update-prison-data.js?v=1",
         "../mod/content-packs/crime-update-prison-events.js?v=1",
-        "../mod/content-packs/crime-update.js?v=1",
+        "../mod/content-packs/crime-update.js?v=2",
         "../mod/content-packs/crime-update-ui.js?v=2",
         "../mod/content-packs/crime-update-prison.js?v=1",
       ],

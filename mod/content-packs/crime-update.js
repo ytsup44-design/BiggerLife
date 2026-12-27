@@ -315,9 +315,19 @@
     for (const o of outs) { roll -= Math.max(0, Number(o.p) || 0); if (roll <= 0) return o; }
     return outs[outs.length - 1];
   }
+  /* BiggerLife: these cards are only for people who really live that way: in a gang, cartel or mafia,
+     or somebody who committed a crime or got caught in the last five years. Never for children. */
+  function isCriminal() {
+    const c = CU(), age = Number(state.age) || 0, record = Number(state.record) || 0;
+    if (record > (c.lastRecord || 0)) c.recordAge = age;
+    c.lastRecord = record;
+    if (age < 14) return false;
+    return !!activePath() || (c.recordAge != null && age - c.recordAge < 5) || c.history.some((h) => h.type === "crime" && age - h.age < 5);
+  }
   function fireSharedEvent(force) {
     const c = CU();
     if (state.dead) return false;
+    if (!isCriminal()) return false;
     if (!force && c.lastEventAge === state.age) return false;
     const ev = pickSharedEvent();
     if (!ev) return false;
@@ -448,7 +458,7 @@
   window.FL_CRIME = {
     CU, info, avail, activePath, applyFx, fxSummary, statLabel, usd, esc, clamp, rint, chance, pick,
     syncImported, syncCareer, scheduleDelayed, tickDelayed, DELAYED,
-    fireSharedEvent, pickSharedEvent, rollOutcome, eventPool,
+    fireSharedEvent, isCriminal, pickSharedEvent, rollOutcome, eventPool,
     optionsFor, runOption, optionUsed, optionRepeatable,
     safeState, safeTick, safeUpgradesOf, buySafeUpgrade,
     yearlyTick, isGang, isCartel, isMafia, armory,
