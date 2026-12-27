@@ -102,6 +102,8 @@
     else if (p.kind === "fam") openRelative(p.i);
     else if (p.kind === "lover") openLover(p.i);
     else if (p.kind === "friend") openFriend(p.i);
+    else if (p.post === "employee") openCrewPerson(p.biz, p.i);
+    else if (p.kind === "work") openCoworkerPerson(p.post === "boss" ? "boss" : p.i);
     else {
       openExes();
       const row = sList.querySelector(`[data-ex="${p.i}"]`);

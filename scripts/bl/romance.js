@@ -120,7 +120,7 @@
     path.setAttribute("aria-label", BL.text(R.STAGES[at]));
     R.STAGES.forEach((_, i) => path.append(BL.el("i", `${i <= at ? "on" : ""} ${i === at ? "now" : ""}`, "♥")));
     const spark = BL.el("div", "bl-spark");
-    spark.append(BL.el("span", "", BL.text(R.STAGES[at]) + (m.agree === "open" && at < 5 ? ` · ${BL.text("Open")}` : "")), BL.el("u"));
+    spark.append(BL.el("span", "", BL.text(at === 0 && p.kind !== "new" ? "Just Friends" : R.STAGES[at]) + (m.agree === "open" && at < 5 ? ` · ${BL.text("Open")}` : "")), BL.el("u"));
     spark.style.setProperty("--sp", `${Math.round(m.spark)}%`);
     spark.title = BL.text("Spark");
     box.append(path, spark);

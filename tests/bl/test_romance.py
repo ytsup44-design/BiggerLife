@@ -70,14 +70,25 @@ def test_opposite_gender_only(life):
 def test_flirt_three_rounds(life):
     life.evaluate("BL.tab('people')"); life.wait_for_timeout(600); life.click("[data-key='lover:0'] .bl-name"); life.wait_for_timeout(500)
     life.click("[data-tab=love]"); life.click("[data-do=flirt]")
+    assert life.locator("[data-do^=tone-]").count() == 4
+    for t, k in {"bold": "wall", "tender": "cuddle", "flirty": "tickle", "much": "serenade"}.items():
+        life.click(f"[data-do=tone-{t}]"); assert life.locator(f"[data-do=flirt-{k}]").count() == 1; life.click("[data-do=tone]")
+    life.click("[data-do=tone-tender]")
     assert life.locator("[data-do=flirt-hair]").count() == 1 and life.locator("[data-do=flirt-massage]").count() == 1
     life.evaluate("window.r0=Math.random;Math.random=()=>0.02"); spark = life.evaluate("BL.romance.model(who('Lina')).spark")
     life.click("[data-do=flirt-hair]"); life.wait_for_timeout(300)
     for _ in range(2):
         life.locator(".bl-grid [data-do^=flirt-]").first.click(); life.wait_for_timeout(300)
-    life.wait_for_timeout(1700); life.evaluate("Math.random=window.r0")
+    life.wait_for_timeout(2500); life.evaluate("Math.random=window.r0")
     assert life.evaluate("BL.romance.model(who('Lina')).spark") > spark
     assert life.locator(".bl-tabs").is_visible() and life.errors == []
+
+def test_an_unwanted_touch_ends_touching(life):
+    life.evaluate("()=>{BL.closeup.open(who('Lina'));window.r0=Math.random;Math.random=()=>0.99}"); life.wait_for_timeout(300)
+    life.click("[data-do=flirt]"); life.click("[data-do=tone-bold]"); life.click("[data-do=flirt-wall]"); life.wait_for_timeout(200)
+    assert "space" in life.inner_text(".bl-notes") and life.locator("[data-do=tone-bold]").count() == 0
+    life.click("[data-do=tone-tender]"); left = life.evaluate("[...document.querySelectorAll('[data-do^=flirt-]')].map(e=>BL.flirt.WAYS[e.dataset.do.slice(6)][5]||0)")
+    life.evaluate("Math.random=window.r0"); assert left and not any(left)
 
 def test_no_touching_at_work(life):
     assert life.evaluate("BL.flirt.ways(who('Emp')).some(k=>BL.flirt.WAYS[k][5])") is False

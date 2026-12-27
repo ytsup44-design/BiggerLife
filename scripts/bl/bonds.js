@@ -337,11 +337,14 @@
     memBtn = mem;
     if (state.age < 5 || cur.kind === "new" || cur.kind === "ex" || cur.kind === "work") return;
     const n = model(cur), grid = mem.parentNode;
-    const hang = root.querySelector(".bl-card").dataset.tab === "hang";
-    if (hang) mem.before(button("invite", BL.text("Invite Out"), askInvite));
+    const head = grid.querySelector("[data-cat=hang]");
+    let after = head;
+    while (after && after.nextElementSibling && !after.nextElementSibling.dataset.cat) after = after.nextElementSibling;
+    const hang = !!head, put = (b) => { after.after(b); after = b; };
+    if (hang) put(button("invite", BL.text("Invite Out"), askInvite));
     if (n.grudge === "hurt") grid.prepend(button("sorry", BL.text("Apologize"), () => say2(B.apologise(cur), "sorry", "nod", "sad"), "wide"));
     else if (isDue(cur)) grid.prepend(button("keep", BL.text(n.promise.what === "visit" ? "Keep Your Promise: Visit" : "Keep Your Promise: Help"), () => say2(B.keep(cur), "kept", "jump", "happy"), "wide"));
-    else if (hang) mem.before(button("promise", BL.text(n.promise ? "Promise Made" : "Make a Promise"), askPromise));
+    else if (hang) put(button("promise", BL.text(n.promise ? "Promise Made" : "Make a Promise"), askPromise));
     if (why) root.querySelector(".bl-notes").prepend(BL.el("p", "bl-why", why));
   };
 

@@ -4,7 +4,7 @@ SET = """()=>{state.money=90000;const mk=(first,g,age)=>({first,last:'Test',g,lo
  state.lovers=[{...mk('Lina',g,24),main:true,since:20}];state.exes=[{...mk('Exie',g,25),rel:0}];state.friends=[{...mk('Fred',g,24),sexuality:'Straight'}];
  state.family=[{...mk('Cuz',g,24),kind:'cousin'},{...mk('Sis',g,24),kind:'sibling'}];
  state.job={t:'Chef',emp:'Bistro',perf:50,coworkers:[{first:'Cora',last:'W',g,look:randomLook(g,30),age:30,rel:60,role:'Chef',sexuality:'Straight'}],boss:{first:'Bo',last:'S',g,look:randomLook(g,50),age:50,rel:50,sexuality:'Straight'}};
- state.biz=[{t:'x',crew:[{first:'Emp',last:'L',g,look:randomLook(g,28),born:bizYear()-28,rel:60,sexuality:'Straight'},{first:'Young',last:'L',g,look:randomLook(g,17),born:bizYear()-17,rel:60}]}];
+ state.biz=[{t:'x',type:Object.keys(BIZ)[0],name:'Shop',pay:'fair',n:2,crew:[{first:'Emp',last:'L',g,look:randomLook(g,28),born:bizYear()-28,rel:60,sexuality:'Straight'},{first:'Young',last:'L',g,look:randomLook(g,17),born:bizYear()-17,rel:60}]}];
  state.age=24;window.who=k=>[...BL.people.list(),...BL.people.work()].find(p=>p.obj.first===k)}"""
 
 @pytest.fixture

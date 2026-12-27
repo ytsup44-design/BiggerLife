@@ -6,15 +6,21 @@
   if (!BL || !BL.people) return;
   const phone = document.querySelector(".phone");
   const screenEl = document.getElementById("screen");
-  const TABS = [["talk", "Talk"], ["hang", "Hang out"], ["give", "Give"], ["love", "Romance"], ["drama", "Drama"]];
-  /* the game's own actions, by tab: [row name, label] */
-  const NATIVE = {
-    talk: [["talk", "Talk"], ["compliment", "Praise"], ["checkin", "Check In"]],
-    hang: [["time", "Spend Time"], ["movie", "Movies"]],
-    give: [["gift", "Give a Gift"], ["givemoney", "Give Money"], ["askmoney", "Ask for Money"], ["deal", "Sell Something"]],
-    love: [["date", "Date"], ["askout", "Ask Out"], ["propose", "Propose"], ["wedding", "Plan the Wedding"], ["elope", "Elope"], ["bc", "Birth Control"]],
-    drama: [["insult", "Insult"], ["breakup", "Break Up"], ["calloff", "Call Off Engagement"], ["divorce", "Divorce"], ["end", "End Friendship"]],
+  const TABS = [["talk", "Talk"], ["hang", "Hang out"], ["give", "Give & Money"], ["love", "Romance"], ["work", "Work"], ["drama", "Drama"], ["more", "More"]];
+  /* every row of the game's own menu lands in a group; a row nobody has sorted yet goes under More */
+  const GROUPS = {
+    talk: "talk compliment checkin gmail call",
+    hang: "time movie befriend",
+    give: "gift givemoney askmoney deal ask_gift",
+    love: "askout date propose wedding elope bc reconcile",
+    work: "bonus foreman fire",
+    drama: "insult prank rumor breakup calloff divorce end",
   };
+  const groupOf = {};
+  Object.entries(GROUPS).forEach(([t, ids]) => ids.split(" ").forEach((id) => (groupOf[id] = t)));
+  const NAMES = { talk: "Conversation", compliment: "Praise", movie: "Movies", gift: "Give a Gift", deal: "Sell Something", wedding: "Plan the Wedding", gmail: "Send an Email", ask_gift: "Ask for a Gift", date: "Quick Date", prof: "Profile" };
+  /* BiggerLife has its own fuller version of these */
+  const REPLACED = { makelove: "makelove", hookup: "makelove", reconcile: "reunite", prank: "prank" };
   let tab = "talk";
   const extras = [], decor = [];
   const DID = { talk: "You talked", time: "You spent time together", compliment: "You said something kind", gift: "You gave a gift", date: "You went on a date", movie: "You went to the movies" };
@@ -31,10 +37,12 @@
   phone.append(root);
   let cur = null, fig = null, stage, card, last = 0, poll = 0, tucked = false, action = "", waiting = 0;
 
-  const role = (p) => (p.kind === "parent" ? p.obj.role : p.kind === "fam" ? relTitle(p.obj) : p.kind === "lover" ? loverTitle(p.obj) : p.kind === "ex" ? "Ex" : p.kind === "new" ? "Someone new" : p.kind === "work" ? { boss: "Your boss", coworker: "Coworker", employee: "Your employee" }[p.post] : p.obj.best ? "Best Friend" : "Friend");
-  const ownMenu = (p) => ["parent", "fam", "lover", "friend"].includes(p.kind);
-  const rowFor = (a) => (ownMenu(cur) ? sList.querySelector(`.row[data-a="${a}"]:not(.dis), .row[data-mg="${a}"]:not(.dis)`) : null);
-  const loadMenu = () => { ownMenu(cur) && BL.people.openMenu(cur); };
+  const role = (p) => (p.kind === "parent" ? p.obj.role : p.kind === "fam" ? relTitle(p.obj) : p.kind === "lover" ? loverTitle(p.obj) : p.kind === "ex" ? "Ex" : p.kind === "new" ? "Someone new" : p.kind === "work" ? { boss: "Your boss", coworker: "Coworker", employee: "Your employee" }[p.post] : p.obj.blSugar && BL.sugar ? BL.sugar.title(p) : p.obj.blLove && p.obj.blLove.fwb ? "Something casual" : p.obj.best ? "Best Friend" : "Friend");
+  const ownMenu = (p) => p.kind !== "new";
+  const keyOf = (r) => r.dataset.a || r.dataset.mg || r.dataset.exAct || (r.dataset.prof ? "prof" : (r.querySelector("b") || r).textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-"));
+  const rows = () => (ownMenu(cur) ? [...sList.querySelectorAll(".row")].filter((r) => !r.classList.contains("dis") && (r.classList.contains("sm") || r.dataset.a)) : []);
+  const rowFor = (a) => rows().find((r) => keyOf(r) === a) || null;
+  const loadMenu = () => { if (!ownMenu(cur)) return; try { BL.people.openMenu(cur); } catch (e) { sList.replaceChildren(); console.warn("[bl] menu", e); } };
   const memories = (p) => [
     ...(p.obj.blMem || []),
     ...((p.obj.lw && p.obj.lw.mem) || []).map((m) => ({ a: m.a, t: m.t })),
@@ -69,6 +77,7 @@
     setTimeout(() => cur && fig.setMood(baseMood()), 2600);
   };
 
+  let stay = false;
   const drawCard = () => {
     const p = cur;
     const rel = Math.round(Math.max(0, Math.min(100, p.obj.rel || 0)));
@@ -95,29 +104,47 @@
       b.onclick = fn;
       grid.append(b);
     };
-    const native = (t) => NATIVE[t].filter(([a]) => rowFor(a));
+    const menu = [];
+    rows().forEach((r) => { const id = keyOf(r); menu.some((m) => m[0] === id) || menu.push([id, NAMES[id] || (r.querySelector("b") || r).textContent.trim(), groupOf[id] || "more"]); });
     /* teenagers keep the game's innocent date, without a Romance tab */
     const young = state.age < 18 || p.age < 18;
-    const own = (t) => (young && t === "love" ? [] : [...native(t), ...(young && t === "hang" ? native("love").filter(([a]) => a === "date" || a === "askout") : [])]);
-    const more = (t) => extras.flatMap((f) => f(p, t) || []);
-    const tabs = TABS.filter(([t]) => own(t).length || more(t).length);
+    const added = Object.fromEntries(TABS.map(([t]) => [t, extras.flatMap((f) => f(p, t) || [])])), have = new Set(Object.values(added).flat().map((x) => x.id));
+    const more = (t) => added[t];
+    const own = (t) => menu.filter(([id, , g]) => {
+      if (id === "makelove" || id === "hookup" || (REPLACED[id] && have.has(REPLACED[id]))) return false;
+      if (young && g === "love") return t === "hang" && (id === "date" || id === "askout");
+      return g === t;
+    });
+    const tabs = TABS.filter(([t]) => t === "more" || own(t).length || more(t).length);
     if (!tabs.some(([t]) => t === tab)) tab = tabs.length ? tabs[0][0] : "talk";
     const strip = BL.el("div", "bl-tabs");
     tabs.forEach(([t, label]) => {
       const b = BL.el("button", t === tab ? "on" : "", BL.text(label));
       b.type = "button";
       b.dataset.tab = t;
-      b.onclick = () => { tab = t; drawCard(); };
+      b.onclick = () => { tab = t; mark(); jump(); };
       strip.append(b);
     });
     decor.forEach((f) => { const e = f(p); e && card.append(e); });
     card.dataset.tab = tab;
     card.append(strip);
-    own(tab).forEach(([a, label]) => add(a, label, () => doIt(a)));
-    more(tab).forEach((x) => add(x.id, x.label, x.fn, x.cls || ""));
-    add("memories", "Memories", showMemories);
-    if (ownMenu(p) || p.kind === "ex") add("more", "Everything Else...", () => { BL.people.openMenu(cur); tuck(); }, "red");
+    const mark = () => { card.dataset.tab = tab; strip.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab)); const on = strip.querySelector(".on"); if (on) strip.scrollLeft = on.offsetLeft - 60; };
+    const jump = () => { const h = grid.querySelector(`[data-cat="${tab}"]`); if (h) card.scrollTop = Math.max(0, h.offsetTop - strip.offsetHeight - 4); };
+    tabs.forEach(([t, label]) => {
+      const h = BL.el("h4", "bl-cat", BL.text(label));
+      h.dataset.cat = t;
+      grid.append(h);
+      const group = t, tint = t === "love" ? "pink" : t === "drama" ? "red" : t === "more" ? "plain" : "";
+      const go = (fn) => () => { tab = group; fn(); };
+      own(t).forEach(([a, l]) => add(a, l, go(() => doIt(a)), tint));
+      more(t).forEach((x) => add(x.id, x.label, go(x.fn), x.cls || tint));
+      if (t !== "more") return;
+      add("memories", "Memories", showMemories, tint);
+      if (ownMenu(p)) add("more", "Classic List", () => { loadMenu(); tuck(); }, tint);
+    });
     card.append(grid);
+    /* after an action the card is drawn again: stay where the player was */
+    if (stay) { stay = false; jump(); }
   };
   const showMemories = () => {
     const list = memories(cur);
@@ -133,6 +160,7 @@
   };
 
   const doIt = (a) => {
+    stay = true;
     action = a;
     loadMenu();
     const title = sTitle.textContent;
@@ -258,6 +286,7 @@
     waiting = 0;
     cur = stillHere() || cur;
     if (r.duo) duo(r.duo);
+    stay = true;
     drawCard();
     speak(r.line);
     r.mood && fig.setMood(r.mood);
