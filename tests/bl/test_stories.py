@@ -112,3 +112,40 @@ def test_far_away_events_and_fight_and_making_up(love):
     love.evaluate("()=>{const p=BL.story.partner();p.obj.livesIn=Object.keys(COUNTRIES).find(c=>c!==state.country);BL.story.run(BL.story.EVENTS.find(e=>e.id==='far-choice'),p)}"); walk(love, 1); assert love.evaluate("state.lovers.length") == 1
     love.evaluate("()=>{const p=BL.story.partner();delete p.obj.livesIn;BL.romance.model(p).home=true;BL.story.run(BL.story.EVENTS.find(e=>e.id==='fight-ex'),p)}"); click(love, "choice-1"); assert love.evaluate("state.lovers[0].unresolvedArgument") is True; click(love, "next")
     love.evaluate("()=>{const p=BL.story.partner();BL.story.odds=()=>1;window.R0=Math.random;BL.loveHome.makeUp(p)}"); click(love, "choice-0"); click(love, "next"); assert love.evaluate("state.lovers[0].blKnow").count("care") == 1 and love.errors == []
+
+# ---- parts 5 and 6 ----
+def test_proposal_yes_not_yet_and_no(love):
+    for odds, rnd, want in [(0.97, 0.5, "Yes"), (0.03, 0.4, "Not Yet"), (0.03, 0.99, "No")]:
+        love.evaluate("([o])=>{delete state.lovers[0].bride;BL.wedding.odds=()=>o;BL.wedding.propose(BL.story.partner())}", [odds]); love.click("[data-story=spot-beach]"); love.click("[data-story=ring-string]")
+        love.evaluate("r=>{window.R0=window.R0||Math.random;Math.random=()=>r}", rnd); love.click("[data-story=words-0]"); love.evaluate("Math.random=window.R0"); assert love.inner_text("#blStory h2") == want
+        if want == "Yes": assert love.evaluate("state.lovers[0].bride") is True
+        love.evaluate("BL.story.close()")
+    assert love.errors == []
+
+@pytest.mark.parametrize("kind", ["dream", "secret", "beach", "home"])
+def test_whole_wedding(love, kind):
+    love.evaluate("()=>{state.lovers[0].bride=true;BL.wedding.risk=()=>0;BL.wedding.plan(BL.story.partner())}")
+    assert love.locator("[data-story=marry]").is_disabled()
+    love.click("[data-story=p-kind]"); love.click(f"[data-story=kind-{kind}]"); love.click("[data-story=p-vows]"); [love.click("[data-story=vow-0]") for _ in range(3)]
+    if kind != "secret": love.click("[data-story=p-food]"); love.click("[data-story=food-family]"); love.click("[data-story=p-family]"); click(love, "choice-2"); click(love, "next"); love.click("[data-story=p-party]"); click(love, "choice-0"); click(love, "next")
+    love.click("[data-story=p-prenup]"); click(love, "choice-1"); click(love, "next"); m = love.evaluate("state.money"); love.click("[data-story=marry]"); walk(love)
+    love.click("[data-story=moon-home]"); walk(love); assert love.evaluate("[state.lovers[0].married,state.spouse===state.lovers[0],state.lovers[0].marriage.prenup]") == [True, True, False]
+    assert love.evaluate("state.lovers[0].blAlbum.some(x=>x.t==='Married')") and love.errors == []
+
+def test_left_at_the_altar_and_running_away(love):
+    love.evaluate("()=>{const o=state.lovers[0];o.bride=true;o.blWed={kind:'secret',vows:['A','B','C']};BL.wedding.risk=()=>5;window.R0=Math.random;Math.random=()=>0.01;BL.wedding.day(BL.story.partner());}"); click(love, "choice-0"); click(love, "next"); love.evaluate("Math.random=window.R0"); click(love, "choice-0"); click(love, "next")
+    assert love.evaluate("[state.lovers.length,!!state.spouse&&!!state.spouse.married]") == [0, False] and love.errors == []
+
+def test_prenup_and_divorce_money_still_work(love):
+    r = love.evaluate("()=>{const o=state.lovers[0];o.bride=true;MARRIAGE.wed(o,{venue:'Garden',cost:0},true);const a=o.marriage.prenup;BL.story.breakUp(BL.story.partner());return [a,state.lovers.length,state.exes.includes(o),!!state.spouse]}"); assert r == [True, 0, True, False]
+
+def test_arranged_can_be_refused_or_switched_off(love):
+    love.evaluate("()=>{state.lovers=[];state.age=26;state.money=1e8;BL.story.run(BL.story.EVENTS.find(e=>e.id==='arranged'),1)}"); click(love, "choice-2"); assert love.evaluate("state.lovers.length") == 0; walk(love, 1)
+    assert love.evaluate("()=>{BL.story.close();state.lovers=[];state.blStory.arranged=false;return BL.story.EVENTS.find(e=>e.id==='arranged').when()}") is None
+    love.evaluate("()=>{state.blStory.arranged=true;BL.story.run(BL.story.EVENTS.find(e=>e.id==='arranged'),1)}"); walk(love, 0); assert love.evaluate("state.lovers.length&&state.lovers[0].bride") is True and love.errors == []
+
+@pytest.mark.parametrize("sex", ["m", "f"])
+def test_telling_and_birth_day_then_the_name_card(love, sex):
+    love.evaluate("s=>{state.gender=state.birthGender=s;const p=BL.story.partner();state.babies=[{due:state.age,keep:true,other:{first:p.obj.first,last:p.obj.last,g:p.g,look:p.obj.look}}];BL.baby.tell(p)}", sex); walk(love)
+    love.evaluate("babyCard(state.babies[0])"); assert love.locator("#blStory").count() == 1; walk(love); love.wait_for_selector("#bbGo", timeout=5000); love.locator("#bbGo").click(force=True)
+    assert love.evaluate("state.babies.length") == 0 and love.evaluate("state.family.filter(f=>f.kind==='child').length") == 1 and love.errors == []

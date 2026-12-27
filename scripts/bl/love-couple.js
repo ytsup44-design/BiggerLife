@@ -51,7 +51,7 @@
   };
   K.album = (p, body, from) => {
     const a = [...(p.obj.blAlbum || [])].reverse(), g = BL.el("div", "bl-album"); if (!a.length) return void body.append(BL.el("p", "bl-hint", BL.text("No pictures yet. They come from the moments that matter.")));
-    a.slice(from, from + 6).forEach((x, i) => { const c = BL.el("figure"), pic = BL.el("div", "pic"), then = state.age - x.a; pic.style.backgroundImage = `url(bl/scene-${x.bg}.svg)`; if (x.a >= 3) pic.append(BL.figure({ look: state.look, g: PG(), age: x.a, seed: state.lifeId, setting: x.w || wearOf(x.bg) }), BL.figure({ look: p.obj.look, g: p.g, age: Math.max(1, p.age - then), seed: p.name, setting: x.w || wearOf(x.bg) })); c.style.setProperty("--r", `${(i % 2 ? 1 : -1) * (1 + (i % 3))}deg`); c.append(pic, BL.el("figcaption", "", x.t), BL.el("small", "", String(state.birthYear + x.a))); g.append(c); });
+    a.slice(from, from + 6).forEach((x, i) => { const c = BL.el("figure"), pic = BL.el("div", "pic"), then = state.age - x.a; pic.style.backgroundImage = `url(bl/scene-${x.bg}.svg)`; if (x.a >= 3) pic.append(T.me(x.w || wearOf(x.bg), x.a), T.actor({ ...p, age: Math.max(1, p.age - then) }, x.w || wearOf(x.bg))); c.style.setProperty("--r", `${(i % 2 ? 1 : -1) * (1 + (i % 3))}deg`); c.append(pic, BL.el("figcaption", "", x.t), BL.el("small", "", String(state.birthYear + x.a))); g.append(c); });
     body.append(g); if (a.length > from + 6) { const b = btn("More pictures", "bl-plain", () => { b.remove(); K.album(p, body, from + 6); }, "more"); body.append(b); }
   };
   K.ask = (p) => {

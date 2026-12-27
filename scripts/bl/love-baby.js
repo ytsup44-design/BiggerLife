@@ -1,0 +1,32 @@
+/* BiggerLife love, part 6: a baby together. How you find out, how you tell them, and the day itself. The game's own baby card (name, looks) follows. */
+(() => {
+  "use strict";
+  const BL = window.BL, T = BL && BL.story, R = BL && BL.romance;
+  if (!T || !BL.couple) return;
+  const Y = (BL.baby = {});
+  const parent = (b) => { const p = T.partner(); return p && b.other && p.name === `${b.other.first} ${b.other.last}` ? p : null; };
+  const carrying = () => BIO() === "f";
+
+  /* ---- telling ---- */
+  Y.tell = (p) => {
+    const b = (state.babies || []).find((x) => !x.blTold && !x.adopt && parent(x)); if (b) b.blTold = true; BL.sound("heartbeat.mp3");
+    if (carrying()) return T.play({ title: "Two Lines", bg: "love-bath", who: p, alone: true, text: "Two lines. You read the box again. Two lines. {n} is downstairs, singing to the kettle, and has no idea.", choices: [["Put one tiny shoe in {n}'s coffee cup", "", "\"What's this? It's a... it's a SHOE. It's a... oh. Oh. OH.\"", "spk+18 rel+12 hap+13"], ["Shout it down the stairs", "", "Something breaks. Feet. Then {n}, in the doorway, holding the handle of a cup.", "spk+16 rel+12 hap+13"], ["Sit on the edge of the bath, and be scared first", "", "After a while, {n} knocks. You open. You don't have to say it. {n} sits down on the cold floor with you.", "tru+15 spk+10 rel+11"]], pick: () => { T.photo(p, "Two lines", "love-bath"); BL.remember(p, "You found out you're having a baby"); } });
+    T.play({ title: "Something's Different", bg: "livingroom", who: p, text: "{n} has been smiling at the fridge for an hour. \"Notice anything?\" There's a new photo on it. It's gray and blurry. It has a tiny nose.", choices: [["\"Is that the cat?\" ...\"IS THAT...?\"", "", "\"It's not the cat,\" says {n}, laughing and crying at once.", "spk+17 rel+12 hap+13"], ["Sit down on the floor. Just sit", "", "{n} sits down too. You look up at the photo together until it gets dark.", "tru+13 spk+12 rel+11 hap+10"], ["Lift {n} up. Then put {n} down very, VERY carefully", "", "\"I'm not made of glass.\" \"You are now.\"", "spk+16 rel+13 hap+12"]], pick: () => { T.photo(p, "It has a tiny nose", "livingroom"); BL.remember(p, "You found out you're having a baby"); } });
+  };
+  T.event({ id: "tell-baby", w: 40, gap: 0, when: () => { const p = T.partner(); return p && (state.babies || []).some((b) => !b.blTold && !b.adopt && parent(b)) ? p : null; }, run: Y.tell });
+  /* you both said yes to the sock */
+  BL.yearly(() => { const p = T.partner(); if (!p || !T.near(p) || (state.babies || []).length) return; const m = R.model(p); if (m.wantsBaby == null || state.age - m.wantsBaby > 3) return; if (BL.love && BL.love.babyPossible(p) && Math.random() < 0.45) { delete m.wantsBaby; (state.babies ||= []).push({ due: state.age + 1, keep: true, other: { first: p.obj.first, last: p.obj.last, g: p.g, look: p.obj.look } }); T.log(`${p.name} and I are having a baby!`); T.db().last["tell-baby"] = -99; BL.meet.calm(() => Y.tell(T.partner())); } });
+
+  /* ---- the day ---- */
+  Y.birth = (p, done) => {
+    const me = carrying(), home = Math.random() < 0.18, o = p.obj;
+    const start = { title: "It's Time", bg: "evening", who: p, text: me ? "Three in the morning. Something's wet. \"{n},\" you say. \"{n}. WAKE UP. It's NOW.\"" : "Three in the morning. A hand on your shoulder. \"Don't panic,\" says {n}. \"It's now.\" You panic.", choices: [["Get the bag! Where's the bag?!", "S.5", "By the door, packed since spring. You kiss past-you.", "hap+3", "You're in the car with a bag of potatoes.", "hap+4 spk+3"], ["\"Breathe. In. Out.\" You're saying it to yourself", "", "{n} is breathing with you. For you. At you.", "tru+5 spk+4"], ["Call your mother", "", "She picks up before it rings. \"I KNEW it,\" she says. \"I'm already in the car.\"", "hap+4"]] };
+    const way = home ? { title: "It's Time", bg: "street", who: p, text: "Every light is red. Then a train. A very, very long train. \"It's not waiting for the train,\" says a voice from the back seat.", choices: [["Pull over. Right here", "", "A bakery. Four in the morning. The baker takes one look and puts on clean gloves.", "hap+8 tru+8"], ["\"Hold ON!\" Take the bridge", "H.45", "You arrive sideways. The doors open. Nurses run.", "hap+6", "You arrive at the wrong hospital. It's for animals. The vet's wonderful.", "hap+9"]] } : { title: "It's Time", bg: "hospital", who: p, text: me ? "Hour nine. You're holding {n}'s hand. {n}'s hand has gone white. \"You're doing SO well,\" says {n}. You'd like to throw something." : "Hour nine. {n} is holding your hand. You can't feel it anymore. \"If you say 'breathe' again,\" says {n}, \"I'll end you.\"", choices: me ? [["Throw something", "", "A cup. It misses. {n} hands you another one.", "hap+5 spk+6"], ["\"I can't. I can't do it\"", "", "\"You're doing it,\" says {n}. \"Look. You're already doing it.\"", "tru+13 spk+7"], ["Swear in a language you don't speak", "", "The midwife writes it down. She's impressed.", "hap+7"]] : [["Don't say \"breathe\"", "", "You breathe, silently, like a fish. {n} laughs in the middle of it all.", "spk+9 tru+6"], ["Say \"breathe\"", "", "The nurse steps between you.", "hap+5 res+2"], ["Put your forehead against {n}'s", "", "\"There you are,\" says {n}. \"Stay there.\"", "tru+13 spk+9"]] };
+    const cry = { title: "Hello", bg: home ? "cafe" : "hospital", who: p, photo: true, sound: "a16_sndBaby.wav", text: "Then a sound nobody in the world has ever made before. Small and furious. Somebody puts a warm, angry little person in your arms.", choices: [["\"Hi. I'm yours\"", "", "One hand closes around your finger. That's it. That's the rest of your life.", "hap+17 spk+11 rel+12"], ["Look at {n}", "", "{n} looks at you. You've never been this tired, or this anything.", "spk+15 rel+14 tru+9 hap+14"], ["Count the fingers. Twice", "", "Ten. Ten! \"There are TEN!\" you tell everyone in the corridor.", "hap+18 rel+11 spk+9"]] };
+    T.chain([start, way, cry], () => { BL.remember(p, "The day you became parents"); T.photo(p, home ? "Born between the bread and the cakes" : "Ten fingers", home ? "cafe" : "hospital"); void o; T.close(); done(); });
+  };
+  if (typeof babyCard === "function") {
+    const card0 = babyCard;
+    babyCard = function (b) { const p = b && !b.blBorn && !b.adopt && T.free() && !R.old() && (state.babies || []).includes(b) ? parent(b) : null; if (!p || !T.near(p)) return card0.apply(this, arguments); b.blBorn = true; Y.birth(p, () => card0(b)); };
+  }
+})();

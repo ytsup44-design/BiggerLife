@@ -76,10 +76,12 @@
   };
   T.btn = (label, cls, fn, id) => { const b = BL.el("button", cls, BL.text(label)); b.type = "button"; if (id) b.dataset.story = id; b.onclick = fn; return b; };
   T.fill = (t, p, q) => BL.text(String(t)).split("{n}").join(p ? p.obj.first : BL.text("They")).split("{a}").join(q ? q.obj.first : BL.text("Somebody"));
-  T.actor = (p, wear, mood) => BL.figure({ look: p.obj.look, g: p.g, age: p.age, seed: p.name, setting: wear || "street", mood: mood || "happy" });
-  T.me = (wear) => BL.figure({ look: state.look, g: PG(), age: state.age, seed: state.lifeId, setting: wear || "street", ...(wear && wear !== "street" ? { outfit: { look: wear } } : {}) });
+  /* wedding clothes: whoever wears a dress wears it in white */
+  const wed = (g, seed, age) => { const w = { ...BL.clothes.pick("formal", g, seed, age) }; if (w.dress) w.dress = { ...w.dress, color: "#fdfcf7" }; return w; };
+  T.actor = (p, wear, mood) => BL.figure({ look: p.obj.look, g: p.g, age: p.age, seed: p.name, setting: wear || "street", mood: mood || "happy", ...(wear === "wedding" ? { outfit: wed(p.g, p.name, p.age) } : {}) });
+  T.me = (wear, age = state.age) => BL.figure({ look: state.look, g: PG(), age, seed: state.lifeId, setting: wear || "street", ...(wear && wear !== "street" ? { outfit: wear === "wedding" ? wed(PG(), state.lifeId, state.age) : { look: wear } } : {}) });
   T.stage = (body, bg, people = [], wear, mood) => {
-    const st = BL.el("div", `bl-roomview${people.length > 2 ? " many" : ""}`), me = T.me(wear);
+    const st = BL.el("div", `bl-roomview${people.length > 2 ? " many" : people.length === 2 ? " three" : ""}`), me = T.me(wear);
     st.style.backgroundImage = `url(bl/scene-${bg}.svg)`; st.append(me);
     const figs = people.map((p) => { const w = BL.el("div", "bl-pupil"), f = T.actor(p, wear, mood); w.append(f, BL.el("b", "", p.obj.first)); st.append(w); return f; });
     body.append(st); return { el: st, me, people: figs };

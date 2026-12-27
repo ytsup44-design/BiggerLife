@@ -20,7 +20,7 @@
   Object.entries(GROUPS).forEach(([t, ids]) => ids.split(" ").forEach((id) => (groupOf[id] = t)));
   const NAMES = { talk: "Conversation", compliment: "Praise", movie: "Movies", gift: "Give a Gift", deal: "Sell Something", wedding: "Plan the Wedding", gmail: "Send an Email", ask_gift: "Ask for a Gift", date: "Quick Date", prof: "Profile", mess: "Mess With Them", actup: "Act Up in Class", disrespect: "Disrespect", suckup: "Suck Up" };
   /* BiggerLife has its own fuller version of these */
-  const REPLACED = { makelove: "makelove", hookup: "makelove", reconcile: "reunite", prank: "prank" };
+  const REPLACED = { makelove: "makelove", hookup: "makelove", reconcile: "reunite", prank: "prank", propose: "bigask", wedding: "bigday" };
   let tab = "talk";
   const extras = [], decor = [];
   const DID = { talk: "You talked", time: "You spent time together", compliment: "You said something kind", gift: "You gave a gift", date: "You went on a date", movie: "You went to the movies" };
