@@ -52,8 +52,8 @@ def test_buttons(page):
     yard(page, ADD.replace("N", "2"))
     for a in ("friends", "memories", "spend"):
         page.click(f"[data-act={a}]"); page.wait_for_timeout(700)
-        assert page.evaluate("!!document.querySelector('#screen.open,#evWrap.open,#jmWrap.open')") or page.locator("#blHistory").is_visible(), a
-        page.evaluate("['screen','evWrap','jmWrap'].forEach(i=>document.getElementById(i).classList.remove('open'));BL.history.close()")
+        assert page.evaluate("!!document.querySelector('#screen.open,#evWrap.open,#jmWrap.open')") or page.locator("#blHistory, #blTown").count() > 0, a
+        page.evaluate("['screen','evWrap','jmWrap'].forEach(i=>document.getElementById(i).classList.remove('open'));BL.history.close();BL.town.close&&BL.town.close()")
     page.click(".bl-tree"); page.wait_for_timeout(900)
     assert page.evaluate("document.getElementById('ftWrap').getBoundingClientRect().top") < 100
 

@@ -30,10 +30,10 @@
   };
   /* press when the ring closes */
   const beat = (host, done, skip) => {
-    const g = box(host, "", "Tap when the two rings meet.", skip, done), pad = BL.el("button", "bl-beat"), ring = BL.el("i"), n = BL.el("b", "", "1/8"); pad.type = "button"; pad.append(ring, n); g.area.append(pad); let i = 0, sum = 0, t = 0, dur = 1500, hit = false;
-    const mark = (q) => { if (hit) return; hit = true; sum += q; pad.className = `bl-beat ${q > 0.6 ? "good" : q > 0 ? "mid" : "bad"}`; BL.sound(q > 0.3 ? "a16_sndSimonCorrect.wav" : "a16_sndSimonIncorrect.wav"); };
+    const g = box(host, "", "Tap when the two rings meet.", skip, done), pad = BL.el("button", "bl-ringpad"), ring = BL.el("i"), n = BL.el("b", "", "1/8"); pad.type = "button"; pad.append(ring, n); g.area.append(pad); let i = 0, sum = 0, t = 0, dur = 1500, hit = false;
+    const mark = (q) => { if (hit) return; hit = true; sum += q; pad.className = `bl-ringpad ${q > 0.6 ? "good" : q > 0 ? "mid" : "bad"}`; BL.sound(q > 0.3 ? "a16_sndSimonCorrect.wav" : "a16_sndSimonIncorrect.wav"); };
     pad.onpointerdown = (e) => { e.preventDefault(); const off = Math.abs(t / dur - 0.8); mark(off < 0.06 ? 1 : off < 0.13 ? 0.7 : off < 0.2 ? 0.3 : 0); };
-    loop(g, (dt) => { t += dt; ring.style.transform = `scale(${Math.max(0.3, 2.6 - (t / dur) * 2)})`; if (t >= dur) { mark(0); i++; if (i >= 8) return g.end(sum / 8); t = 0; hit = false; dur *= 0.93; n.textContent = `${i + 1}/8`; pad.className = "bl-beat"; } });
+    loop(g, (dt) => { t += dt; ring.style.transform = `scale(${Math.max(0.3, 2.6 - (t / dur) * 2)})`; if (t >= dur) { mark(0); i++; if (i >= 8) return g.end(sum / 8); t = 0; hit = false; dur *= 0.93; n.textContent = `${i + 1}/8`; pad.className = "bl-ringpad"; } });
   };
   /* watch the code, then type it */
   const code = (host, done, skip) => {
@@ -105,7 +105,7 @@
     const top = (t) => { const body = T.page(BL.text(t), t === "Casino Tables" ? leave : lobby); body.append(BL.el("p", "bl-hint", `${BL.text("Tonight")}: ${night >= 0 ? "+" : "−"}${usd(Math.abs(night))}${g.streak >= 3 ? ` · ${BL.text("You can't lose!")}` : g.streak <= -4 ? ` · ${BL.text("The next one HAS to win. Doesn't it?")}` : ""}`)); return body; };
     const lobby = () => { T.skin = "town"; const body = top("Casino Tables"), b = BL.el("div", "bl-schoolacts"); T.stage(body, "casino", p ? [p] : [], "formal").el.classList.add("short"); if (rounds >= 25) body.append(BL.el("p", "bl-hint big", BL.text("There aren't any clocks in here. It's getting light outside."))); [["Blackjack", jack, "jack"], ["Roulette", wheel, "wheel"], ["Slot Machines", slots, "slots"]].forEach(([n, fn, id]) => { const e = btn(n, "", fn, id); e.disabled = rounds >= 25 || state.money < unit(); b.append(e); }); b.append(btn("Go home", "bl-plain", leave, "leave")); body.append(b); };
     /* blackjack */
-    const val = (h) => { let n = h.reduce((a, c) => a + Math.min(10, c[0]), 0); if (n <= 11 && h.some((c) => c[0] === 1)) n += 10; return n; }, card = () => [1 + Math.floor(Math.random() * 13), roll(["♠", "♥", "♦", "♣"])], draw = (c, hide) => { const e = BL.el("span", `bl-card${/[♥♦]/.test(c[1]) ? " red" : ""}${hide ? " back" : ""}`, hide ? "" : `${{ 1: "A", 11: "J", 12: "Q", 13: "K" }[c[0]] || c[0]}${c[1]}`); return e; };
+    const val = (h) => { let n = h.reduce((a, c) => a + Math.min(10, c[0]), 0); if (n <= 11 && h.some((c) => c[0] === 1)) n += 10; return n; }, card = () => [1 + Math.floor(Math.random() * 13), roll(["♠", "♥", "♦", "♣"])], draw = (c, hide) => { const e = BL.el("span", `bl-pcard${/[♥♦]/.test(c[1]) ? " red" : ""}${hide ? " back" : ""}`, hide ? "" : `${{ 1: "A", 11: "J", 12: "Q", 13: "K" }[c[0]] || c[0]}${c[1]}`); return e; };
     const jack = () => {
       const body = top("Blackjack"), table = BL.el("div", "bl-table"), row = BL.el("div", "bl-schoolacts"), bet = bets(body); body.append(table, row); let me = [], bank = [], b = 0;
       const show = (open) => { const a = BL.el("div"), z = BL.el("div"); bank.forEach((c, i) => a.append(draw(c, i === 1 && !open))); me.forEach((c) => z.append(draw(c))); table.replaceChildren(BL.el("small", "", `${BL.text("The bank")}${open ? `: ${val(bank)}` : ""}`), a, BL.el("small", "", `${BL.text("You")}: ${val(me)}`), z); };
