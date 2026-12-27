@@ -30,3 +30,10 @@ def test_far_away_choices_on_the_card(life):
     life.click("[data-do=videocall]"); life.click(".bl-info"); assert "Lives in" in life.inner_text(".bl-profbox")
     for _ in range(9): life.evaluate("BL.abroad.event(BL.people.find(state.lovers[0]))")
     assert life.evaluate("cards.length>=9&&cards.every(c=>!/undefined/.test(c.lead))") and life.errors == []
+
+def test_just_for_tonight(life):
+    r = life.evaluate("""()=>{const out=new Set();state.blApp={v:1,goal:'love',line:'bold',mode:'tonight',where:'near',from:'',age:state.age,n:0,list:[],ready:true};let q='';
+      for(let i=0;i<120;i++){const p=BL.app.make();if(p.age<18)return 'minor';const k=p.obj.blApp.kind;for(let s=0;s<2&&!p.obj.blApp.gone;s++)BL.app.say(p,(i+s)%4);if(p.obj.blApp.chat.some(c=>!c[1]))return 'empty';p.obj.blApp.mood=2;const how=BL.app.meet(p);out.add(k+':'+how);
+        if(how==='tonight'&&!q){q=[...document.querySelectorAll('.bl-grid button')].map(b=>b.dataset.do).join()}BL.closeup.close()}return [[...out].sort(),q]}""")
+    assert "real:tonight" in r[0] and "place-theirs" in r[1] and "back" in r[1], r
+    assert life.errors == []

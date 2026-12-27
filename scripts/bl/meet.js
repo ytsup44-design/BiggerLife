@@ -55,6 +55,19 @@
       hit: { joke: "I saw it coming. I laughed anyway. That's rare.", ask: "You ask questions like a person who listens. That's a clue.", dance: "I'm undercover. As someone who can dance.", drink: "You noticed what I was drinking. Nobody notices. I notice.", bold: "Was that a confession?" },
       home: ["love-nice", "I knew you'd look at the wall first. Those are recipes. The string is decoration."], room: "Your hands gave you away an hour ago.", morning: "You talk in your sleep. Relax. Only about cheese.", later: "I could have found you anytime. I thought it'd be more polite to wait." },
   });
+  /* dancers from the club stage; you only meet them there */
+  M.DANCERS = ["ballet", "acrobat", "legend"];
+  Object.assign(WHO, {
+    ballet: { stage: true, job: "Dancer", bio: "Ballet by day. Glitter by night.", show: "The lights drop. One dancer, one chair, and suddenly nobody's talking.", hello: "Ballet by day. This pays better, and the shoes hurt less.",
+      hit: { joke: "Don't make me laugh, I've got glue on my eyelashes!", ask: "What do I think about up there? Honestly? Soup.", dance: "You want to dance with ME? Brave. Lovely. Come on.", drink: "Water, please. A bucket of it.", bold: "I hear that every night. You said it like you meant it, though." },
+      home: ["love-theirs", "Forty pairs of shoes and one plate. I have priorities."], room: "No audience. I'm actually nervous. How funny.", morning: "I stretch for an hour every morning. You may watch. You may not laugh.", later: "I looked for you in the front row. For weeks. Silly, isn't it?" },
+    acrobat: { stage: true, job: "Dancer", bio: "Grew up in a circus. Yes, really.", show: "Someone drops from the ceiling on a ribbon and stops one meter above your table.", hello: "I grew up in a circus. Whatever your childhood story is, I win.",
+      hit: { joke: "My uncle was a clown, and you're funnier. Don't tell him.", ask: "Fall? Twice. You learn to fall well. That's most of life.", dance: "Give me your hand. If I throw you, bend your knees.", drink: "Something sweet. I burned about a thousand cakes tonight.", bold: "Ooh. I've been thrown by worse. Never by better." },
+      home: ["love-small", "Mind the trapeze. It's also where I dry my socks."], room: "I can do the splits, and I can't undo a necklace. Help?", morning: "I made breakfast upside down. No reason. I just can.", later: "I'm off the ribbon for a month. Bad ankle. Good excuse to see you." },
+    legend: { stage: true, job: "Dancer", bio: "Twelve years on this stage. It has my name on it. Under the paint.", show: "The crowd starts chanting a name. Then the curtain opens, and you understand why.", hello: "Twelve years on that stage. My knees sound like popcorn. Sit, sit.",
+      hit: { joke: "HA! Okay, you can stay at my table.", ask: "I'm saving for a little hotel by the sea. Four rooms. A donkey. That's the dream.", dance: "Off the clock? With no lights? ...Do you know, nobody ever asks.", drink: "You're a gentle soul. Tea. They keep a pot for me.", bold: "Darling, I've had that line from kings. Yours was better." },
+      home: ["love-nice", "Mind the feather boas. They bite."], room: "No show tonight. You just get me. Is that all right?", morning: "Coffee, robe, crossword. This is the real performance.", later: "I bought the hotel. Four rooms, one donkey. Come and see it." },
+  });
   const CUES = (M.CUES = {
     joke: ["{n} is fighting a smile at someone's terrible hat.", "{n} catches your eye when the waiter trips, and nearly loses it.", "{n} just laughed at their own thought.", "{n} is doing an impression of the DJ for nobody."],
     ask: ["{n} puts their phone away and turns to face you.", "{n} trails off, as if there's more to that story.", "{n} looks a little tired of small talk.", "{n} asks what you do, and actually waits for the answer."],
@@ -72,7 +85,8 @@
     const o = makeLover({ g: PG() === "f" ? "m" : "f", sexuality: "Straight", ages: [Math.max(18, state.age - 6), Math.max(21, state.age + 7)], ...e });
     /* nobody is a brain surgeon at nineteen */
     const young = loverAge(o) < 24;
-    o.blWho = R.pick(young ? "meet.young" : "meet.who", Object.keys(WHO).filter((k) => !young || ["magician", "drummer", "heir", "comic", "baker"].includes(k)));
+    o.blWho = R.pick(young ? "meet.young" : "meet.who", Object.keys(WHO).filter((k) => !WHO[k].stage && (!young || ["magician", "drummer", "heir", "comic", "baker"].includes(k))));
+    if (e.who) o.blWho = e.who;
     /* a famous face keeps its own job, so it must not go home to the drummer's mattress either */
     if (e.celeb) delete o.blWho;
     else { o.job = WHO[o.blWho].job; if (o.prof) o.prof.job = o.job; }

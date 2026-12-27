@@ -66,7 +66,7 @@ def test_strangers_have_their_own_words(life):
     r = life.evaluate("""()=>{const W=BL.meet.WHO;const all=Object.values(W).flatMap(w=>[w.bio,w.hello,...Object.values(w.hit),w.home[1],w.room,w.morning,w.later]);
       const bg=new Set();for(let i=0;i<30;i++){const p=BL.meet.make();const s=BL.love.scene(p,{place:'theirs',touches:[],outfit:'casual',safe:true});if(!s.beats.some(b=>b.say===W[p.obj.blWho].home[1]))return 'no home line '+p.obj.blWho;s.beats.forEach(b=>b.bg&&bg.add(b.bg));if(p.age<18)return 'minor'}
       return [Object.keys(W).length,all.length,new Set(all).size,bg.size>=6]}""")
-    assert r[0] == 14 and r[1] == r[2] and r[3], r
+    assert r[0] == 17 and r[1] == r[2] and r[3], r
 
 def test_a_fling_comes_back(life):
     r = life.evaluate("""()=>{const out=[];for(const k of Object.keys(BL.meet.AGAIN)){const n=cards.length;for(let c=0;c<3;c++){const p=BL.meet.make();state.lovers=c%2?[]:state.lovers;BL.meet.AGAIN[k].go(p);const ch=cards.at(-1).choices;ch[c%ch.length][1]()}out.push(cards.length-n)}return out}""")
@@ -214,3 +214,12 @@ def test_words_that_have_to_be_right(life):
 def test_nobody_rich_calls_a_teenager(life):
     r = life.evaluate("""()=>{Math.random=()=>0.01;state.friends=[];state.stats.Looks=90;const at=a=>{state.age=a;popupQueue.length=0;BL.sugar.year();return popupQueue.length};return [at(18),at(24)]}""")
     assert r == [0, 1]
+
+def test_dancers_and_making_out(life):
+    r = life.evaluate("""()=>{const bad=[],homes=[],labels=new Set();let seen=0,kiss=0;for(let i=0;i<240;i++){state.money=90000;const f=[null,who('Fred'),who('Lina')][i%3];const n=BL.night.start(i%2?'club':'underground','sparkle',f);
+      const o=sim(BL.night.scene(n),l=>{l.forEach(x=>labels.add(x.label.replace(/ \\(.*/,'')));const w=l.findIndex(x=>/dancers|Tip them|Make out|Kiss them slowly|come home/.test(x.label));return w>=0&&Math.random()<.8?w:Math.floor(Math.random()*l.length)});
+      if(n.dancer)seen++;if(n.kissed)kiss++;if(n.kissed&&n.drinks>2&&n.kissed===n.home)bad.push('drunk');if(o.says.some(s=>!s||/undefined|NaN/.test(s)))bad.push('text');if(n.home&&(n.home.age<18||n.drinks>2))bad.push('home');if(n.home&&f===who('Lina'))bad.push('partner');homes.push(!!n.home)}
+      return {bad,seen,kiss,homes:homes.filter(Boolean).length,l:[...labels]}}""")
+    assert r["bad"] == [] and r["seen"] > 100 and r["kiss"] > 20 and r["homes"] > 5, r
+    assert "Make out with Lina in the corner" in r["l"] and life.errors == []
+    assert life.evaluate("()=>{for(let i=0;i<80;i++)if(BL.meet.DANCERS.includes(BL.meet.make().obj.blWho))return false;return true}")

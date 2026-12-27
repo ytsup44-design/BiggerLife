@@ -460,3 +460,7 @@
 .bl-select { width: 100%; min-height: 48px; padding: 0 14px; border: 2px solid #ffffff3a; border-radius: 16px; background: #ffffff22; color: #fff; font: inherit; font-weight: 800; font-size: 16px; } .bl-select option { color: #1d2b4a; }
 .bl-photo { position: relative; } .bl-flag { position: absolute; right: 12px; top: 12px; width: 44px; border-radius: 8px; box-shadow: 0 3px 8px #0005; }
 #blAppBody > * { flex-shrink: 0; } #blAppBody > .bl-chat { flex-shrink: 1; }
+
+/* dancers */
+.bl-fig[data-act=groove] .bl-body { animation: bl-groove .9s ease-in-out infinite alternate; transform-origin: 50% 96%; } .bl-fig[data-act=groove] .arm-l { animation: bl-armsl .9s ease-in-out infinite alternate; } .bl-fig[data-act=groove] .arm-r { animation: bl-armsr .9s ease-in-out infinite alternate; }
+@keyframes bl-groove { from { transform: rotate(-6deg) translateX(-4%); } to { transform: rotate(6deg) translateX(4%); } } @keyframes bl-armsl { from { transform: rotate(150deg); } to { transform: rotate(70deg); } } @keyframes bl-armsr { from { transform: rotate(-70deg); } to { transform: rotate(-150deg); } }

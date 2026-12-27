@@ -126,25 +126,62 @@
       const step = (i) => {
         if (i < 3 && !mood.left) { add(...M.round(p, mood, n.drinks <= SOBER), { silent: true, run: () => step(i + 1) }); return; }
         if (mood.left || mood.into < 2) { if (!mood.left) add({ who: 1, say: "Well. Nice meeting you. I should find my friends.", act: "wave" }); back(); hub(); return; }
-        const drunk = n.drinks > SOBER, they = theirs + mood.drinks > SOBER;
-        add({ ask: `${p.obj.first} smiles and doesn't leave.`, reply: [
-          { label: "Swap numbers", tone: "sweet", run: () => { n.out.push(["number", p]); n.fun += 2; back(); hub(); }, then: { who: 1, say: "Call me. Actually call me. Not in three weeks.", act: "cheer" } },
-          mood.into >= 4 && { label: "Lean in for a kiss", tone: "bold", run: () => { n.fun += 3; n.kissed = p; n.out.push(["kiss", p]); add(tell(`${p.obj.first} meets you halfway.`, { duo: "kiss", hearts: 7 })); after(); }, then: { who: 1, say: "I was wondering when you'd notice I was waiting.", act: "shy", face: "blush" } },
-          { label: "Ask them to come home with you", tone: "honest", run: ask, then: null },
-          { label: "Say it was nice to meet them", tone: "honest", run: () => { back(); hub(); }, then: { who: 1, say: "It was. Good night, you.", act: "wave" } },
-        ].filter(Boolean) });
-        function ask() {
-          if (drunk) { add({ who: 1, say: "You can barely stand. Not like this. Call me tomorrow, okay?", act: "nod" }); n.out.push(["number", p]); back(); hub(); }
-          else if (they) { add(tell(`${p.obj.first} says yes, and then misses the chair completely. You get them a taxi and write your number on their hand.`)); p.obj.rel = cl(p.obj.rel + 10); n.out.push(["number", p]); back(); hub(); }
-          else if (mood.into >= 4 && Math.random() < 0.45 + mood.into * 0.07) { add({ who: 1, say: "I thought you'd never ask. Let me get my coat.", act: "cheer", face: "blush" }); n.home = p; }
-          else { add({ who: 1, say: "Not tonight. But I do like you. Here, take my number.", act: "shy" }); n.out.push(["number", p]); back(); hub(); }
-        }
-        function after() { add({ ask: "The song ends.", reply: [
-          { label: "Swap numbers", tone: "sweet", run: () => { n.out.push(["number", p]); back(); hub(); }, then: { who: 1, say: "I already put mine in your phone. Under \"trouble\".", act: "cheer", face: "laugh" } },
-          { label: "Ask them to come home with you", tone: "bold", run: ask },
-          { label: "Go back to your friends", tone: "tease", run: () => { back(); hub(); }, then: { who: 1, say: "A mystery. Fine. I like a mystery.", act: "wave" } }] }); }
+        close(p, mood, theirs + mood.drinks > SOBER);
       };
       step(0);
+    };
+    /* they like you: what happens now is up to both of you. drunkard: they had too much, so nothing goes further tonight */
+    const close = (p, mood, drunkard, kissed = false) => {
+      const number = () => { n.out.push(["number", p]); n.fun += 2; back(); hub(); };
+      const ask = () => {
+        if (n.drinks > SOBER) { add({ who: 1, say: "You can barely stand. Not like this. Call me tomorrow, okay?", act: "nod" }); number(); }
+        else if (drunkard) { add(tell(`${p.obj.first} says yes, and then misses the chair completely. You get them a taxi and write your number on their hand.`)); p.obj.rel = cl(p.obj.rel + 10); number(); }
+        else if (mood.into >= 4 && Math.random() < 0.45 + mood.into * 0.07) { add({ who: 1, say: R.pick("night.yes", ["I thought you'd never ask. Let me get my coat.", "Yours or mine? Mine has better pillows. Yours has you.", "Yes. Before I pretend to think about it.", "One condition. We take the stairs, because I'm not waiting for a lift.", "I already told my friends not to wait up."]), act: "cheer", face: "blush" }); n.home = p; }
+        else { add({ who: 1, say: "Not tonight. But I do like you. Here, take my number.", act: "shy" }); number(); }
+      };
+      add({ ask: kissed ? "You both come up for air." : `${p.obj.first} smiles and doesn't leave.`, reply: [
+        mood.into >= 4 && !kissed && { label: "Make out in the corner", tone: "bold", run: () => makeOut(p, mood, () => close(p, mood, drunkard, true), drunkard) },
+        { label: "Ask them to come home with you", tone: kissed ? "bold" : "honest", run: ask },
+        { label: "Swap numbers", tone: "sweet", run: number, then: { who: 1, say: kissed ? "I already put mine in your phone. Under \"trouble\"." : "Call me. Actually call me. Not in three weeks.", act: "cheer", face: kissed ? "laugh" : "" } },
+        { label: "Say good night", tone: "honest", run: () => { back(); hub(); }, then: { who: 1, say: kissed ? "A mystery. Fine. I like a mystery." : "It was nice. Good night, you.", act: "wave" } },
+      ].filter(Boolean) });
+    };
+    /* a dark corner, two choices, and a lot of kissing */
+    const CORNER = ["The corner by the coats. Dark enough, loud enough.", "Behind the big speaker, where the bass shakes the wall.", "The end of the long sofa. Somebody left a hat there. It's yours now.", "A doorway that goes nowhere. Perfect."];
+    const HOT = { slow: ["Slower. Yes. We've got the whole song.", "Mmm. You kiss like you're not in a hurry. I like that.", "I forgot the music was playing.", "Okay. That one went all the way to my knees."], hair: ["Hands in my hair. How did you know?", "If you stop, I'll complain to the manager.", "There goes an hour of styling. Worth it.", "Do that again. Exactly that."], close: ["There's no room between us. Good.", "Careful. I'm about to forget we're in public.", "I can feel your heart. It's faster than the song.", "Closer. I didn't know there was a closer. There is."], whisper: ["You can't say that to me in here. Say it again.", "My ears are burning. Keep talking.", "That's a very bad idea. I love it.", "Oh. Oh, you're trouble."] };
+    const makeOut = (p, mood, then, drunkard) => {
+      if (n.drinks > SOBER || drunkard) { add({ who: 1, say: n.drinks > SOBER ? "You taste like the whole bar, and you're swaying. Water first. Then we'll see." : "Everything's spinning a bit. Can we just sit?", act: "nod" }); mood.into = Math.min(mood.into, 3); then(); return; }
+      n.fun += 3; n.kissed = p; n.out.push(["kiss", p]);
+      mood.into += 1;
+      const pick = (title) => ({ ask: title, reply: [["slow", "Kiss them slowly", "sweet"], ["hair", "Run your hands through their hair", "sweet"], ["close", "Pull them in by the waist", "bold"], ["whisper", "Whisper in their ear", "tease"]].map(([k, label, tone]) => ({ label, tone, run: () => { R.add(p, R.fits(p, tone) ? 7 : 4); if (R.fits(p, tone)) mood.into++; }, then: [tell({ slow: "Slowly, like there's nobody else in the room.", hair: "Your fingers in their hair, their back against the wall.", close: "One pull, and there's no space left between you.", whisper: "Your lips by their ear. The bass covers every word." }[k], { duo: k === "hair" || k === "whisper" ? "hug" : "kiss", hearts: 6 }), { who: 1, say: R.pick(`night.hot.${k}`, HOT[k]), act: "shy", face: "blush", hearts: 3 }] })) });
+      add(tell(R.pick("night.corner", CORNER)), tell(`${p.obj.first} pulls you in by the collar, and that's the end of the talking.`, { duo: "kiss", hearts: 8, sound: "a16_sndHarp.wav" }), pick("You..."), tell(R.pick("night.bump", ["Someone squeezes past with four drinks. \"Sorry! Sorry. Carry on.\"", "The song changes. Neither of you notices.", "A stranger's hat lands on your head. You both ignore it.", "The spotlight swings over you. A few people cheer."]), { duo: "kiss", hearts: 6 }), pick("And then..."), { silent: true, run: then });
+    };
+    /* the dancers on the stage: watching, tipping and talking. On stage they work, so nobody touches them there. */
+    const dancers = () => {
+      n.moves++; n.dancer = true;
+      const p = M.make({ who: R.pick("night.dancer", M.DANCERS), ages: [Math.max(21, state.age - 5), Math.max(24, state.age + 8)] }), act = { ...M.actor(p), outfit: { top: { color: "#e2bd58" }, bottom: { color: "#7a1f4f" } } };
+      const mood = { into: 0, drinks: 0 }, w = M.who(p);
+      n.stranger = p;
+      const like = (x, fun) => () => { mood.into += x; n.fun += fun; };
+      add(tell(w.show, { bg: "stage", swap: [1, act], on: 1, act: "groove" }), { ask: "What do you do?", reply: [
+        { label: `Tip them (${usd(cost(20))})`, tone: "sweet", run: () => { pay(20); like(1, 1)(); p.obj.rel = cl(p.obj.rel + 4); }, then: tell("They catch the note between two fingers and blow you a kiss.", { on: 1, act: "groove" }) },
+        { label: "Clap louder than anyone", tone: "tease", run: like(1, 2), then: tell("They point straight at you. The whole room turns around.", { on: 1, act: "groove" }) },
+        { label: "Dance along from the floor", tone: "bold", run: () => (Math.random() < 0.6 ? like(2, 3) : like(0, 1))(), then: tell("They see you copying the steps and slow down, just for you.", { on: 1, act: "groove" }) },
+        { label: "Try to climb on the stage", tone: "bold", run: () => { mood.into = -9; n.fun -= 1; }, then: tell("A very large hand lands on your shoulder. \"The stage is for the dancers.\"") }] },
+      { silent: true, run: () => {
+        if (mood.into < 0) { add(tell("You spend the next song by the fire exit, thinking about manners.", { bg: v.bg, swap: [1, with1] })); hub(); return; }
+        if (mood.into < 1) { add(tell("The show ends. They bow, wave to everyone, and disappear behind the curtain.", { bg: v.bg, swap: [1, with1] })); hub(); return; }
+        add(tell("Break time. They come down the steps in a big coat and sit next to you.", { bg: v.bg, swap: [1, M.actor(p)] }), { who: 1, say: w.hello, act: "talk" });
+        if (n.partner) { add({ who: 1, say: "You two are sweet together. Hold on to each other.", act: "nod" }, tell(`${friend.obj.first} squeezes your hand.`, { swap: [1, with1] })); hub(); return; }
+        const step = (i) => {
+          if (i < 2 && !mood.left) return add(...M.round(p, mood, n.drinks <= SOBER), { silent: true, run: () => step(i + 1) });
+          if (mood.left || mood.into < 3) { if (!mood.left) add({ who: 1, say: "That's my music. Back to work. Enjoy your night!", act: "wave" }); back(); hub(); return; }
+          add({ who: 1, say: "My last show's in ten minutes. After that I'm just a person in a coat. If you're still here.", act: "shy" }, tell("You're still here.", { hearts: 3 }));
+          mood.into++;
+          close(p, mood, false);
+        };
+        step(0);
+      } });
     };
     const vip = () => {
       n.moves++; n.vip = true;
@@ -202,6 +239,8 @@
         n.danced < 2 && { label: n.partner && key !== "karaoke" ? `Dance with ${friend.obj.first}` : v.game[0], tone: "sweet", run: dance },
         { label: "Go to the bar", tone: "tease", run: drink },
         n.met < 2 && !n.partner && { label: "Talk to someone new", tone: "bold", run: meet },
+        !n.dancer && ["club", "underground"].includes(key) && { label: "Watch the dancers", tone: "bold", run: dancers },
+        n.partner && !n.snog && n.moves > 0 && { label: `Make out with ${friend.obj.first} in the corner`, tone: "bold", run: () => { n.moves++; n.snog = true; makeOut(friend, { into: 5 }, hub, false); } },
         !n.vip && sp.ok && sp,
         n.moves > 0 && { label: "Call it a night", tone: "honest", run: end },
       ].filter(Boolean) });
