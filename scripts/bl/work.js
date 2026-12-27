@@ -259,6 +259,6 @@
   W.canInterview = (e, t) => t === "fulltime" && state.age >= 18 && !old() && !e.old && !BL.confined() && !LEFTOUT.test(e.c) && !(state.felony) && !state.job?.ladder?.nba;
 
   /* ---- the Work button ---- */
-  W.enter = () => { if (old() || state.dead || BL.confined() || state.age < 14) return false; if (state.school && !state.school.college) return false; if (W.on()) { W.open(); return true; } if (state.school || state.job) return false; if (W.home && state.age >= 18) { W.home(); return true; } return false; };
+  W.enter = () => { if (old() || state.dead || BL.confined() || state.age < 14) return false; if (state.school && !state.school.college) return false; if (W.on()) { W.open(); return true; } if (state.school || state.job) return false; if (W.home && (state.age >= 18 || (state.age >= 17 && state.graduated))) { W.home(); return true; } return false; };
   BL.onChange(() => { if (T.skin === "work") T.skin = ""; });
 })();

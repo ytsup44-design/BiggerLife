@@ -88,6 +88,7 @@
     b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[key]}</svg>`;
     b.append(BL.el("span", "", BL.text(label)));
     b.onclick = () => {
+      BL.story && BL.story.close();
       if (key === "home" || key === "people") return BL.tab(key);
       if (key === "work" && BL.work && BL.work.enter()) return;
       if (key === "town" && BL.town && BL.town.enterTab()) return;

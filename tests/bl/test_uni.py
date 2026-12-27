@@ -143,3 +143,12 @@ def test_small_screens(make_page, size):
     r = page.evaluate("[...document.querySelectorAll('#blStory button')].map(b=>{const r=b.getBoundingClientRect(); return [b.dataset.story,r.width,r.height,r.left,r.right]})")
     for id, w, h, a, b in r: assert h >= 43 and a >= -1 and b <= size[0] + 1, (id, w, h, a, b)
     assert page.errors == []
+
+def test_you_can_apply_from_the_work_button(page):
+    page.evaluate("()=>{state.age=19;state.graduated=true;state.school=null;state.job=null;state.degree=null;state.degrees=[];renderStats()}")
+    page.click("#blTabs [data-bl=work]"); page.wait_for_timeout(300); page.click("#blStory [data-story=morestudy]"); assert not page.locator("#blStory [data-story=study-cc]").is_disabled() and page.locator("#blStory [data-story=study-law]").is_disabled()
+    page.click("#blStory [data-story=back]"); page.click("#blStory [data-story=applyuni]"); page.wait_for_timeout(300); assert page.locator("#blStory [data-story=write]").count() == 1
+    page.evaluate("()=>{BL.story.close(); state.graduated=false; BL.work.home()}"); assert page.locator("#blStory [data-story=applyuni]").is_disabled() and "diploma" in page.inner_text("#blStory")
+    page.evaluate("()=>{BL.story.close(); state.graduated=true; hireJob(JOB_DATA.fulltime.find(j=>/None|High School/.test(j.edu)&&!j.old),'fulltime')}"); page.wait_for_timeout(300)
+    if page.evaluate("BL.work.on()"): page.evaluate("BL.work.open()"); assert page.locator("#blStory [data-story=applyuni]").count() == 1
+    assert page.errors == []
