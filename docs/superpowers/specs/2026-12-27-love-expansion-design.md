@@ -1,6 +1,6 @@
 # Love expansion: plan
 
-Status: plan for the owner to check. Not built. Date: 2026-12-27. Builds on 2026-12-27-romance-design.md, which holds the owner's answers. New ideas are marked NEW.
+Status: updated with the owner's answers (27 December, evening). Not built. Date: 2026-12-27. Builds on 2026-12-27-romance-design.md, which holds the owner's answers. New ideas are marked NEW.
 
 **Main rule, same as school:** at most two lines before you act. Every choice changes something you can see, and some come back years later.
 **Always:** adults 18+, never own, step or adoptive family, nothing explicit, a no costs nothing if respected, opposite gender by default.
@@ -8,58 +8,51 @@ Status: plan for the owner to check. Not built. Date: 2026-12-27. Builds on 2026
 ## Already in the game
 Flirting by tone, dates, messages, Make Love, spark and stages, dating app (nationality, just for tonight, sugar modes, long distance), nightclub with dancers, sugar parents, profiles with stats.
 
-## Part 1. Your couple page (NEW) and dating
-- One page per partner: hearts path, spark, trust, what they need right now, memories with pictures, things you know about them.
-- Learn them: favorite food, fear, dream, how they like to be loved (words, time, touch, gifts, help). You find out by choosing; using it right counts double, getting it wrong is funny or painful.
-- Little things that become yours: a nickname, your song, a place, a silly habit. They come back at the wedding, in fights and when you're old.
-- Dates you build: place, activity, surprise. Double dates, blind dates, cooking together, road trip, a date that goes completely wrong.
-- Rivals: someone else wants the same person. Win them, share an evening, or step back.
-- The slow one: a friend who has loved you for years and drops hints you can miss.
+## Part 1. Couple page, dates and new ways to meet (build first, owner's choice)
+- Couple page: photo album of your real moments; what they love and hate, discovered over time and useful later. Hearts path, spark and trust stay.
+- Meet: dating TV show (strangers, tasks, eliminations, a final choice; you can lose), speed dating night (five people, one minute each, then you both choose), enemies to lovers (a rival at work, school or next door, over years).
+- Dates: plan place, outfit, gift and surprise; mini-games together (bowling, cooking, arcade, dancing); trips (Paris, beach, road trip, camping).
+- Your partner acts: texts or calls first, plans surprises, has their own friends, job and problems.
+- Special days: anniversaries (forgetting has consequences), Valentine's Day, their birthday, holidays and the New Year's kiss.
 
-## Part 2. Closer
-- What each person likes, learned by asking and noticing: slow or playful, talk or quiet, where, what to wear.
-- New beginnings: a note at lunch, a hotel key in an envelope, dressing up, a massage, a bath with candles, dancing in the kitchen.
-- New places and their own interruptions: tent, train, boat, office after hours, your old room at your parents' house.
-- Real life: tired, after a fight, dry spells, after a baby, long distance calls, growing older. Each has choices that bring you closer or further apart.
-- Before anything, both can say not tonight, and what you say then matters.
+## Part 2. Make Love, more
+- Surprise them (candles, new outfit, hotel key in a note); learn what they like (slow, playful, bossy, romantic) and it stays known; flirty dares and games (cards, dice, truth or dare); make-up night after a fight.
+- Places: shower, bath and hot tub; tent, cabin, beach at night; office after hours and risky spots.
+- Steamy but not explicit, adults only, either can say not tonight.
 
-## Part 3. Living together
-- Moving in: whose place, whose sofa goes, who gets the wardrobe.
-- House life: chores, money, guests, a pet, the thermostat. Small choices add up to how home feels.
-- Arguments with real sides: money, jealousy, time, children, parents, phones, habits. You choose a tone and words; you can make up in different ways, or go to bed angry.
-- Rituals (NEW): Sunday breakfast, Friday film. Keep them and the spark holds; skip them and someone notices.
+## Part 3. Stories over years
+- The one that got away, love triangle, forbidden love (families, status, feud), secret identity (famous, royal or lying). At most one or two run at once, so life stays realistic with some big moments.
+- On and off for years. Living together with your ex.
+- Long distance: late-night video calls, surprise visits, temptation on both sides, one of you has to move.
 
-## Part 4. Proposal, wedding, in-laws
-- Plan the proposal: ring, place, words, who helps. They can propose first. The answer can be yes, not yet, or no.
-- Plan the wedding: budget, guests, seating (who can't sit near whom), outfits, food, vows made from your own memories. The day is played: something always goes wrong, someone may object, there's a dance.
-- Honeymoon with choices each day.
-- In-laws: win over or fight each of them, holidays, surprise visits, one ally.
-- Arranged marriage (switch in the menu), royal marriage, matchmaker.
+## Part 4. Living together
+- Moving in and decorating; money, chores and habits; getting a pet together.
+- Fights: jealousy and exes, time and work, children or not. Making up: say the right thing for that person, or a gesture or gift.
 
-## Part 5. Taken people, cheating, open love
-- As answered: how it starts, rules, secret places, feelings, guilt, their partner asking or confronting you, endings.
-- Your excuses are remembered. Weeks later they ask again, and you must give the same story.
-- Cheating both ways with clues, detective, trap, being wrong, payback, and the one big gesture.
-- Open relationships (NEW detail): agree on rules together, and find out who breaks them.
-- Secret child, paternity test.
+## Part 5. Proposal and weddings
+- Weddings: big dream, secret or quick, beach or destination, traditions from your country (researched, respectful).
+- Before: bachelor or bachelorette party; ring, outfit, food, guests; the two families meet; vows from real memories.
+- The day: left at the altar (either side), a drunk uncle's speech, or everything goes perfectly.
+- In-laws, arranged marriage (switch), royal marriage and matchmaker, as asked earlier.
 
-## Part 6. When it goes dark, and how it ends
-- Manipulation: red flags you can notice early, isolation, guilt, money control, twisted truth. Friends and family notice. Getting out safely, with help. If you are the one doing it, it works at first and costs you people for life.
-- Stalkers: ex, friend or stranger. Proof, police, moving, friends.
-- Divorce: who leaves, a partner who refuses, lawyers, house, money, custody with the child's view, prenup. Good endings exist too.
-- Exes: closure, friends, one more night, their wedding invitation.
-- Healing (NEW): time, friends, a haircut, therapy, first date after.
+## Part 6. Baby together
+- Telling them in different ways, and a birth day you play.
 
-## Part 7. A whole life together
-- Anniversaries that look back on real moments. Renewing vows.
-- Children seeing how you love each other, and copying it.
-- Caring for each other when ill, old love: slow dances, separate blankets, same jokes.
-- A love book (NEW): every person you loved, your song with them, how it ended.
+## Part 7. Rivals, open love, cheating
+- Rivals flirt with your partner in front of you and spread rumors. Open relationship with rules you set together.
+- Taken people and cheating as answered in the romance design; excuses are remembered.
 
-## Order
-1, 3, 4 first (the good years), then 5 and 6 (the drama), 2 alongside each part, 7 last. Each part is pushed so it can be played.
+## Part 8. The dark side (off switch, always a way out and help)
+- Controlling, manipulating partner; blackmail with a secret; ugly divorce and custody. Stalkers stay, but rare.
+- Heartbreak: you keep checking on your ex; the ex wants you back.
+
+## Part 9. Famous love and growing old
+- Paparazzi and gossip, fans who hate your partner, secret relationship, public breakup scandal.
+- Renewing vows, caring when ill, first love returns at 60.
+
+## Offered and not chosen, so left out
+Fake relationship, dates that go wrong, songs and nicknames, needs list, partner starting arguments, private jet, train and yacht as new places, weekly rituals, family interfering fights, space or going to bed angry, couple goals, ex at the wedding, break-up plots, friend-first rivals, marriage for papers, baby shower, hard first year, love book, haircut and friends after heartbreak.
 
 ## Assumptions for the owner to check
-- Divorce: cheating costs money and makes custody harder; a prenup protects the money.
-- Dark storylines can be switched off in the menu.
-- Weddings take about three minutes to play and can be shortened.
+- Cheating costs money in a divorce and makes custody harder; a prenup protects the money.
+- A wedding takes about three minutes to play and can be shortened.
