@@ -1,6 +1,6 @@
 # School phase: design
 
-Status: waiting for the owner's approval. Date: 2026-12-27.
+Status: approved, all five parts built. Date: 2026-12-27.
 
 ## Intent
 School should feel like years you lived. Today it is a set of lists you tap through before 18. The owner's words: "Add choices, don't just add writing."
