@@ -42,7 +42,7 @@
   P.find = (obj) => P.list().find((p) => p.obj === obj) || P.work().find((p) => p.obj === obj);
   /* someone you have never met before; they are only in your life if you keep in touch */
   P.stranger = () => {
-    const o = makeLover({});
+    const o = makeLover({ g: PG() === "f" ? "m" : "f", sexuality: "Straight" });
     return { ...entry("new", o, 0, loverAge(o), o.g), key: "new:0" };
   };
   const GROUP = { family: ["parent", "fam"], love: ["lover", "ex"], friends: ["friend"] };

@@ -91,3 +91,13 @@ Always: adults 18+ only, never family, nothing explicit. A no costs nothing if r
 - Divorce effects were not answered. Assumption: money loss and custody are affected, a prenup softens the money part.
 - Secret child: paternity test, support in secret, finds you as an adult. Affair can become the relationship, with less trust. Remembered for life, hurting less over time.
 - Update order: 1 Make Love, stages, spark, dates, messages. 2 nightclub, hookups, sugar. 3 weddings, in-laws, cheating, growing old.
+
+## Flirting (built)
+Three rounds of back and forth; compliments, teasing, pick-up lines, gestures, touches. Their character, closeness, Looks and Smarts decide. Can lead to being asked out, a sudden kiss, or a jealous partner.
+
+## Requested, plan only (2026-12-27)
+- Arranged marriage: event, on/off in the mod menu, adults only; more likely if rich, famous or royal; refusing can mean shunning or blackmail.
+- Political marriage between royal houses. Matchmaker for a fee.
+- Cutting contact with parents or by your children. Stalkers (friend, lover, stranger).
+- More sibling interactions. Divorce in depth. More arguments with a partner.
+- Manipulation: done to you (red flags, isolation, guilt, money control, twisting the truth) and by you (with lasting cost). Help from friends, therapy, leaving safely.

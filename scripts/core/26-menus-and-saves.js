@@ -1857,7 +1857,8 @@
           "function" == typeof renderStats && renderStats();
           "function" == typeof renderAvatar && renderAvatar();
           saveLife();
-          "function" == typeof openMainMenu && openMainMenu();
+          // [BiggerLife] a new life opens with the birth, not with the main menu
+          screen.classList.remove("open");
           return !0;
         } catch (e) {
           console.warn("[inplace] could not start the life here", e);

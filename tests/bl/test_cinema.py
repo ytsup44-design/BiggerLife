@@ -20,6 +20,11 @@ def test_all_scenes_play_to_the_end(show):
     for k in keys:
         show.evaluate(f"()=>{{window.done=0;BL.cinema.play({{key:'{k}',...BL.moments['{k}']({ARGS.get(k, '')})}}).then(()=>window.done=1)}}")
         show.wait_for_timeout(750)
+        if k == "born":
+            for _ in range(20):
+                if show.locator(".bl-far").count(): break
+                show.evaluate("document.getElementById('blCinema')?.click()"); show.wait_for_timeout(400)
+            show.wait_for_timeout(500)
         assert show.evaluate("document.querySelector('.bl-far').complete && document.querySelector('.bl-far').naturalWidth>0"), k
         for _ in range(12):
             if show.evaluate("window.done"): break

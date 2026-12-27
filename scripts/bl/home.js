@@ -46,6 +46,11 @@
   const back = actions.querySelector(".minus small");
   if (back) back.textContent = BL.text("Back");
 
+  /* the room has depth: it shifts with a finger or the mouse, and slowly by itself */
+  const lean = (x, y) => { room.style.setProperty("--px", x.toFixed(2)); room.style.setProperty("--py", y.toFixed(2)); };
+  room.addEventListener("pointermove", (e) => { const r = room.getBoundingClientRect(); lean(((e.clientX - r.left) / r.width - 0.5) * 2, ((e.clientY - r.top) / r.height - 0.5) * 2); });
+  room.addEventListener("pointerleave", () => lean(0, 0));
+
   let drawn = "";
   const refresh = () => {
     if (typeof state === "undefined" || !state.look) return;
@@ -56,7 +61,7 @@
     }
     const outfit = BL.plainOutfit(state.wardrobe);
     const mood = state.stats.Happiness < 30 ? "sad" : "happy";
-    const acc = JSON.stringify([state.look, state.mod, window.FL_JEWEL_KEY ? FL_JEWEL_KEY() : 0, state.acc, outfit, state.age, state.gender, mood]);
+    const acc = JSON.stringify([state.look, state.mod, window.FL_JEWEL_KEY ? FL_JEWEL_KEY() : 0, state.acc, outfit, state.age, state.gender, mood, (() => { const m = BL.romance && BL.romance.atHome(); return m ? [m.name, m.age, m.rel < 30] : 0; })()]);
     if (acc !== drawn) {
       drawn = acc;
       const g = /^f/i.test(state.gender || "") ? "f" : "m";
@@ -71,6 +76,14 @@
         setTimeout(() => b.remove(), 2200);
       };
       who.replaceChildren(fig);
+      /* whoever you live with is home too */
+      const mate = BL.romance && BL.romance.atHome();
+      if (mate) {
+        const m = BL.figure({ look: mate.obj.look, g: mate.g, age: mate.age, seed: mate.name, mood: mate.rel < 30 ? "sad" : "happy" });
+        m.classList.add("bl-mate");
+        m.onclick = () => { BL.tab("people"); const now = BL.people.find(mate.obj); now && BL.closeup.open(now); };
+        who.append(m);
+      }
     }
     const lines = logEl.querySelectorAll("p");
     card.children[1].textContent = lines.length ? lines[lines.length - 1].textContent.replace(/\s+/g, " ").trim() : "";

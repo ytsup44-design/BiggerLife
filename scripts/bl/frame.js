@@ -68,6 +68,7 @@
     bar.append(b);
   });
   phone.append(bar);
+  bar.insertAdjacentHTML("afterbegin", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="blGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff6cf"/><stop offset=".5" stop-color="#ffd257"/><stop offset="1" stop-color="#d98a1c"/></linearGradient></defs></svg>');
 
   BL.tab = (name) => {
     cur = name;

@@ -11,32 +11,44 @@
   const setEnabled = (on) => { try { on ? localStorage.removeItem(OFF) : localStorage.setItem(OFF, "1"); } catch {} };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  const img = (cls, src) => { const i = BL.el("img", cls); i.alt = ""; if (src) i.src = src; return i; };
+  const PAJAMAS = ["#7f9fd1", "#c98bb0", "#7fb59a", "#b79bd6", "#d6a86f"];
+
+  /* A beat: { who, say, act, mood, face, cam, bg, near, pose, duo, hide, fade, hearts, sound, music, air, run }
+     or a question in the middle: { ask, reply: [{ label, tone, run, then: beat }] }.
+     pose: stand, table, sofa, bed, walk. It stays until another beat changes it; so do bg, music and air. */
   async function play(scene) {
+    if (scene.intro) await scene.intro();
     const root = BL.el("section");
     root.id = "blCinema";
     root.dataset.scene = scene.key;
+    if (scene.pov) root.classList.add("pov");
     const world = BL.el("div", "bl-world");
-    const far = BL.el("img", "bl-far");
-    const near = BL.el("img", "bl-near");
-    far.alt = near.alt = "";
-    far.src = `bl/scene-${scene.bg}.svg`;
-    near.src = `bl/near-${scene.near || "out"}.svg`;
+    const far = img("bl-far", `bl/scene-${scene.bg}.svg`);
+    const near = img("bl-near", `bl/near-${scene.near || "out"}.svg`);
     const cast = BL.el("div", "bl-cast");
-    world.append(far, cast, near);
+    const behind = img("bl-behind"), front = img("bl-front");
+    world.append(far, behind, cast, front, near);
     const top = BL.el("div", "bl-ctop");
-    const skip = BL.el("button", "", BL.text("Skip"));
+    const skip = BL.el("button", "bl-skip", "▶▶");
     skip.type = "button";
-    skip.className = "bl-skip";
+    skip.setAttribute("aria-label", BL.text("Fast forward"));
     top.append(BL.el("b", "", BL.text(scene.title)), skip);
     const box = BL.el("div", "bl-talk");
+    if (scene.pov) world.append(BL.el("span", "bl-lid up"), BL.el("span", "bl-lid down"));
     root.append(world, top, box);
     phone.append(root);
 
-    let over = false, advance = null;
+    /* a tap goes on; holding anywhere runs the scene fast; the button jumps to the next choice */
+    let over = false, advance = null, hold = 0, run = 0, held = false;
     const tap = () => { const f = advance; advance = null; f && f(); };
     const next = () => new Promise((r) => (advance = r));
+    const letGo = () => { clearTimeout(hold); clearInterval(run); root.classList.remove("fast"); };
     skip.onclick = (e) => { e.stopPropagation(); over = true; tap(); };
-    root.onclick = tap;
+    root.addEventListener("pointerdown", () => { held = false; hold = setTimeout(() => { held = true; root.classList.add("fast"); run = setInterval(tap, 140); }, 380); });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((e) => root.addEventListener(e, letGo));
+    root.oncontextmenu = (e) => e.preventDefault();
+    root.onclick = () => { if (held) { held = false; return; } tap(); };
 
     const actors = scene.cast.map((p, i) => {
       const f = BL.figure({ ...p, seed: p.seed || p.name || i });
@@ -49,64 +61,121 @@
         f.act("walk", 900);
         spot.animate([{ transform: `translateX(${x < 50 ? "-60vw" : "60vw"})` }, { transform: "none" }], { duration: 900, easing: "ease-out" });
       }
-      return { f, x, name: p.name };
+      return { f, x, name: p.name, p, spot, seed: p.seed || p.name || i };
     });
     const camera = (who) => {
-      const a = who == null ? null : actors[who];
+      const a = who == null || scene.pov ? null : actors[who];
       world.style.setProperty("--cz", a ? 1.28 : 1);
       world.style.setProperty("--cx", a ? `${(50 - a.x) * 0.9}%` : "0%");
     };
+    const dress = (a, i) => {
+      if (a.pajamas) return;
+      a.pajamas = true;
+      const color = PAJAMAS[(String(a.seed).length + i * 2) % PAJAMAS.length];
+      const f = BL.figure({ ...a.p, seed: a.seed, outfit: { top: { color }, bottom: { color } } });
+      a.f.replaceWith(f);
+      a.f = f;
+    };
+    let pose = "stand";
+    const setPose = (p) => {
+      pose = p;
+      world.dataset.pose = p;
+      const art = { table: ["", "bl/front-table.svg"], sofa: ["bl/behind-sofa.svg", ""], bed: ["bl/behind-bed.svg", "bl/front-bed.svg"] }[p] || ["", ""];
+      behind.hidden = !art[0]; front.hidden = !art[1];
+      if (art[0]) behind.src = art[0];
+      if (art[1]) front.src = art[1];
+      if (p === "bed") actors.forEach(dress);
+    };
+    setPose(scene.pose || "stand");
     const say = (who, text) => {
       box.replaceChildren();
-      if (who != null && actors[who]) box.append(BL.el("b", "", actors[who].name));
-      box.append(BL.el("p", "", BL.text(text)), BL.el("i", "", BL.text("Tap to continue")));
+      cast.querySelectorAll(".bl-bubble").forEach((b) => b.remove());
+      const line = BL.text(text);
+      const a = who != null && actors[who];
+      if (a) box.append(BL.el("b", "", a.name));
+      /* short lines float over the speaker; the bar keeps them for screen readers */
+      const float = a && line.length <= 46 && !cast.hidden && !scene.pov;
+      if (float) a.spot.append(BL.el("span", `bl-bubble say${a.x < 40 ? " left" : a.x > 60 ? " right" : ""}`, line));
+      box.append(BL.el("p", float ? "bl-sr" : "", line), BL.el("i", "", BL.text("Tap to continue")));
+      if (a && BL.audio) BL.audio.blip(a.seed, line);
+    };
+    const set = (b) => {
+      if (b.bg) far.src = `bl/scene-${b.bg}.svg`;
+      if (b.near) near.src = `bl/near-${b.near}.svg`;
+      if (b.pose && b.pose !== pose) setPose(b.pose);
+      cast.hidden = !!b.hide;
+      behind.style.visibility = front.style.visibility = b.hide ? "hidden" : "";
+      cast.dataset.duo = b.duo || "";
+      root.classList.toggle("dark", !!b.fade);
+      if (BL.audio) { b.music && BL.audio.music(b.music); b.air && BL.audio.air(b.air); }
+      if (b.pose === "walk") actors.forEach((a) => a.f.act("walk", 0));
+      try { b.run && b.run(); } catch (e) { console.warn("[bl] beat", e); }
     };
     const beat = async (b) => {
+      set(b);
       const a = actors[b.on != null ? b.on : b.who];
       if (a) {
         b.mood && a.f.setMood(b.mood);
-        a.f.act(b.act || "talk", 1800);
+        a.f.setFace(b.face || "");
+        if (pose !== "walk") a.f.act(pose === "bed" ? (b.act === "cheer" || b.act === "jump" ? "nod" : b.act || "nod") : b.act || "talk", 1800);
       }
-      if (b.bg) far.src = `bl/scene-${b.bg}.svg`;
-      cast.hidden = !!b.hide;
-      cast.dataset.duo = b.duo || "";
-      root.classList.toggle("dark", !!b.fade);
       if (b.hearts) BL.hearts(world, b.hearts);
-      camera(b.cam === "wide" || b.duo ? null : b.who);
+      camera(b.cam === "wide" || b.duo || pose === "bed" || pose === "table" ? null : b.who);
       b.sound && BL.sound(b.sound);
       say(b.who, b.say);
       await next();
     };
-    scene.sound && BL.sound(scene.sound);
-    say(null, scene.beats[0].who == null ? scene.beats[0].say : "...");
-    await sleep(650);
-    for (const b of scene.beats) {
-      if (over) break;
-      await beat(b);
-    }
-    root.classList.remove("dark");
-    cast.hidden = false;
-    cast.dataset.duo = "";
-    if (scene.lastBg) far.src = `bl/scene-${scene.lastBg}.svg`;
-    if (scene.choice) {
-      camera(null);
-      box.replaceChildren(BL.el("p", "", BL.text(scene.choice.ask)));
+    const choose = async (c, options) => {
+      letGo();
+      over = false;
+      box.replaceChildren(BL.el("p", "", BL.text(c)));
       const wrap = BL.el("div", "bl-choices");
       box.append(wrap);
-      over = false;
       skip.hidden = true;
-      const o = await new Promise((r) => scene.choice.options.forEach((opt) => {
+      const o = await new Promise((r) => options.forEach((opt) => {
         const b = BL.el("button", "", BL.text(opt.label));
         b.type = "button";
+        if (opt.tone) b.dataset.tone = opt.tone;
         b.onclick = (e) => { e.stopPropagation(); r(opt); };
         wrap.append(b);
       }));
+      skip.hidden = false;
       try { o.run && o.run(); } catch (e) { console.warn("[bl] choice", e); }
-      if (o.say) await beat({ who: o.who != null ? o.who : actors.length - 1, say: o.say, act: o.act || "cheer", mood: o.mood || "happy" });
+      return o;
+    };
+    scene.sound && BL.sound(scene.sound);
+    if (BL.audio) { scene.music && BL.audio.music(scene.music); scene.air && BL.audio.air(scene.air); }
+    try {
+      const first = scene.beats[0];
+      say(null, first.who == null && first.say ? first.say : "...");
+      await sleep(650);
+      for (const b of scene.beats) {
+        if (b.reply) {
+          set(b);
+          camera(null);
+          const o = await choose(b.ask || "What do you say?", b.reply);
+          if (o.then) await beat(o.then);
+        } else if (over) set(b);
+        else await beat(b);
+      }
+      root.classList.remove("dark");
+      cast.hidden = false;
+      behind.style.visibility = front.style.visibility = "";
+      cast.dataset.duo = "";
+      if (scene.lastBg) far.src = `bl/scene-${scene.lastBg}.svg`;
+      if (scene.choice) {
+        camera(null);
+        const o = await choose(scene.choice.ask, scene.choice.options);
+        skip.hidden = true;
+        if (o.say) await beat({ who: o.who != null ? o.who : actors.length - 1, say: o.say, act: o.act || "cheer", mood: o.mood || "happy" });
+      }
+    } finally {
+      letGo();
+      BL.audio && BL.audio.stop();
+      root.classList.add("out");
+      await sleep(250);
+      root.remove();
     }
-    root.classList.add("out");
-    await sleep(250);
-    root.remove();
   }
 
   /* one at a time, and only when no popup is waiting for an answer */

@@ -20,9 +20,15 @@
   const suit = (p) => ({ ...p, outfit: p.g === "f" ? WHITE : DARK });
 
   const S = (BL.moments = {
-    born: () => ({ title: "Welcome to the world", bg: "hospital", near: "in", sound: "a16_sndBaby.wav", cast: [...parents().slice(0, 2), me()].map((p, i, a) => ({ ...p, x: i === a.length - 1 ? 50 : i ? 78 : 22 })),
-      beats: [{ who: null, say: "The room goes quiet. Then, a tiny cry.", cam: "wide" }, ...parents().slice(0, 2).map((p, i) => ({ who: i, say: i ? "We made that. Look at those hands!" : `Hello, ${state.first || "little one"}. We've been waiting for you.`, act: i ? "cheer" : "shy" })), { who: parents().slice(0, 2).length, say: "Waaaah!", act: "jump" }] }),
-    steps: () => ({ title: "First steps", bg: "park", cast: [...parents().slice(0, 1), me()], beats: [{ who: null, say: "You let go of the bench. The whole world wobbles.", cam: "wide" }, { who: parents().length ? 1 : 0, say: "...!", act: "walk" }, ...(parents().length ? [{ who: 0, say: "You're walking! You're actually walking!", act: "jump" }] : [])] }),
+    /* Earth, your country, then the first thing you ever see */
+    born: () => {
+      const two = parents().slice(0, 2), seen = two.length ? two : [stranger("Nurse", 40, "f")], mom = seen.findIndex((p) => p.g === "f"), a = mom < 0 ? 0 : mom, b = seen.length > 1 ? 1 - a : a;
+      return { title: "Welcome to the world", intro: BL.birth && BL.birth.earth, pov: true, bg: old() ? "birth-old" : "birth", near: "in", sound: "a16_sndBaby.wav", music: "tender", cast: seen.map((p, i) => ({ ...p, enter: false, x: seen.length === 1 ? 50 : i ? 78 : 22 })),
+        beats: [{ who: null, say: "Light. Noise. Two enormous faces.", cam: "wide" }, { who: a, say: `Hello, ${state.first || "little one"}. We've been waiting for you.`, act: "nod", face: "cry" },
+          { who: b, say: any(["Look at those tiny fingers. Ten of them. I counted twice.", "You have your mother's frown already.", "I'm not crying. The room is just very dusty."]), act: "nod", face: any(["cry", "laugh", "blush"]) },
+          { who: null, say: "You have a lot of opinions about all this. You share them loudly.", cam: "wide", sound: "a16_sndBaby.wav" }, { who: a, say: "Shh. I've got you. I've always got you.", act: "nod" }] };
+    },
+    steps: () => ({ title: "First steps", bg: "park", cast: [...parents().slice(0, 1), me({ stand: true })], beats: [{ who: null, say: "You let go of the bench. The whole world wobbles.", cam: "wide" }, { who: parents().length ? 1 : 0, say: "...!", act: "walk" }, ...(parents().length ? [{ who: 0, say: "You're walking! You're actually walking!", act: "jump" }] : [])] }),
     birthday: () => ({ title: `Happy ${state.age}${[, "st", "nd", "rd"][state.age % 10] || "th"} birthday`, bg: "hall", near: "in", sound: "a16_sndRewardReveal.wav", cast: [me(), ...[...parents(), ...state.friends.slice(0, 2).map((f) => them(f, friendAge(f)))].slice(0, 2)],
       beats: [{ who: null, say: `${state.age} candles. Everyone looks at you.`, cam: "wide" }, { who: 0, say: "Okay, okay. I'm making a wish.", act: "shy" }],
       choice: { ask: "What do you wish for?", options: [{ label: "A big adventure", who: 0, say: "Something exciting. Soon!", act: "jump", run: happy(3) }, { label: "More days like this", who: 0, say: "Just more of this, please.", act: "shy", run: happy(3) }] } }),

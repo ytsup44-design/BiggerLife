@@ -59,7 +59,7 @@ function zodiacSign() {
               .slice(0, 2)[Math.floor(2 * Math.random())])
           : delete e.eye2,
           a("hypertrichosis") ? (e.fur = 1) : delete e.fur,
-          a("chimera") ? (e.twin = 1) : delete e.twin;
+          delete e.twin; // [BiggerLife] no two-headed characters
       }
       const seededRand = (e) => () => {
         e = (e + 1831565813) | 0;
@@ -794,7 +794,7 @@ function zodiacSign() {
           );
           t && (C ? C.getContext("2d").drawImage(t, 0, 0) : (C = t));
         }
-        if (a.addict && e >= 2 && k[S(`stage${e}-base`)] && k[S(`stage${e}-eye-base`)]) {
+        if (!1 && a.addict && e >= 2 && /* [BiggerLife] addiction no longer changes the face */ k[S(`stage${e}-base`)] && k[S(`stage${e}-eye-base`)]) {
           const t = await addictLayer(
             a.addict,
             k[S(`stage${e}-base`)],
@@ -935,7 +935,7 @@ function zodiacSign() {
                     hair: Hc,
                   })
                 : I),
-            c.twin ? twinFace(J) : J)
+            J)
         );
       }
       const npcCache = {};
@@ -1921,7 +1921,7 @@ function zodiacSign() {
                 "none" === o ? t.drawImage(a.c, 0, 0) : drawHairFx(t, a.c, e, o);
               }
             };
-            btShow && state.look.twin ? drawTwin(a, o) : o(a), a.restore();
+            o(a), a.restore();
           });
       }
       function startModLoop() {

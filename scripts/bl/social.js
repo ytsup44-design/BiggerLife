@@ -28,10 +28,9 @@
   const names = () => new Set([...state.parents, ...state.family].map((f) => `${f.first} ${f.last || SURNAME}`));
   S.romantic = (p) => adult(p) && !FAMILY.includes(p.kind) && !names().has(p.name);
   S.attracted = (p) => {
-    if (["lover", "ex", "new"].includes(p.kind)) return true;
-    const o = p.obj;
-    o.sexuality ??= chance(0.85) ? "Straight" : pickR(["Gay", "Bisexual"]);
-    return o.sexuality === "Bisexual" || (o.sexuality === "Gay") === (p.g === PG());
+    /* the owner's rule for this mod: men and women fall for each other. A partner you already have stays your partner. */
+    if (["lover", "ex"].includes(p.kind)) return true;
+    return p.g !== PG() && p.obj.sexuality !== "Gay";
   };
   S.voice = (p) =>
     p.kind === "lover" ? (p.obj.married || p.obj === state.spouse ? "spouse" : "lover")
@@ -76,8 +75,6 @@
     favor: { tab: "give", label: "Do a Favor", min: 8, base: 0.9, gain: 5, loss: 0, act: "cheer", trust: 4, log: "did {n} a favor", mem: "You did them a favor",
       say: L(["You didn't have to do that!", "I owe you one. A big one.", "You're a lifesaver."], ["I've got it, thanks."]) },
 
-    flirt: { tab: "love", label: "Flirt", love: 1, base: 0.55, gain: 5, loss: 3, act: "shy", log: "flirted with {n}", mem: "You flirted",
-      say: { spouse: L(["Still trying to charm me? It's working.", "After all these years, you can still do that."], ["Take out the trash first, then we'll talk."]), lover: L(["You're staring. Don't stop.", "Say that again, slower."], ["Not in the mood, trouble."]), ex: L(["Careful. I remember that smile.", "You always knew how to do that."], ["That stopped working on me years ago."]), friend: L(["Wait... are you flirting with me?", "Huh. I never saw you like that. Until now."], ["Ha, good one. ...Oh, you're serious?"]), new: L(["Smooth. Does that usually work?", "Buy me a drink and say it again."], ["I'm just here with friends, sorry."]), coworker: L(["Is this why you always need the printer?", "Meet me by the coffee machine."], ["Let's keep it professional."]), boss: L(["You're bold. I'll give you that.", "This conversation never happened. Go on."], ["I'm your boss. Let's leave it there."]), employee: L(["I like you too. Not because you're the boss, though.", "Outside work, okay? Then yes."], ["I'd rather keep this about work, please."]) } },
     hands: { tab: "love", label: "Hold Hands", love: 1, kinds: ["lover", "ex", "friend", "new"], base: 0.6, gain: 4, loss: 2, duo: "hands", log: "held hands with {n}", mem: "You held hands",
       say: L(["Your hands are always warm.", "Don't let go yet.", "I could walk like this all day."], ["My hands are cold. Maybe later.", "People are looking..."]) },
     hug: { tab: "love", label: "Hug", love: 1, kinds: ["lover", "ex", "new"], base: 0.75, gain: 4, loss: 1, duo: "hug", log: "held {n} close", mem: "You held each other",
@@ -172,6 +169,7 @@
       addLover(o);
     }
     if (ok && id === "numbers") S.keep(p);
+    if (BL.romance) BL.romance.after(p, id, ok);
     return { ok, line: said, act: ok ? a.act : "no", mood: ok ? (a.mood === "angry" ? "" : "happy") : a.mood || "sad", duo: ok ? a.duo : "" };
   };
 
@@ -197,7 +195,8 @@
   };
 
   /* ---- being found out, sometimes years later ---- */
-  const betrayed = (p) => state.lovers.find((l) => l.main && l !== p.obj) || (state.spouse && state.spouse.married && !state.spouse.dead && state.spouse !== p.obj ? state.spouse : null);
+  const open = (l) => !!(l && l.blLove && l.blLove.agree === "open");
+  const betrayed = (p) => state.lovers.find((l) => l.main && l !== p.obj && !open(l)) || (state.spouse && state.spouse.married && !state.spouse.dead && state.spouse !== p.obj && !open(state.spouse) ? state.spouse : null);
   S.betrayed = betrayed;
   S.cheat = (p, big = false) => {
     const b = betrayed(p);
@@ -262,7 +261,10 @@
       }
     }
   };
-  new MutationObserver(BL.later(yearly)).observe(document.getElementById("log"), { childList: true });
+  const soon = BL.later(yearly);
+  new MutationObserver(soon).observe(document.getElementById("log"), { childList: true });
+  /* the stats are redrawn when a saved life loads, so its first birthday counts too */
+  new MutationObserver(soon).observe(document.getElementById("stats"), { childList: true });
   yearly();
 
   /* ---- buttons on the card ---- */

@@ -16,7 +16,7 @@
     drama: [["insult", "Insult"], ["breakup", "Break Up"], ["calloff", "Call Off Engagement"], ["divorce", "Divorce"], ["end", "End Friendship"]],
   };
   let tab = "talk";
-  const extras = [];
+  const extras = [], decor = [];
   const DID = { talk: "You talked", time: "You spent time together", compliment: "You said something kind", gift: "You gave a gift", date: "You went on a date", movie: "You went to the movies" };
   const LINES = {
     baby: { up: ["Goo goo!", "Hehe!"], down: ["Waaah!"], same: ["Ba?"] },
@@ -110,6 +110,7 @@
       b.onclick = () => { tab = t; drawCard(); };
       strip.append(b);
     });
+    decor.forEach((f) => { const e = f(p); e && card.append(e); });
     card.dataset.tab = tab;
     card.append(strip);
     own(tab).forEach(([a, label]) => add(a, label, () => doIt(a)));
@@ -260,6 +261,7 @@
     drawCard();
     speak(r.line);
     r.mood && fig.setMood(r.mood);
+    fig.setFace(r.face || "");
     if (!r.duo) fig.act(r.act || (r.ok ? "cheer" : "no"), 2000);
     if (delta) {
       const n = BL.el("span", `bl-delta ${delta > 0 ? "up" : "down"}`, `${delta > 0 ? "♥ +" : "♡ "}${delta}`);
@@ -273,11 +275,11 @@
   /* swaps the buttons for a small set of choices */
   const ask = (title, options) => {
     const grid = card.querySelector(".bl-grid");
-    card.querySelector(".bl-tabs")?.remove();
+    card.querySelectorAll(".bl-tabs, .bl-path, .bl-spark, .bl-likes").forEach((e) => e.remove());
     const box = card.querySelector(".bl-notes, .bl-memlist");
     box && box.replaceChildren(BL.el("p", "", BL.text(title)));
     grid.replaceChildren(...options.map((o) => {
-      const b = BL.el("button", `wide ${o.cls || ""}`, BL.text(o.label));
+      const b = BL.el("button", `${o.half ? "" : "wide "}${o.cls || ""}`, BL.text(o.label));
       b.type = "button";
       b.dataset.do = o.id;
       b.disabled = !!o.off;
@@ -286,6 +288,6 @@
     }));
     card.scrollTop = 0;
   };
-  BL.closeup = { open, close, resume, reply, ask, duo, speak, redraw: () => cur && drawCard(), current: () => cur, extend: (f) => extras.push(f), hide: () => cur && (root.hidden = true), unhide: () => cur && show() };
+  BL.closeup = { open, close, resume, reply, ask, duo, speak, redraw: () => cur && drawCard(), current: () => cur, extend: (f) => extras.push(f), decorate: (f) => decor.push(f), figure: () => fig, hide: () => cur && (root.hidden = true), unhide: () => cur && show() };
   BL.onChange(close);
 })();
