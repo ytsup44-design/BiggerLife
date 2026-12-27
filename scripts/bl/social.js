@@ -26,7 +26,7 @@
 
   /* ---- who can be more than a friend: grown-ups only, and never family ---- */
   const names = () => new Set([...state.parents, ...state.family].map((f) => `${f.first} ${f.last || SURNAME}`));
-  S.romantic = (p) => adult(p) && !FAMILY.includes(p.kind) && !names().has(p.name);
+  S.romantic = (p) => adult(p) && !FAMILY.includes(p.kind) && p.kind !== "staff" && !names().has(p.name);
   S.attracted = (p) => {
     /* the owner's rule for this mod: men and women fall for each other. A partner you already have stays your partner. */
     if (["lover", "ex"].includes(p.kind)) return true;
@@ -35,6 +35,7 @@
   S.voice = (p) =>
     p.kind === "lover" ? (p.obj.married || p.obj === state.spouse ? "spouse" : "lover")
     : p.kind === "work" ? p.post
+    : p.kind === "mate" ? "friend"
     : p.kind === "parent" ? "parent"
     : p.kind === "fam" ? (p.age < 13 ? "kid" : "kin")
     : p.kind;

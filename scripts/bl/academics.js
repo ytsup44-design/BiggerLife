@@ -12,8 +12,7 @@
        Kept when a school ends. graduated:false (expelled, dropped out, locked up) is only there so the marks can
        come back in a later school. offer: "open" until the player answers the card, then the answer.
 
-   scripts/tools/school-life.js has an older subject page that replaces the Study Harder card's click. The clicks are
-   caught here first, so there is one set of marks. */
+   Clicks on Study Harder anywhere are caught here first, so there is one set of marks. */
 (() => {
   "use strict";
   const BL = window.BL;
@@ -167,7 +166,6 @@
     const school = state.school;
     if (!lessons(school)) return openSchool();
     const b = sync(school), used = !!school.studied;
-    /* the dash keeps scripts/tools/school-menu.js from treating this page as the school menu */
     sTitle.textContent = choosing ? "SCHOOL — STUDY HARDER" : "SCHOOL — MARKS";
     sSub.style.display = "none";
     sBack.innerHTML = BACK_ICON;

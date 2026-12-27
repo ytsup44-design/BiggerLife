@@ -335,7 +335,7 @@
     if (!cur || root.hidden || !mem || mem.dataset.bonds) return;
     mem.dataset.bonds = "1";
     memBtn = mem;
-    if (state.age < 5 || cur.kind === "new" || cur.kind === "ex" || cur.kind === "work") return;
+    if (state.age < 5 || cur.kind === "new" || cur.kind === "ex" || ["work", "mate", "staff"].includes(cur.kind)) return;
     const n = model(cur), grid = mem.parentNode;
     const head = grid.querySelector("[data-cat=hang]");
     let after = head;

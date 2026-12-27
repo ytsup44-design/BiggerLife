@@ -19,7 +19,7 @@
    shows for a few seconds after load: how many add-ons loaded, and any error. */
 (() => {
   const v = Math.floor(Date.now() / 120000);
-  const files = ['school-life', 'school-leagues', 'scene-stage', 'relations-hall', 'ui-skin', 'school-menu'];
+  const files = ['school-life', 'school-leagues', 'scene-stage', 'relations-hall', 'ui-skin'];
   const ok = [], bad = [], errs = [];
   let box = null, timer = null, last = 0;
   const show = (text, good) => {
@@ -37,7 +37,7 @@
     } catch {}
   });
   const next = i => {
-    if (i >= files.length) { show(bad.length ? `Add-ons failed to load: ${bad.join(', ')}` : `Add-ons loaded ${ok.length}/${files.length}`, !bad.length && !errs.length); return; }
+    if (i >= files.length) { if (bad.length || errs.length) show(`Add-ons failed to load: ${bad.concat(errs).join(', ')}`, false); return; }
     const s = document.createElement('script');
     s.src = '../scripts/tools/' + files[i] + '.js?t=' + v;
     s.onload = () => { ok.push(files[i]); next(i + 1); };

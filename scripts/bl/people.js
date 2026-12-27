@@ -39,7 +39,13 @@
     (state.biz || []).forEach((b, n) => (b.crew || []).slice(0, 12).forEach((o, i) => o.look && out.push({ ...entry("work", once(o, 50), i, bizYear() - o.born, o.g), key: `employee:${n}-${i}`, post: "employee", biz: b })));
     return out;
   };
-  P.find = (obj) => P.list().find((p) => p.obj === obj) || P.work().find((p) => p.obj === obj);
+  /* your class and teachers, while you go to school. Teachers and pupils are never a couple. */
+  P.school = () => {
+    const s = state.school;
+    if (!s || state.dead) return [];
+    return [...(s.classmates || []).map((o, i) => ({ ...entry("mate", once(o, 40), i, personAge(o), o.g), key: `mate:${i}` })), ...(s.faculty || []).map((o, i) => ({ ...entry("staff", once(o, 50), i, personAge(o), o.g), key: `staff:${i}`, name: o.title || `${o.first} ${o.last}` }))];
+  };
+  P.find = (obj) => P.list().find((p) => p.obj === obj) || P.work().find((p) => p.obj === obj) || P.school().find((p) => p.obj === obj);
   /* someone you have never met before; they are only in your life if you keep in touch */
   P.stranger = () => {
     const o = makeLover({ g: PG() === "f" ? "m" : "f", sexuality: "Straight" });
@@ -64,7 +70,7 @@
   const ground = BL.el("div", "bl-ground");
   yard.append(ground);
   const filters = BL.el("div", "bl-filters");
-  [["all", "Everyone"], ["family", "Family"], ["love", "Love"], ["friends", "Friends"], ["work", "Work"]].forEach(([k, label]) => {
+  [["all", "Everyone"], ["family", "Family"], ["love", "Love"], ["friends", "Friends"], ["work", "Work"], ["school", "School"]].forEach(([k, label]) => {
     const b = BL.el("button", "", BL.text(label));
     b.type = "button";
     b.dataset.f = k;
@@ -102,6 +108,7 @@
     else if (p.kind === "fam") openRelative(p.i);
     else if (p.kind === "lover") openLover(p.i);
     else if (p.kind === "friend") openFriend(p.i);
+    else if (p.kind === "mate" || p.kind === "staff") openSchoolPerson(p.kind === "mate" ? "cm" : "fac", p.i, () => document.getElementById("screen").classList.remove("open"));
     else if (p.post === "employee") openCrewPerson(p.biz, p.i);
     else if (p.kind === "work") openCoworkerPerson(p.post === "boss" ? "boss" : p.i);
     else {
@@ -159,7 +166,8 @@
   function render() {
     if (root.hidden || typeof state === "undefined") return;
     const all = P.list();
-    const shown = filter === "work" ? P.work() : all.filter((p) => filter === "all" || GROUP[filter].includes(p.kind));
+    if (filter === "school" && !state.school) filter = "all";
+    const shown = filter === "work" ? P.work() : filter === "school" ? P.school() : all.filter((p) => filter === "all" || GROUP[filter].includes(p.kind));
     const near = shown.filter((p) => p.kind !== "ex").sort((a, b) => b.rel - a.rel);
     const exes = shown.filter((p) => p.kind === "ex");
     root.style.setProperty("--fh", `${Math.max(96, Math.min(196, Math.round(yard.clientHeight * 0.5)))}px`);
@@ -186,7 +194,7 @@
       return fig;
     }));
 
-    filters.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.f === filter));
+    filters.querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.f === filter); if (b.dataset.f === "school") b.hidden = !state.school; if (b.dataset.f === "work") b.hidden = !!state.school && !state.job && !(state.biz || []).length; });
     const missed = all
       .filter((p) => p.kind !== "ex" && p.obj.seenAt != null && state.age - p.obj.seenAt >= 2)
       .sort((a, b) => a.obj.seenAt - b.obj.seenAt)[0];
@@ -195,7 +203,8 @@
     acts.hidden = listBtn.hidden = shut;
     if (shut) status.textContent = BL.text("You can't reach anyone from in here. Visits and letters are in Work.");
     if (filter === "work" && !shut) status.textContent = shown.length ? `${shown.length} ${shown.length === 1 ? "person" : "people"} at work.` : BL.text("Nobody at work yet. Get a job or start a business.");
-    spend.hidden = state.age < 13 || filter === "work";
+    if (filter === "school" && !shut) status.textContent = `${shown.length} people at your school.`;
+    spend.hidden = state.age < 13 || filter === "work" || filter === "school";
     meet.hidden = filter !== "love" || state.age < 18;
   }
   const soon = BL.later(render);

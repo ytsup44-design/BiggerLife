@@ -74,7 +74,7 @@ def choose(pg, i):
 
 
 def open_study(pg):
-    pg.evaluate("openSchool()")
+    pg.evaluate("BL.school.classic()")
     pg.wait_for_timeout(250)
     pg.click("#sList [data-v2a=study]")
     pg.wait_for_selector("[data-bl-subject]")
@@ -88,11 +88,10 @@ def test_old_save_then_one_subject_then_yearly_limit(page):
     assert all(abs(m - 60) <= 10 for m in b["marks"].values()) and not any(b["studied"].values())
     assert page.evaluate("state.school.grades") == 60 and page.evaluate(AVG_OK)
 
-    # the real way in: Work tab, then the Study Harder card
+    # the real way in: School tab, then the library
     page.click("#blTabs [data-bl=work]")
-    page.wait_for_selector("#sList [data-v2a=study]")
-    page.wait_for_timeout(300)
-    page.click("#sList [data-v2a=study]")
+    page.click("[data-school=room-library]")
+    page.click("[data-school=study]")
     page.wait_for_selector("[data-bl-subject]")
     for r in page.locator("[data-bl-subject]").all():
         assert r.bounding_box()["height"] >= 44
@@ -118,9 +117,9 @@ def test_old_save_then_one_subject_then_yearly_limit(page):
     page.evaluate("state.school=newSchool('Private')")
     assert page.evaluate("state.school.studied") == 1 and page.evaluate(BL)["marks"] == a["marks"]
 
-    # the add-on's Academics card shows these same marks
-    page.evaluate(CLEAN); page.evaluate("openSchool()"); page.wait_for_selector("[data-school-academics]"); page.wait_for_timeout(200)
-    page.click("[data-school-academics]"); page.wait_for_selector("[data-bl-mark]")
+    # the school office shows these same marks
+    page.evaluate(CLEAN); page.evaluate("BL.school.open()"); page.click("[data-school=office]"); page.click("[data-school=o-marks]")
+    page.wait_for_selector("[data-bl-mark]")
     assert f"{a['marks']['Math']}%" in page.inner_text("[data-bl-mark=Math]")
 
     # next year it is open again

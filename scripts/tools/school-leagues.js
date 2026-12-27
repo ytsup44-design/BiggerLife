@@ -226,13 +226,8 @@
   }
 
   /* ------------------------------ hooks ------------------------------ */
-  new MutationObserver(() => {
-    if (sTitle.textContent !== 'SCHOOL' || !level() || sList.querySelector('[data-school-leagues]')) return;
-    const anchor = sList.querySelector('[data-s="study"]'); if (!anchor) return;
-    const add = (t, d, fn) => { const r = row(t, d, fn); r.dataset.schoolLeagues = '1'; anchor.before(r); };
-    if (CLUBS[level()]) add('Club Leadership', 'Join clubs and become a leader', clubsPage);
-    add('Sports League', 'Tryouts, training and matches', sportsPage);
-  }).observe(sList, { childList: true });
+  /* opened from the Gym and the art rooms of the new school */
+  window.SCHOOL_LEAGUES = { sports: () => { screen.classList.add('open'); sportsPage(); }, clubs: () => { screen.classList.add('open'); clubsPage(); } };
   let last = null;
   setInterval(() => {
     try {

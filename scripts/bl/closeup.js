@@ -9,16 +9,16 @@
   const TABS = [["talk", "Talk"], ["hang", "Hang out"], ["give", "Give & Money"], ["love", "Romance"], ["work", "Work"], ["drama", "Drama"], ["more", "More"]];
   /* every row of the game's own menu lands in a group; a row nobody has sorted yet goes under More */
   const GROUPS = {
-    talk: "talk compliment checkin gmail call",
+    talk: "talk compliment checkin gmail call suckup",
     hang: "time movie befriend",
     give: "gift givemoney askmoney deal ask_gift",
-    love: "askout date propose wedding elope bc reconcile",
+    love: "askout flirt date propose wedding elope bc reconcile",
     work: "bonus foreman fire",
-    drama: "insult prank rumor breakup calloff divorce end",
+    drama: "insult mess actup disrespect prank rumor breakup calloff divorce end",
   };
   const groupOf = {};
   Object.entries(GROUPS).forEach(([t, ids]) => ids.split(" ").forEach((id) => (groupOf[id] = t)));
-  const NAMES = { talk: "Conversation", compliment: "Praise", movie: "Movies", gift: "Give a Gift", deal: "Sell Something", wedding: "Plan the Wedding", gmail: "Send an Email", ask_gift: "Ask for a Gift", date: "Quick Date", prof: "Profile" };
+  const NAMES = { talk: "Conversation", compliment: "Praise", movie: "Movies", gift: "Give a Gift", deal: "Sell Something", wedding: "Plan the Wedding", gmail: "Send an Email", ask_gift: "Ask for a Gift", date: "Quick Date", prof: "Profile", mess: "Mess With Them", actup: "Act Up in Class", disrespect: "Disrespect", suckup: "Suck Up" };
   /* BiggerLife has its own fuller version of these */
   const REPLACED = { makelove: "makelove", hookup: "makelove", reconcile: "reunite", prank: "prank" };
   let tab = "talk";
@@ -37,7 +37,7 @@
   phone.append(root);
   let cur = null, fig = null, stage, card, last = 0, poll = 0, tucked = false, action = "", waiting = 0;
 
-  const role = (p) => (p.kind === "parent" ? p.obj.role : p.kind === "fam" ? relTitle(p.obj) : p.kind === "lover" ? loverTitle(p.obj) : p.kind === "ex" ? "Ex" : p.kind === "new" ? "Someone new" : p.kind === "work" ? { boss: "Your boss", coworker: "Coworker", employee: "Your employee" }[p.post] : p.obj.blSugar && BL.sugar ? BL.sugar.title(p) : p.obj.blLove && p.obj.blLove.fwb ? "Something casual" : p.obj.best ? "Best Friend" : "Friend");
+  const role = (p) => (p.kind === "parent" ? p.obj.role : p.kind === "fam" ? relTitle(p.obj) : p.kind === "lover" ? loverTitle(p.obj) : p.kind === "ex" ? "Ex" : p.kind === "new" ? "Someone new" : p.kind === "mate" ? "Classmate" : p.kind === "staff" ? p.obj.role || "Teacher" : p.kind === "work" ? { boss: "Your boss", coworker: "Coworker", employee: "Your employee" }[p.post] : p.obj.blSugar && BL.sugar ? BL.sugar.title(p) : p.obj.blLove && p.obj.blLove.fwb ? "Something casual" : p.obj.best ? "Best Friend" : "Friend");
   const ownMenu = (p) => p.kind !== "new";
   const keyOf = (r) => r.dataset.a || r.dataset.mg || r.dataset.exAct || (r.dataset.prof ? "prof" : (r.querySelector("b") || r).textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-"));
   const rows = () => (ownMenu(cur) ? [...sList.querySelectorAll(".row")].filter((r) => !r.classList.contains("dis") && (r.classList.contains("sm") || r.dataset.a)) : []);
@@ -112,7 +112,7 @@
     const more = (t) => added[t];
     const own = (t) => menu.filter(([id, , g]) => {
       if (id === "makelove" || id === "hookup" || (REPLACED[id] && have.has(REPLACED[id]))) return false;
-      if (young && g === "love") return t === "hang" && (id === "date" || id === "askout");
+      if (young && g === "love") return t === "hang" && (id === "date" || id === "askout" || id === "flirt");
       return g === t;
     });
     const tabs = TABS.filter(([t]) => t === "more" || own(t).length || more(t).length);
@@ -226,7 +226,7 @@
     loadMenu();
     stage = BL.el("div", "bl-stage");
     card = BL.el("div", "bl-card");
-    fig = BL.figure({ look: p.obj.look, g: p.g, age: p.age, seed: p.name, mood: baseMood(), setting: p.kind === "work" ? "work" : "" });
+    fig = BL.figure({ look: p.obj.look, g: p.g, age: p.age, seed: p.name, mood: baseMood(), setting: p.kind === "work" || p.kind === "staff" ? "work" : p.kind === "mate" ? "school" : "" });
     stage.append(fig);
     root.replaceChildren(stage, card);
     delete root.dataset.reaction;

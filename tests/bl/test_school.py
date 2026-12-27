@@ -1,0 +1,113 @@
+"""School part 1: rooms, moments, lesson games, exams, trouble, office."""
+import re, pytest
+
+SCHOOL = """([age,g])=>{state.age=age;state.school=newSchool('Public');state.school.grades=g;state.money=5000;syncProfile();renderStats();
+  notice=()=>{};BL.cinema.queue=()=>{};return state.school.level}"""
+
+@pytest.fixture
+def sch(page):
+    assert page.evaluate(SCHOOL, [15, 60]) == "High School"; return page
+
+def test_data_is_choices_not_text(sch):
+    r = sch.evaluate("""()=>{const D=BL_SCHOOL,bad=[],fx=/^(>\\w+|(pop|rel|hap|hea|sma|tru|staff|mon|rec|best|secret|mentor|rep:athl|Math|Science|English|History|Arts|PE)[+-]\\d+)$/;
+      const all=[...D.moments.map(m=>[m[2],m[4],m[5]]),...Object.entries(D.later).map(([k,v])=>[k,v[1],v[2]])];
+      for(const [id,t,c] of all){if(t.length>175)bad.push('long '+id);if(c.length<2)bad.push('no choice '+id);for(const x of c){for(const f of [x[3],x[5]].filter(Boolean))for(const p of f.split(' '))if(!fx.test(p))bad.push(id+' '+p);if(x[1]&&BL.school.odds(x[1],null)===1)bad.push('check '+id)}}
+      for(const q of D.quiz)if(new Set(q.slice(3)).size!==4)bad.push('quiz '+q[2]);return bad}""")
+    assert r == []
+
+def test_every_moment_and_choice_runs(sch):
+    r = sch.evaluate("""()=>{const D=BL_SCHOOL,C=BL.school,bad=[];let n=0;const s0=state.school;for(const [id,who,t,c] of [...D.moments.map(m=>[m[2],m[3],m[4],m[5]]),...Object.entries(D.later).map(([k,v])=>[k,...v])])for(let i=0;i<c.length;i++)for(const luck of [0.01,0.99]){state.school=s0;s0.trouble=0;const d=C.days();d.rec=0;d.later=[];const m=Math.random;Math.random=()=>luck;const w=who==='mate'?s0.classmates[0]:who==='staff'?s0.faculty[0]:null;const r=C.choose({choices:c,who:w},i);Math.random=m;n++;const f=luck<.5?c[i][3]:(c[i][1]?c[i][5]:c[i][3]);if(f&&f!=='tru+2'&&!r.chips.length)bad.push('no sign '+id+i);if(!r.text)bad.push('text '+id)}return [bad,n]}""")
+    assert r[0] == [] and r[1] > 350
+
+def test_five_moments_then_done_and_no_quick_repeats(sch):
+    r = sch.evaluate("""()=>{const C=BL.school;C.open();const seen=[];for(let i=0;i<9;i++){const d=C.days();if(!d.left)break;C.moment('hall');seen.push(document.querySelector('.bl-schoolcard p').textContent);document.querySelector('[data-school=choice-0]').click();document.querySelector('[data-school=next]')?.click();if(!state.school)return 'gone'}return [seen.length,new Set(seen).size,C.days().left]}""")
+    assert r[0] <= 5 and r[1] == r[0] and r[2] == 0, r
+    assert sch.locator("[data-school=room-hall]").count() == 1
+    sch.click("[data-school=room-class]"); assert sch.locator("[data-school=moment]").is_disabled()
+    assert sch.evaluate("()=>{state.age++;return BL.school.days().left}") == 5 and sch.errors == []
+
+def test_what_you_did_comes_back(sch):
+    r = sch.evaluate("""()=>{const C=BL.school,m=state.school.classmates[2];C.apply('>payback',m);state.age++;const e=C.next('library');return [e.id,e.who===m,e.later]}""")
+    assert r == ["payback", True, True]
+
+def play(pg, subject):
+    """plays one lesson perfectly by reading the answer the game keeps for itself"""
+    pg.evaluate("s=>{BL.school.days().left=5;BL.school.open();BL.school.lesson(s)}", subject)
+    for _ in range(120):
+        if pg.locator("[data-school=next]").count(): break
+        pg.evaluate("""s=>{const a=document.querySelector('.bl-garea');if(!a)return;const bs=[...a.querySelectorAll('button')].filter(b=>!b.disabled),t=a.dataset.answer;
+          if(s==='Math')bs.find(b=>b.textContent===t)?.click();if(s==='Science'){t.split(',').forEach(k=>a.querySelector(`[data-liquid="${k}"]:not(.on)`)?.click())}
+          if(s==='English'){const w=a.querySelector('.word').textContent.replace(/[ _]/g,'').length;bs.find(b=>b.dataset.letter===t[w])?.click()}
+          if(s==='History')bs.sort((x,y)=>x.dataset.year-y.dataset.year)[0]?.click();
+          if(s==='Arts'&&/Your/.test(a.textContent)&&!window.busy){window.busy=1;t.split('').forEach((k,i)=>setTimeout(()=>{a.querySelectorAll('.bl-gpads button')[k].click();if(i===t.length-1)window.busy=0},i*60))}
+          if(s==='PE'){const z=a.querySelector('.bl-gtrack i'),m=a.querySelector('.bl-gtrack b');const l=parseFloat(z.style.left),w=parseFloat(z.style.width),p=parseFloat(m.style.left);if(p>l+3&&p<l+w-3)a.querySelector('.bl-go').click()}}""", subject)
+        pg.wait_for_timeout(60 if subject == "PE" else 170)
+    return pg.inner_text(".bl-stars")
+
+@pytest.mark.parametrize("subject", ["Math", "Science", "English", "History", "Arts", "PE"])
+def test_lessons_can_be_won(sch, subject):
+    before = sch.evaluate("s=>BL.academics.sync(state.school).marks[s]", subject)
+    stars = play(sch, subject)
+    assert stars.count("★") >= (1 if subject == "PE" else 3), stars
+    assert sch.evaluate("s=>BL.academics.sync(state.school).marks[s]", subject) > before
+    assert sch.errors == []
+
+def test_skipping_a_lesson_is_fair(sch):
+    sch.evaluate("BL.school.open();BL.school.lesson('Math')"); sch.click("[data-school=skipgame]"); sch.wait_for_selector("[data-school=next]")
+    assert sch.inner_text(".bl-stars").count("★") == 1
+
+def exam(pg, prep, right=True):
+    pg.evaluate("BL.school.open()"); pg.click("[data-school=exam]")
+    for p in prep: pg.click(f"[data-prep={p}]")
+    pg.click("[data-school=startexam]")
+    for _ in range(40):
+        if pg.locator(".bl-question").count() == 0: break
+        pg.evaluate("r=>{const a=document.querySelector('.bl-schoolbody').dataset.answer;const b=[...document.querySelectorAll('.bl-gopts.one button')].filter(x=>!x.disabled);(b.find(x=>(x.dataset.a===a)===r)||b[0])?.click()}", right); pg.wait_for_timeout(260)
+
+def test_exam_good_then_report(sch):
+    exam(sch, ["study", "sleep"]); assert "★★★★★" in sch.inner_text(".bl-stars")
+    assert sch.evaluate("Math.round(state.school.grades)") >= 67 and sch.evaluate("BL.school.examDue()") is False
+    sch.locator(".bl-schoolbody button").first.click(); assert sch.errors == []
+
+def test_exam_bad_brings_parents(sch):
+    sch.evaluate("state.school.grades=40;BL.academics.sync(state.school)"); exam(sch, ["group", "sleep"], False)
+    assert "☆☆☆☆☆" in sch.inner_text(".bl-stars") and sch.locator(".bl-schoolcard button").count() == 4
+    rel = sch.evaluate("aliveParents()[0].rel"); sch.locator(".bl-schoolcard button").nth(1).click()
+    assert sch.evaluate("aliveParents()[0].rel") >= min(100, rel) and sch.errors == []
+
+def test_caught_cheating(sch):
+    sch.evaluate("window.r0=Math.random;Math.random=()=>0.05"); exam(sch, ["cheat", "sleep"]); sch.evaluate("Math.random=window.r0")
+    sch.click("[data-school=own]"); assert "☆☆☆☆☆" in sch.inner_text(".bl-stars")
+    assert sch.evaluate("BL.school.days().later.some(x=>x.id==='detention')") and sch.errors == []
+
+def test_trouble_climbs_to_expulsion(sch):
+    r = sch.evaluate("""()=>{const C=BL.school;const steps=[];for(let i=0;i<14&&state.school;i++){C.days().later=[];const ch=C.apply('rec+1',null);if(ch.some(c=>/Suspended|Expelled/.test(c[0]))){steps.push(ch.at(-1)[0]);C.sentence();C.sentence=null}}return [steps,!!state.school]}""")
+    assert r == [["Suspended", "Expelled"], False]
+    assert sch.errors == []
+
+def test_office_reaches_everything_the_old_menu_had(sch):
+    sch.evaluate("BL.school.open()"); sch.click("[data-school=office]")
+    ids = sch.evaluate("[...document.querySelectorAll('.bl-officegrid button')].map(b=>b.dataset.school)")
+    assert {"o-marks", "o-info", "o-class", "o-faculty", "o-clubs", "o-parttime", "o-gigs", "o-change"} <= set(ids)
+    sch.click("[data-school=o-class]"); sch.wait_for_timeout(200); assert sch.evaluate("sTitle.textContent") == "CLASS" and sch.evaluate("document.elementFromPoint(195,300).closest('#screen')!==null")
+    sch.evaluate("sBack.onclick()"); sch.wait_for_timeout(200); assert sch.locator("#blSchool .bl-rooms").count() == 1
+    sch.click("[data-school=room-gym]"); sch.wait_for_function("window.SCHOOL_LEAGUES"); sch.click("[data-school=team]"); sch.wait_for_timeout(200); assert "SPORTS" in sch.evaluate("sTitle.textContent") and sch.errors == []
+
+def test_work_tab_opens_school_and_people_are_real(sch):
+    sch.click("[data-bl=work]"); sch.wait_for_timeout(400); assert sch.locator("#blSchool").count() == 1
+    assert sch.locator("#blTabs .on").get_attribute("data-bl") == "work"
+    sch.click("[data-school=room-hall]"); sch.locator(".bl-pupil").first.click(); sch.wait_for_timeout(500)
+    ids = sch.evaluate("[...document.querySelectorAll('.bl-grid button')].map(b=>b.dataset.do)")
+    assert "talk" in ids and "befriend" in ids and not {"makelove", "kiss", "hookup", "plandate"} & set(ids)
+    sch.click(".bl-card .bl-x"); assert sch.locator("#blSchool").count() == 1
+    sch.click("[data-bl=people]"); sch.wait_for_timeout(400); assert sch.locator("#blSchool").count() == 0
+    sch.click("[data-f=school]"); sch.wait_for_timeout(300); assert sch.locator(".bl-person").count() >= 10 and sch.errors == []
+
+def test_teacher_and_pupil_never(sch):
+    assert sch.evaluate("()=>{const t=BL.people.school().filter(p=>p.kind==='staff');state.age=18;const r=t.some(p=>BL.social.romantic(p)||BL.love.can(p)||BL.flirt.can(p)||BL.dates.can(p));state.age=15;return r}") is False
+
+def test_little_ones_and_small_phones(make_page):
+    pg = make_page(320, 568); assert pg.evaluate(SCHOOL, [7, 60]) == "Elementary School"; pg.evaluate("BL.school.open()")
+    assert pg.locator("[data-school=room-yard]").count() == 1 and pg.locator("[data-school=exam]").count() == 0 and pg.evaluate("BL.school.days().left") == 3
+    for k in ["room-yard", "moment"]: pg.click(f"[data-school={k}]")
+    assert pg.evaluate("(()=>{const b=document.querySelector('.bl-schoolbody');return b.scrollWidth<=b.clientWidth+1})()") and pg.errors == []
