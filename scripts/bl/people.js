@@ -87,7 +87,7 @@
     acts.append(b);
     return b;
   };
-  act("friends", "Make Friends", () => openActivities());
+  act("friends", "Make Friends", () => (BL.town && BL.town.enterTab() ? BL.town.enter("park") : openActivities()));
   act("memories", "Memories", () => (window.FL_LW && FL_LW.openJournal ? (FL_LW.openJournal(), screenEl.classList.add("open")) : BL.history.open()));
   const meet = act("meet", "Meet Someone New", () => {
     const m = (state.blMet = state.blMet && state.blMet.age === state.age ? state.blMet : { age: state.age, n: 0 });

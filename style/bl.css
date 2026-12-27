@@ -611,3 +611,4 @@
 /* the front page of work and university keeps the five buttons in reach */
 #blStory.hub { bottom: calc(52px + env(safe-area-inset-bottom)); }
 .bl-roomview.short { background-position: 50% 72%; }
+#blFlutter { position: absolute; right: 8px; top: 162px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 26%, #ffb3cf, #e8457f 48%, #a81e52); box-shadow: 0 3px 0 #74123a, 0 7px 10px #0006; z-index: 2; cursor: pointer; } #blFlutter svg { width: 24px; height: 24px; fill: #fff; } #blFlutter[hidden], .bl-acts [hidden] { display: none; }

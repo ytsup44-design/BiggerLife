@@ -1223,7 +1223,7 @@
       const pickR = (e) => e[Math.floor(Math.random() * e.length)],
         randomLook = (e = "m", t = 0, c = null, o = null) =>
           window.FL_GET_LOCAL_LOOK && packOn("game-features-v2") // [Game Features v2 pack] country-based looks
-            ? window.FL_GET_LOCAL_LOOK(e, t, c, o)
+            ? window.FL_GET_LOCAL_LOOK(e, t, c, window.blGroup ? window.blGroup(c, o) : o)
             : ({
           skin: pickR(["#f6d3b3", "#eebd94", "#d9a274", "#b97c50", "#8a5a3a", "#5e3d27"]),
           eyes: pickR(["#6b4226", "#4a2c17", "#3f7fbf", "#4f8a4b", "#8a6a3a", "#5b6b7a"]),

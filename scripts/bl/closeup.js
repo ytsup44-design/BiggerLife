@@ -89,7 +89,7 @@
     const bar = BL.el("div", "bl-relbar");
     bar.style.setProperty("--rel", `${rel}%`);
     bar.append(BL.el("b", "", `${rel}%`));
-    card.append(x, BL.el("h3", "", p.name), BL.el("p", "bl-sub", `${role(p)}, ${p.age} ${p.age === 1 ? "year" : "years"} old`), bar);
+    card.append(x, BL.el("h3", "", p.name), BL.el("p", "bl-sub", `${role(p)}, ${p.age} ${p.age === 1 ? "year" : "years"} old${p.obj.blFrom && BL.names && BL.names.where(p.obj.blFrom) ? `. ${BL.text("From")} ${BL.names.where(p.obj.blFrom)}` : ""}`), bar);
     const notes = BL.el("div", "bl-notes");
     const m = memories(p)[0];
     if (m) notes.append(BL.el("p", "", `${state.birthYear + m.a}: ${plain(m.t)}`));
@@ -242,7 +242,7 @@
     setTimeout(() => {
       if (!cur || cur.obj !== p.obj) return;
       fig.act(last < 25 ? "no" : "wave", 1800);
-      speak(p.age < 3 ? "Goo goo!" : last < 25 ? "What do you want?" : p.obj.seenAt != null && state.age - p.obj.seenAt >= 2 ? "It's been so long!" : last > 75 ? "Hey! So good to see you!" : "Oh, hi.");
+      speak(p.age < 3 ? "Goo goo!" : last < 25 ? "What do you want?" : p.obj.seenAt != null && state.age - p.obj.seenAt >= 2 ? "It's been so long!" : last > 75 ? `${BL.names && BL.names.hello(p.obj) || "Hey"}! So good to see you!` : BL.names && p.obj.blFrom && Math.random() < 0.5 ? `${BL.names.hello(p.obj)}! Oh, hi.` : "Oh, hi.");
     }, 420);
     poll = setInterval(tick, 150);
   }
