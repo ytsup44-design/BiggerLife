@@ -2,7 +2,7 @@
 
 Keep: the whole NaBlooLife rule set, careers, events and saves. Change: how you see it, and how much the past matters.
 
-0. Built, on branch biggerlife-stage1: Home, Life History, People yard, close-up with reactions, 34 cutscenes, school subjects, invites and promises.
+0. Built, on branch biggerlife-stage1: Home, Life History, People yard, close-up with reactions, 31 cutscenes, school subjects, invites and promises.
 1. Prison as a place: cell, yard, visiting room and gate instead of a list of 20+ rows. Every existing action keeps its rules and moves into one of the four.
 2. Town map: bank, school, hospital, shops, gym, salon, court. Activities becomes places; what is there depends on the era.
 3. Work as a place: your workplace, boss and coworkers in the scene, close-ups for coworkers, three deep paths first (trade, office, performer).
