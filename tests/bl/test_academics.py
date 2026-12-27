@@ -119,7 +119,7 @@ def test_old_save_then_one_subject_then_yearly_limit(page):
 
     # the school office shows these same marks
     page.evaluate(CLEAN); page.evaluate("BL.school.open()"); page.click("[data-school=office]"); page.click("[data-school=o-marks]")
-    page.wait_for_selector("[data-bl-mark]")
+    page.wait_for_function("document.querySelector('[data-bl-mark=Math]')?.innerText.includes('%')")  # it fades in
     assert f"{a['marks']['Math']}%" in page.inner_text("[data-bl-mark=Math]")
 
     # next year it is open again

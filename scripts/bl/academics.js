@@ -166,7 +166,6 @@
     const school = state.school;
     if (!lessons(school)) return openSchool();
     const b = sync(school), used = !!school.studied;
-    screen.classList.add("open");
     sTitle.textContent = choosing ? "SCHOOL — STUDY HARDER" : "SCHOOL — MARKS";
     sSub.style.display = "none";
     sBack.innerHTML = BACK_ICON;
