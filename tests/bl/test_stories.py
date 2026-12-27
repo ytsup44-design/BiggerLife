@@ -149,3 +149,38 @@ def test_telling_and_birth_day_then_the_name_card(love, sex):
     love.evaluate("s=>{state.gender=state.birthGender=s;const p=BL.story.partner();state.babies=[{due:state.age,keep:true,other:{first:p.obj.first,last:p.obj.last,g:p.g,look:p.obj.look}}];BL.baby.tell(p)}", sex); walk(love)
     love.evaluate("babyCard(state.babies[0])"); assert love.locator("#blStory").count() == 1; walk(love); love.wait_for_selector("#bbGo", timeout=5000); love.locator("#bbGo").click(force=True)
     assert love.evaluate("state.babies.length") == 0 and love.evaluate("state.family.filter(f=>f.kind==='child').length") == 1 and love.errors == []
+
+
+# ---- parts 7, 8 and 9 ----
+@pytest.mark.parametrize("arc", ["taken", "control", "stalker", "ill", "sixty"])
+@pytest.mark.parametrize("choice", [0, 1])
+def test_drama_and_late_stories_end(love, arc, choice):
+    love.evaluate("""a=>{const T=BL.story;const p=['control','ill'].includes(a)?T.partner():T.make();if(['taken','sixty'].includes(a))state.lovers=[];T.step(T.begin(a,p.obj))}""", arc)
+    for _ in range(9):
+        walk(love, choice); more = love.evaluate("a=>{const x=BL.story.running(a);if(x){state.age=x.next;BL.story.step(x);return true}return false}", arc)
+        if not more: break
+    walk(love, choice); assert love.errors == []
+    if not (arc == "control" and choice == 1): assert love.evaluate("a=>!BL.story.running(a)", arc)
+
+def test_leaving_a_controlling_partner_always_works(love):
+    love.evaluate("()=>{const T=BL.story,a=T.begin('control',T.partner().obj);a.step=3;T.step(a)}"); click(love, "choice-0"); click(love, "next"); assert love.evaluate("[state.lovers.length,!BL.story.running('control')]") == [0, True] and love.errors == []
+
+def test_excuse_must_match_later(love):
+    love.evaluate("()=>{const p=BL.story.partner(),q=BL.story.make();p.obj.main=true;BL.social.cheat(q,true);window.EV=id=>BL.story.EVENTS.find(e=>e.id===id);BL.story.run(EV('alibi'),p)}"); click(love, "choice-0"); click(love, "next"); said = love.evaluate("state.blAlibi[0].text")
+    love.evaluate("()=>{state.age++;BL.story.run(EV('alibi2'),EV('alibi2').when())}"); tr = love.evaluate("BL.social.mind(BL.story.partner()).trust"); love.locator("[data-story^=choice-]", has_text=said).click(); assert love.evaluate("BL.social.mind(BL.story.partner()).trust") >= tr; click(love, "next")
+    love.evaluate("()=>{state.blAlibi=[{of:BL.story.partner().name,text:'at the gym',age:state.age-1}];BL.story.run(EV('alibi2'),EV('alibi2').when())}"); love.locator("[data-story^=choice-]").filter(has_not_text="gym").first.click(); assert love.evaluate("BL.social.mind(BL.story.partner()).trust") < tr - 15 and love.errors == []
+
+@pytest.mark.parametrize("real", [True, False])
+def test_suspecting_right_or_wrong(love, real):
+    love.evaluate("r=>{BL.drama.theyMight=()=>r?9:-9;BL.story.run(BL.story.EVENTS.find(e=>e.id==='suspect'),BL.story.partner())}", real); click(love, "choice-1"); click(love, "next"); assert love.inner_text("#blStory h2") == ("The Truth" if real else "Surprise"); walk(love, 0); assert love.errors == []
+
+def test_divorce_with_a_child_and_kindness(love):
+    love.evaluate("()=>{const o=state.lovers[0];o.bride=true;MARRIAGE.wed(o,{venue:'Garden',cost:0},true);state.family.push({kind:'child',g:'f',first:'Mia',last:'X',ageOffset:-22,look:randomLook('f',8),rel:80,otherParent:o.first+' '+o.last});BL.story.odds=()=>1;BL.drama.divorce(BL.story.partner())}"); click(love, "choice-0"); click(love, "next"); click(love, "choice-0"); click(love, "next"); assert "Mia" in love.inner_text(".bl-schoolcard p"); click(love, "choice-0"); click(love, "next"); click(love, "next")
+    assert love.evaluate("[state.lovers.length,!!state.spouse,state.exes.at(-1).rel>=40]") == [0, False, True] and love.errors == []
+
+def test_dark_switch_turns_it_all_off(love):
+    love.evaluate("BL.audio.openSettings()"); love.wait_for_selector("[data-story=switch-dark]"); love.click("[data-story=switch-dark]"); assert love.evaluate("BL.story.dark()") is False
+    assert love.evaluate("()=>{state.lovers[0].crazy=95;return BL.story.available().filter(([e])=>e.dark).length}") == 0 and love.errors == []
+
+def test_at_most_one_story_a_year(love):
+    r = love.evaluate("""async()=>{const T=BL.story;let n=0;const play=T.play;T.play=()=>{n++};const calm=BL.meet.calm;BL.meet.calm=f=>f();const out=[];for(let i=0;i<60;i++){n=0;T.year();out.push(n)}T.play=play;BL.meet.calm=calm;return [Math.max(...out),out.filter(x=>x).length]}"""); assert r[0] <= 1 and 5 < r[1] < 55, r

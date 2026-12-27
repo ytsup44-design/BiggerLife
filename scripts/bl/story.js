@@ -16,6 +16,7 @@
   T.log = (t) => say(esc(t));
   const db = (T.db = () => { const d = (state.blStory ||= { v: 1, last: {}, arcs: [], later: [] }); d.last ||= {}; d.arcs ||= []; d.later ||= []; return d; });
   T.free = () => state.age >= 18 && !state.dead && !BL.confined();
+  T.famous = () => (state.art && state.art.fameOn ? state.art.fame || 0 : 0);
   T.dark = () => db().dark !== false;
 
   /* ---- people. A saved life comes back as copies, so everybody is found again by name. ---- */
@@ -46,7 +47,7 @@
       else if (k === "spk" && p) R.add(p, n);
       else if (k === "mon") { state.money = Math.max(Math.min(0, state.money), state.money + Math.round(localPrice(Math.abs(n)) * Math.sign(n))); return void chips.push([n > 0 ? "Money +" : "Money −", n]); }
       else if (k === "perf") { if (!state.job) return; state.job.perf = cl((state.job.perf || 50) + n); }
-      else if (k === "fame") { if (!state.fame && n < 0) return; if (typeof state.fame === "number") state.fame = cl(state.fame + n); else return; }
+      else if (k === "fame") { if (!T.famous()) return; state.art.fame = cl(state.art.fame + n); }
       else if (BL.school.SKILL && BL.school.SKILL[k]) { BL.school.skill(k, n); return void chips.push([BL.school.SKILL[k], n]); }
       else return;
       chips.push([LABEL[k], n]);

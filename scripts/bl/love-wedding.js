@@ -115,7 +115,7 @@
   fam("kin-holiday", 3, 3, "mother", "The Big Dinner", "gala", "Twenty-two people, one bathroom. {n} announces the seating. You're next to Uncle Rudi. Everyone else looks at you with pity.", [["Ask Rudi about his stamps", "", "Three hours. By the end, you own a stamp. It's worth a fortune. He knew.", "kin+8 mon+110 hap+3"], ["Swap places with a child", "C.5", "The child and Rudi get along beautifully. You get the good potatoes.", "hap+7 kin+3", "{n} saw. {n} sees EVERYTHING.", "rel-7"], ["Hide in the bathroom with {a}", "", "There's a line. There's knocking. You don't care.", "hap+8 rel-2"]], { stage: 4 });
 
   /* ---------------- arranged and royal marriage. Adults only, can be switched off, and you can always say no. ---------------- */
-  const rich = () => (state.money || 0) > localPrice(2e6) || !!state.royal || (typeof state.fame === "number" && state.fame > 60);
+  const rich = () => (state.money || 0) > localPrice(2e6) || !!state.royal || T.famous() > 60;
   T.arranged = () => T.db().arranged !== false;
   T.event({ id: "arranged", w: 2, gap: 9, when: () => T.arranged() && !T.partner() && state.age >= 21 && state.age <= 38 && aliveParents().length && (rich() || Math.random() < 0.35) ? 1 : null, run: () => {
     const p = T.make({ ages: [Math.max(20, state.age - 4), state.age + 5], minWorth: rich() ? localPrice(2e6) : 0 }), par = aliveParents()[0], who = /mother/i.test(par.role) ? "Your mother" : "Your father", royal = !!state.royal; p.obj.rel = 34;
