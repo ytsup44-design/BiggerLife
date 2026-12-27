@@ -83,3 +83,11 @@ Always: adults 18+ only, never family, nothing explicit. A no costs nothing if r
 - Feelings: either falls, real relationship, one wants to stop the money. Endings: good terms, replaced, marriage, inheritance fight.
 - Scenes: shopping spree, jet or yacht, gala, penthouse. As the rich one: only want money, really like you, ask for more, make you feel young.
 - Several at once, with a risk of mixing them up.
+
+## Cheating (update 3)
+- You: what counts depends on the partner. Starts: drunk mistake, slowly with someone trusted, ex returns, you look for it. Hiding: excuse, hidden messages and gifts, secret places. Suspicion hidden with hints. Caught by: found message/photo/receipt, walking in, being told. Confessing helps a little. Guilt: thoughts and dreams. Affair partner: wants you to leave, wants casual, or did not know.
+- Them: mainly as revenge if you cheated; rare if close. With a stranger or coworker, your best friend, or an adult in your family. Investigate: phone or letters, their friends, a detective. You can be wrong and it hurts. Confront: calmly with proof, big fight, a trap. Reactions: admit and cry, deny, blame you. Payback: throw things out, tell everyone, cheat back, move on happier.
+- After: trust returns through one big gesture; therapy, cut contact, share phone and plans, trip to start over. Kids take sides. Parents disappointed, their family turns on you, friends pick sides, someone secretly supports you.
+- Divorce effects were not answered. Assumption: money loss and custody are affected, a prenup softens the money part.
+- Secret child: paternity test, support in secret, finds you as an adult. Affair can become the relationship, with less trust. Remembered for life, hurting less over time.
+- Update order: 1 Make Love, stages, spark, dates, messages. 2 nightclub, hookups, sugar. 3 weddings, in-laws, cheating, growing old.
