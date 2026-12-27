@@ -244,5 +244,5 @@
   const chip = BL.el("button", "", BL.text("Dating App")); chip.type = "button"; chip.dataset.act = "flutter"; chip.onclick = () => D.open(); const row = document.querySelector("#blPeople .bl-acts"); row && row.prepend(chip);
   D.show = () => { const ok = typeof state !== "undefined" && !!state.lifeId && !state.dead && D.can(); heart.hidden = chip.hidden = !ok; };
   setInterval(D.show, 900); D.show();
-  (BL.townRows ||= []).push(["datingapp", "love", "act/love.png", "Flutter", "Meet people on a dating app", D.can, D.open]);
+  (BL.townRows ||= []).push(["datingapp", "love", "act/love.png", "Flutter", "Meet people on a dating app", D.can, () => D.open()]);
 })();

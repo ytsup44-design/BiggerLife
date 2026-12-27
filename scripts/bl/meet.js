@@ -94,6 +94,7 @@
     return entry(o);
   };
   M.who = (p) => WHO[p.obj.blWho];
+  M.WHO_STAGE = Object.keys(WHO).filter((k) => WHO[k].stage);
   /* people from Meet Someone New have no lines of their own */
   const later = (p) => (M.who(p) || { later: "I was hoping I'd run into you again." }).later;
   const them = (p, x = 70) => ({ look: p.obj.look, g: p.g, age: p.age, name: p.obj.first, seed: p.name, x });
