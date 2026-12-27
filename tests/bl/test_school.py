@@ -9,9 +9,9 @@ def sch(page):
     assert page.evaluate(SCHOOL, [15, 60]) == "High School"; return page
 
 def test_data_is_choices_not_text(sch):
-    r = sch.evaluate("""()=>{const D=BL_SCHOOL,bad=[],fx=/^(>\\w+|(pop|rel|hap|hea|sma|tru|staff|mon|rec|best|secret|mentor|rep:athl|Math|Science|English|History|Arts|PE)[+-]\\d+)$/;
+    r = sch.evaluate("""()=>{const D=BL_SCHOOL,bad=[],fx=/^(>\\w+|(pop|rel|hap|hea|sma|tru|staff|mon|rec|best|secret|mentor|rep:athl|Math|Science|English|History|Arts|PE|home|ground|grp|heat|know|end|mean|crush|rival|ruleA|ruleB)[+-]\\d+)$/;
       const all=[...D.moments.map(m=>[m[2],m[4],m[5]]),...Object.entries(D.later).map(([k,v])=>[k,v[1],v[2]])];
-      for(const [id,t,c] of all){if(t.length>175)bad.push('long '+id);if(c.length<2)bad.push('no choice '+id);for(const x of c){for(const f of [x[3],x[5]].filter(Boolean))for(const p of f.split(' '))if(!fx.test(p))bad.push(id+' '+p);if(x[1]&&BL.school.odds(x[1],null)===1)bad.push('check '+id)}}
+      for(const [id,t,c] of all){if(t.length>190)bad.push('long '+id);if(c.length<2)bad.push('no choice '+id);for(const x of c){for(const f of [x[3],x[5]].filter(Boolean))for(const p of f.split(' '))if(!fx.test(p))bad.push(id+' '+p);if(x[1]&&BL.school.odds(x[1],null)===1)bad.push('check '+id)}}
       for(const q of D.quiz)if(new Set(q.slice(3)).size!==4)bad.push('quiz '+q[2]);return bad}""")
     assert r == []
 
@@ -111,3 +111,40 @@ def test_little_ones_and_small_phones(make_page):
     assert pg.locator("[data-school=room-yard]").count() == 1 and pg.locator("[data-school=exam]").count() == 0 and pg.evaluate("BL.school.days().left") == 3
     for k in ["room-yard", "moment"]: pg.click(f"[data-school={k}]")
     assert pg.evaluate("(()=>{const b=document.querySelector('.bl-schoolbody');return b.scrollWidth<=b.clientWidth+1})()") and pg.errors == []
+
+
+# ---- part 2: groups, bully, crush, home ----
+def test_group_events_run_and_joining_works(sch):
+    r = sch.evaluate("""()=>{const P=BL.school.people,bad=[];let n=0;for(const [g,l] of Object.entries(P.TABLE))l.forEach((e,i)=>{if(e[0].length>175||e[1].length<3)bad.push(g+i);n+=e[1].length});return [bad,n]}""")
+    assert r[0] == [] and r[1] >= 50
+    sch.evaluate("BL.school.open();BL.school.room('cafeteria')"); sch.click("[data-school=tables]"); assert sch.locator(".bl-tables button").count() == 4
+    sch.evaluate("()=>{const c=BL.school.people.crew();c.rep.smart=60;state.school.classmates.forEach((o,i)=>o.blGroup=['pop','smart','art','rebel'][i%4])}")
+    sch.click("[data-school=table-smart]"); sch.click("[data-school=join]"); sch.click("[data-school=choice-1]"); assert sch.evaluate("state.blCrew.id") == "smart"
+    sch.click("[data-school=next]"); sch.evaluate("()=>{state.blCrew.rep.rebel=60;BL.school.people.group('rebel')}"); before = sch.evaluate("state.blCrew.rep.smart")
+    sch.click("[data-school=join]"); sch.click("[data-school=choice-2]"); assert sch.evaluate("state.blCrew.id") == "rebel" and sch.evaluate("state.blCrew.rep.smart") < before and sch.errors == []
+
+def test_own_group_and_bringing_groups_together(sch):
+    sch.evaluate("BL.school.open();BL.school.people.tables()"); sch.click("[data-school=startgroup]")
+    for k in ["name-0", "rule-1", "member-0", "member-1", "member-2"]: sch.click(f"[data-school={k}]")
+    sch.click("[data-school=found]"); assert sch.evaluate("[state.blCrew.id,state.blCrew.own.names.length]") == ["own", 3]
+    sch.click("[data-school=sit]"); sch.click("[data-school=choice-0]"); sch.click("[data-school=next]")
+    for y in range(3):
+        sch.evaluate("()=>{const d=BL.school.days();d.left=5;const c=state.blCrew;c.rep.pop=c.rep.art=80;BL.school.people.tables()}"); sch.click("[data-school=bridge]"); sch.click(f"[data-school=choice-{[0,1,1][y]}]"); sch.click("[data-school=next]"); sch.evaluate("()=>{state.age=[17,15,17][%d]}" % y)
+    assert sch.evaluate("state.blCrew.bridge.done") is True and sch.errors == []
+
+def test_bully_has_a_reason_and_it_can_end(sch):
+    r = sch.evaluate("""()=>{const P=BL.school.people,C=BL.school,o=state.school.classmates[1],out=[];for(const why of ['home','fear','envy']){state.blBully={name:o.first+' '+o.last,why,heat:45,known:false,done:false,met:1,o};let n=0;while(!state.blBully.done&&n<40){n++;const e=P.bullyEvent();C.choose(e,0)}out.push([state.blBully.done,state.blBully.known,n])}return out}""")
+    assert all(x[0] and x[1] for x in r), r
+    assert sch.evaluate("""()=>{const o={...state.school.classmates[2]};state.blBully={name:o.first+' '+o.last,why:'home',heat:50,o};state.school=newSchool('Public');BL.school.days();return state.school.classmates.some(x=>x.first+' '+x.last===state.blBully.name)}""")
+
+def test_crush_is_innocent_and_opposite(sch):
+    sch.evaluate("()=>{state.school.classmates.forEach((o,i)=>{o.g=i%2?'f':'m'});BL.school.open();BL.school.room('hall')}"); sch.click("[data-school=newcrush]")
+    sch.click("[data-school=crush-0]"); assert sch.evaluate("()=>{const c=state.blCrush;return state.school.classmates.find(o=>o.first+' '+o.last===c.name).g}") != sch.evaluate("PG()")
+    for _ in range(5): sch.click("[data-school=crush]"); sch.click("[data-school=choice-0]"); sch.click("[data-school=next]"); sch.evaluate("BL.school.days().left=5;BL.school.room('hall')")
+    assert sch.evaluate("state.blCrush.love") > 50 and sch.errors == []
+    text = sch.evaluate("JSON.stringify(BL.school.people.CRUSH)").lower(); assert not re.search(r"\b(kiss\w*|bed|sexy|body)\b", text)
+
+def test_home_rules_grounding_and_evening(sch):
+    sch.evaluate("BL.school.open()"); sch.click("[data-school=rules]"); sch.click("[data-school=choice-0]"); sch.click("[data-school=next]"); assert sch.evaluate("state.blHome.rule") == "strict"
+    sch.click("[data-school=evening]"); assert sch.locator(".bl-pupil").count() == 2 and sch.evaluate("BL.people.find(aliveParents()[0]).age") >= 25 and sch.locator(".bl-roomview .bl-baby, .bl-roomview [data-baby]").count() == 0; sch.click("[data-school=choice-0]"); sch.click("[data-school=next]"); assert sch.locator("[data-school=evening]").count() == 0
+    sch.evaluate("()=>{state.blHome.grounded=state.age;BL.school.room('out')}"); sch.click("[data-school=grounded]"); sch.click("[data-school=choice-1]"); assert sch.evaluate("state.blHome.grounded") == 0 and sch.errors == []

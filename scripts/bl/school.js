@@ -28,8 +28,12 @@
   /* ---- teachers have one character each ---- */
   const CHARS = (C.CHARS = { strict: ["Strict", -12], funny: ["Funny", 10], tired: ["Tired", 4], inspiring: ["Inspiring", 6], unfair: ["Unfair", -15] });
   C.char = (t) => (t.blChar ||= Object.keys(CHARS)[hash(t.first + t.last) % 5]);
-  const name = (o) => o.title || o.first, full = (o) => o.title || `${o.first} ${o.last}`;
+  const ageOf = (o) => (kin(o) ? (person(o) || {}).age || state.age + 28 : personAge(o));
+  const kin = (o) => /^(Step)?(mother|father)$/i.test(o.role || "");
+  const name = (o) => o.title || (kin(o) ? `${BL.text("Your")} ${BL.text(o.role).toLowerCase()}` : o.first), full = (o) => o.title || `${o.first} ${o.last}`;
   const person = (o) => BL.people.find(o);
+  /* other school files plug in here: tops (page top), acts (buttons in a room), years, offices, fx (new effects), extra events */
+  Object.assign(C, { tops: [], acts: [], years: [], offices: [], fx: {}, extra: [] });
   const newYear = (d) => {
     const s = state.school, f = s.faculty || [];
     const queue = (id, o) => { if (!d.later.some((x) => x.id === id)) d.later.push({ id, name: full(o), age: state.age }); };
@@ -39,6 +43,7 @@
     if (best && !state.blMentor && state.age >= 11 && (best.rel >= 78 || s.grades >= 70) && Math.random() < 0.4) queue("mentor", best);
     if (state.blMentor) bump(state.blMentor.subject, 3);
     if (d.rec > 0) d.rec = Math.max(0, d.rec - 1);
+    C.years.forEach((f) => f(d, queue));
   };
 
   /* ---- marks: one subject moves, the overall grade follows ---- */
@@ -49,12 +54,13 @@
   /* ---- what a choice does, and the little signs that show it ---- */
   const LABEL = { pop: "Popularity", hap: "Happiness", hea: "Health", sma: "Smarts", tru: "Trust", rec: "School record" };
   C.apply = (fx0, who) => {
-    const s = state.school, d = days(), chips = [], staff = who && who.role ? who : (s.faculty || [])[0];
+    const s = state.school, d = days(), chips = [], staff = who && who.role && !kin(who) ? who : (s.faculty || [])[0];
     String(fx0 || "").split(" ").filter(Boolean).forEach((part) => {
-      if (part[0] === ">") { const id = part.slice(1); d.later.push({ id, name: who ? full(who) : "", age: state.age, wait: d.played }); return void chips.push(["Not over yet", 0]); }
+      if (part[0] === ">") { const id = part.slice(1); d.later.push({ id, name: who ? full(who) : "", age: state.age, wait: d.played, you: true }); return void chips.push(["Not over yet", 0]); }
       const m = part.match(/^([A-Za-z:]+)([+-]\d+)$/);
       if (!m) return;
       const k = m[1], n = +m[2];
+      if (C.fx[k]) { const c = C.fx[k](n, who); return void (c && chips.push(c)); }
       if (k === "pop") s.popularity = cl((s.popularity || 0) + n);
       else if (k === "hap") state.stats.Happiness = clamp(state.stats.Happiness + n);
       else if (k === "hea") state.stats.Health = clamp(state.stats.Health + n);
@@ -81,13 +87,13 @@
     d.rec = Math.max(0, (d.rec || 0) + n);
     s.trouble = Math.max(0, (s.trouble || 0) + n * 0.5);
     chips.push([LABEL.rec, -n]);
-    if (n > 0 && d.rec >= 2 && !d.later.some((x) => x.id === "detention")) { d.later.unshift({ id: "detention", name: "", age: state.age, now: true }); d.rec--; chips.push(["Detention!", -1]); }
+    if (n > 0 && d.rec >= 2 && !d.later.some((x) => x.id === "detention")) { d.later.unshift({ id: "detention", name: "", age: state.age, now: true }); d.rec--; chips.push(["Detention!", -1]); C.caught && C.caught(chips); }
     if (s.trouble >= 6 || (s.trouble >= 3 && !s.suspended)) { chips.push([s.trouble >= 6 ? "Expelled" : "Suspended", -9]); if (s.trouble < 6) d.left = 0; C.sentence = () => punish(0); }
   };
   C.odds = (check, who) => {
     const m = String(check).match(/^([A-Za-z]+?)(\.\d+)$/);
     if (!m) return 1;
-    const s = state.school, st = state.stats, k = m[1], base = +m[2], staff = who && who.role ? who : (s.faculty || [])[0];
+    const s = state.school, st = state.stats, k = m[1], base = +m[2], staff = who && who.role && !kin(who) ? who : (s.faculty || [])[0];
     const v = k === "S" ? st.Smarts : k === "L" ? st.Looks : k === "H" ? st.Health : k === "P" ? s.popularity + 12 : k === "F" ? (who ? who.rel : 50) : k === "T" ? (staff ? staff.rel - 10 + CHARS[C.char(staff)][1] : 50) : k === "C" ? 50 : A().sync(s).marks[k];
     return Math.max(0.08, Math.min(0.95, base + ((Number(v) || 0) - 50) / 140));
   };
@@ -96,11 +102,13 @@
   /* ---- rooms ---- */
   const ROOMS = (C.ROOMS = {
     class: { n: "Classroom", bg: "classroom" }, cafeteria: { n: "Cafeteria", bg: "cafeteria", modern: 1 }, hall: { n: "Hallway", bg: "lockers" }, yard: { n: "Playground", bg: "playground", only: "E" },
+    out: { n: "After School", bg: "street" },
     gym: { n: "Gym and Field", bg: "gym" }, library: { n: "Library", bg: "library" }, arts: { n: "Art and Science", bg: "artroom" }, office: { n: "Principal and Nurse", bg: "principal" }, secret: { n: "Secret Spot", bg: "roof" },
   });
   C.rooms = () => Object.keys(ROOMS).filter((k) => (!ROOMS[k].only || ROOMS[k].only === C.level()) && !(old() && ["cafeteria", "gym", "arts"].includes(k)));
   C.here = (room) => {
     const s = state.school, d = days(), list = s.classmates || [], h = hash(`${room}|${state.age}|${d.played}|${s.name}`);
+    if (room === "out") return list.filter((o) => (o.rel || 0) >= 45).sort((a, b) => b.rel - a.rel).slice(0, 2);
     if (room === "office") return (s.faculty || []).filter((t) => t.role === "Principal").slice(0, 1);
     const out = [];
     for (let i = 0; i < 2 + (h % 2) && list.length; i++) { const o = list[(h >>> (i * 4)) % list.length]; if (!out.includes(o)) out.push(o); }
@@ -112,17 +120,18 @@
   C.next = (room) => {
     const s = state.school, d = days(), lv = C.level(), find = (n) => [...(s.classmates || []), ...(s.faculty || [])].find((o) => full(o) === n);
     d.later = d.later.filter((x) => DATA.later[x.id] && (!x.name || find(x.name)));
+    d.later.sort((a, b) => !!(b.now || b.you) - !!(a.now || a.you)); /* what you caused comes first */
     const i = d.later.findIndex((x) => x.now || x.age < state.age || (d.played > (x.wait || 0) && Math.random() < 0.45));
     if (i >= 0) { const x = d.later.splice(i, 1)[0], [kind, text, choices] = DATA.later[x.id]; const who = x.name ? find(x.name) : kind === "mate" ? roll(s.classmates) : kind === "staff" ? s.faculty[0] : null; return { id: x.id, who, text, choices, later: true, bg: x.id === "detention" ? "detention" : "" }; }
     const seen = (state.blSchoolSeen ||= []);
-    const pool = DATA.moments.filter((m) => m[0] === room && m[1].includes(lv) && (!old() || m[1].includes("o")));
+    const pool = DATA.moments.filter((m) => m[0] === room && m[1].includes(lv) && (!old() || m[1].includes("o")) && (!m[6] || m[6](s)));
     let free = pool.filter((m) => !seen.includes(m[2]));
     if (!free.length) { pool.forEach((m) => seen.splice(seen.indexOf(m[2]), 1)); free = pool; }
     if (!free.length) return null;
     const m = roll(free);
     seen.push(m[2]);
     const mates = C.here(room).filter((o) => !o.role), who = m[3] === "mate" ? roll(mates.length ? mates : s.classmates) : m[3] === "staff" ? (room === "gym" ? s.faculty.find((t) => /PE/.test(t.role)) : room === "office" ? s.faculty.find((t) => t.role === "Principal") : null) || s.faculty[0] : null;
-    return { id: m[2], who, text: m[4], choices: m[5] };
+    return { id: m[2], who, text: m[4], choices: m[5], chat: /^chat/.test(m[2]) };
   };
   C.choose = (event, i) => {
     const [, check, good, goodFx, bad, badFx] = event.choices[i], ok = !check || Math.random() < C.odds(check, event.who);
@@ -135,7 +144,7 @@
   const btn = (label, cls, fn, id) => { const b = BL.el("button", cls, BL.text(label)); b.type = "button"; if (id) b.dataset.school = id; b.onclick = fn; return b; };
   const fill = (t, who) => String(t).split("{n}").join(who ? name(who) : BL.text("Somebody"));
   const tabs = (on) => document.querySelectorAll("#blTabs button").forEach((b) => b.classList.toggle("on", on ? b.dataset.bl === "work" : b.dataset.bl === BL.current()));
-  C.close = () => { if (!root) return; root.remove(); root = null; room = ""; tabs(false); };
+  C.close = () => { C.stop && C.stop(); C.stop = null; if (!root) return; root.remove(); root = null; room = ""; tabs(false); };
   const page = (title, back) => {
     if (!root) { root = BL.el("section"); root.id = "blSchool"; phone.append(root); tabs(true); }
     const head = BL.el("header"), b = BL.el("button", "bl-pback", back ? "‹" : "✕"), body = BL.el("div", "bl-schoolbody");
@@ -158,6 +167,7 @@
     const bars = BL.el("div", "bl-minis"); bars.append(bar("Grades", s.grades), bar("Popularity", s.popularity));
     top.append(BL.el("small", "", `${BL.text(s.level)}, ${state.birthYear + state.age}`), bars);
     body.append(top);
+    C.tops.forEach((f) => f(body, d));
     if (C.examDue()) body.append(btn("Exam week! Get ready", "bl-go", C.exam, "exam"));
     body.append(BL.el("p", "bl-hint", d.left ? BL.text("Where do you want to spend your time?") : BL.text("No free moments left this year. You can still look around.")));
     const grid = BL.el("div", "bl-rooms");
@@ -182,11 +192,11 @@
 
   /* a picture of the room with the people in it */
   const stage = (body, bg, who, mood) => {
-    const st = BL.el("div", "bl-roomview");
+    const st = BL.el("div", `bl-roomview${who.length > 2 ? " many" : ""}`);
     st.style.backgroundImage = `url(bl/scene-${bg}.svg)`;
     const me = BL.figure({ look: state.look, g: PG(), age: state.age, seed: state.lifeId, setting: "school" });
     st.append(me);
-    who.forEach((o) => { const f = BL.figure({ look: o.look, g: o.g, age: personAge(o), seed: full(o), setting: o.role ? "work" : "school", mood: mood || moodOf(o.rel) }), b = BL.el("button", "bl-pupil"); b.type = "button"; b.setAttribute("aria-label", full(o)); b.append(f, BL.el("b", "", name(o))); b.onclick = () => { const p = person(o); p && BL.closeup.open(p, f); }; b.fig = f; st.append(b); });
+    who.forEach((o) => { const f = BL.figure({ look: o.look, g: o.g, age: ageOf(o), seed: full(o), setting: kin(o) ? "street" : o.role ? "work" : "school", mood: mood || moodOf(o.rel) }), b = BL.el("button", "bl-pupil"); b.type = "button"; b.setAttribute("aria-label", full(o)); b.append(f, BL.el("b", "", name(o))); b.onclick = () => { const p = person(o); p && BL.closeup.open(p, f); }; b.fig = f; st.append(b); });
     body.append(st);
     return { me, people: [...st.querySelectorAll(".bl-pupil")].map((b) => b.fig) };
   };
@@ -197,13 +207,14 @@
     const teacher = here.find((o) => o.role);
     body.append(BL.el("p", "bl-hint", teacher ? `${full(teacher)}: ${BL.text(CHARS[C.char(teacher)][0].toLowerCase())}. ${BL.text("Tap people to talk to them.")}` : BL.text("Tap people to talk to them.")));
     const box = BL.el("div", "bl-schoolacts"), add = (label, id, fn, free) => { const b = btn(label, free ? "free" : "", fn, id); if (!free) { b.append(BL.el("i", "", "●")); b.disabled = d.left <= 0; } box.append(b); };
-    add({ class: "Sit in class", cafeteria: "Get in line for lunch", hall: "Hang around", yard: "Go and play", gym: "Join in", library: "Look around", arts: "See what's going on", office: "Go in", secret: "Stay a while" }[k], "moment", () => C.moment(k));
+    add({ class: "Sit in class", cafeteria: "Get in line for lunch", hall: "Hang around", out: "See what happens", yard: "Go and play", gym: "Join in", library: "Look around", arts: "See what's going on", office: "Go in", secret: "Stay a while" }[k], "moment", () => C.moment(k));
     const lesson = (sub) => add(`${{ Math: "Math Race", Science: "Mix It", English: "Word Builder", History: "Put It in Order", Arts: "Copy the Tune", PE: "Perfect Timing" }[sub]}: ${sub}`, `lesson-${sub}`, () => C.lesson(sub));
     if (k === "class") ["Math", "English", "History"].forEach(lesson);
     if (k === "gym") { lesson("PE"); if (window.SCHOOL_LEAGUES) add("Your sports team", "team", () => { openList(SCHOOL_LEAGUES.sports); }, true); }
     if (k === "arts") { lesson("Science"); lesson("Arts"); if (C.level() !== "E") { add("Clubs", "clubs", () => openList(() => (s.club ? schoolAction("myclub") : openClubs())), true); if (window.SCHOOL_LEAGUES) add("Lead a club", "leaders", () => openList(SCHOOL_LEAGUES.clubs), true); } }
     if (k === "library") { add("Study hard for one subject", "study", () => { if (s.studied) return notice(BL.text("Enough books"), BL.text("You already studied extra hard this year."), null, true); spend(); openList(() => A().open(true)); }); }
     if (k === "office") { add("See the nurse", "nurse", () => { spend(); schoolAction("nurse"); C.room(k); }); add("Skip school today", "skip", () => { spend(); schoolAction("skip"); C.on() ? C.open() : C.close(); }); }
+    C.acts.forEach((f) => f(k, add, d));
     body.append(box);
   };
   /* the game's own lists open on top; closing them comes back here */
@@ -217,19 +228,26 @@
     const e = C.next(k);
     if (!e) return C.open();
     spend();
-    const body = page(BL.text(e.bg ? "Detention" : ROOMS[k].n), null);
+    C.play({ ...e, title: e.bg ? "Detention" : ROOMS[k].n, bg: e.bg || (k === "arts" && /volcano|frog/.test(e.id) ? "lab" : k === "gym" && e.id === "lockerroom" ? "lockers" : ROOMS[k].bg), note: e.later ? (e.id === "detention" ? "Your record caught up with you" : "Because of something you did before") : "" });
+  };
+  /* one event on the page: { title, bg, who, others, text, choices, note, chat, pick(i, result) }.
+     pick may change the result, and may return the next event of a longer scene. */
+  C.play = (e, done = after) => {
+    const body = page(BL.text(e.title), null), folk = [...(e.who ? [e.who] : []), ...(e.others || [])];
     root.querySelector("[data-school=back]").hidden = true;
-    const art = stage(body, e.bg || (k === "arts" && /volcano|frog/.test(e.id) ? "lab" : k === "gym" && e.id === "lockerroom" ? "lockers" : ROOMS[k].bg), e.who ? [e.who] : []);
-    if (e.later) body.append(BL.el("p", "bl-again", BL.text(e.id === "detention" ? "Your record caught up with you" : "Because of something you did before")));
+    const art = e.chat ? { me: null, people: [] } : stage(body, e.bg, folk);
+    if (e.chat) { const c = BL.el("div", "bl-gchat"), who = e.who; c.append(BL.el("b", "", BL.text("Class group chat")), BL.el("p", "", fill(BL.text(e.text), who))); who && c.prepend(npcFace(who.look, who.g, personAge(who), moodOf(who.rel), "bl-mface")); body.append(c); }
+    if (e.note) body.append(BL.el("p", "bl-again", BL.text(e.note)));
     const card = BL.el("div", "bl-schoolcard"), list = BL.el("div", "bl-schoolacts");
-    card.append(BL.el("p", "", fill(BL.text(e.text), e.who)), list);
+    if (!e.chat) card.append(BL.el("p", "", fill(BL.text(e.text), e.who)));
+    card.append(list);
     e.choices.forEach((c, i) => {
       const b = btn(fill(BL.text(c[0]), e.who), "", () => {
-        const r = C.choose(e, i), f = art.people[0];
-        art.me.act(r.ok ? "cheer" : "no", 1600);
+        const r = C.choose(e, i), f = art.people[0], then = e.pick && e.pick(i, r);
+        if (art.me) art.me.act(r.ok ? "cheer" : "no", 1600);
         if (f) { f.act(r.ok ? "nod" : "no", 1600); f.setFace(r.ok ? "laugh" : ""); }
         BL.sound(r.ok ? "a16_sndSimonCorrect.wav" : "a16_sndSimonIncorrect.wav");
-        card.replaceChildren(BL.el("p", "", fill(BL.text(r.text), e.who)), chipsRow(r.chips), btn("Go on", "bl-go", after, "next"));
+        card.replaceChildren(BL.el("p", "", fill(BL.text(r.text), e.who)), chipsRow(r.chips), btn("Go on", "bl-go", () => (then ? C.play({ title: e.title, bg: e.bg, who: e.who, others: e.others, ...then }, done) : done()), "next"));
       }, `choice-${i}`);
       if (c[1]) b.append(BL.el("small", "", BL.text(chanceWord(C.odds(c[1], e.who)))));
       list.append(b);
@@ -339,10 +357,13 @@
     else if (state.age >= (old() ? 7 : 14)) add("Part-time job", "Earn some money", "parttime", act("parttime"));
     if (state.age >= 12) add("Small gigs", "Quick money", "gigs", act("gigs"));
     if (mods.painting) add("Painting", "Paint and sell your art", "paint", act("paint"));
+    C.offices.forEach((f) => f(add, openList));
     add("Change schools", s.type === "Public" ? "Ask for a private school" : "Ask for a public school", "change", act("change"));
     if (state.age >= 16) add("Drop out", "Leave school for good", "drop", () => BL.closeup && iosConfirm("Drop out?", "You can't come back to this school.", () => { C.close(); schoolAction("drop"); }));
     body.append(box);
   };
+
+  C.ui = { page, btn, bar, stage, chipsRow, spend, after, openList, run, person, name, full, fill, cl, roll, hash, esc, old, trouble, hideBack: () => (root.querySelector("[data-school=back]").hidden = true), inRoom: (k) => (room = k) };
 
   /* ---- the game opens this instead of its list ---- */
   const gameSchool = openSchool;
