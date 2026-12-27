@@ -39,7 +39,7 @@
 .phone.bl #blActions #weekBtn img { width: 18px; height: 18px; }
 .phone.bl #blActions .minus { grid-column: 3; grid-row: 1; flex-direction: column; gap: 2px; }
 
-#blTabs { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); background: #0f1d3b; padding-bottom: env(safe-area-inset-bottom); position: relative; z-index: 7; }
+#blTabs { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); background: #0f1d3b; padding-bottom: env(safe-area-inset-bottom); position: relative; z-index: 7; }
 #blTabs button { min-height: 52px; border: 0; background: none; color: #9fb0d4; font: inherit; font-size: 11px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
 #blTabs svg { width: 22px; height: 22px; fill: currentColor; }
 #blTabs button.on { color: #fff; background: #2b4579; }
@@ -152,7 +152,7 @@
 .bl-relbar { margin: 8px 0; height: 18px; border-radius: 9px; background: linear-gradient(90deg, #46b35a var(--rel), #35283a var(--rel)); text-align: center; font-size: 11px; line-height: 18px; color: #fff; text-shadow: 0 1px 2px #000; }
 .bl-notes, .bl-memlist { border: 1.5px dashed #9ab8e2; border-radius: 10px; padding: 6px 10px; margin-bottom: 8px; display: grid; gap: 4px; }
 .bl-memlist { max-height: 170px; overflow-y: auto; }
-.bl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }
 .bl-grid button { min-height: 44px; border: 0; border-radius: 10px; background: linear-gradient(#5b9be6, #3a78c8); color: #fff; font: inherit; font-weight: 800; font-size: 15px; box-shadow: 0 3px 0 #2a5a9a; cursor: pointer; }
 .bl-grid button:active { transform: translateY(2px); box-shadow: 0 1px 0 #2a5a9a; }
 .bl-grid .wide { grid-column: 1 / -1; }
@@ -185,7 +185,6 @@
   .bl-body *, .bl-fig, .bl-world > * { animation: none !important; transition: none !important; }
 }
 .phone.bl-close > #screen { visibility: hidden; }
-.bl-grid button:not(.wide):nth-child(odd):nth-last-child(3) { grid-column: 1 / -1; }
 
 .phone.bl #blPeople [hidden] { display: none; }
 .phone.bl > .back-tab { left: 8px !important; right: auto !important; top: auto !important; bottom: calc(56px + env(safe-area-inset-bottom)) !important; z-index: 6; }
@@ -199,3 +198,46 @@
   #blClose { flex-direction: row; }
   .bl-card { width: 58%; max-height: none; margin-top: 8px; }
 }
+
+/* ---- step 2: tabs on the card, two people together ---- */
+.bl-tabs { display: flex; gap: 4px; margin: 0 -4px 8px; }
+.bl-tabs button { flex: 1 1 auto; min-height: 44px; padding: 0 4px; border: 0; border-bottom: 3px solid transparent; background: #eef4fd; color: #41557e; font: inherit; font-size: 13px; font-weight: 800; border-radius: 9px 9px 0 0; cursor: pointer; }
+.bl-tabs button.on { background: #fff; color: #1f4f9c; border-bottom-color: #3a78c8; }
+.bl-grid button:disabled { background: #b9c3d3; box-shadow: none; }
+.bl-grid button.pink { background: linear-gradient(#ee7fa3, #cf4a77); box-shadow: 0 3px 0 #9a2f55; }
+.bl-grid button.picked { background: linear-gradient(#46b35a, #2f8d43); box-shadow: 0 3px 0 #216831; }
+.bl-stage[data-duo] .bl-fig { max-width: 48%; height: auto; max-height: 100%; width: 42%; transition: transform .45s; }
+.bl-stage[data-duo] .bl-bubble.big { z-index: 12; }
+[data-duo=hug] .bl-me, .bl-cast[data-duo=hug] .bl-actor:nth-child(1) .bl-fig { transform: translateX(9%) rotate(4deg); }
+[data-duo=hug] .bl-fig:not(.bl-me):last-of-type, .bl-cast[data-duo=hug] .bl-actor:nth-child(2) .bl-fig { transform: translateX(-9%) rotate(-4deg); }
+[data-duo=hug] .bl-me .arm-r, .bl-cast[data-duo=hug] .bl-actor:nth-child(1) .arm-r { transform: rotate(-95deg); }
+[data-duo=hug] .bl-fig:not(.bl-me) .arm-l, .bl-cast[data-duo=hug] .bl-actor:nth-child(2) .arm-l { transform: rotate(95deg); }
+[data-duo=kiss] .bl-me, .bl-cast[data-duo=kiss] .bl-actor:nth-child(1) .bl-fig { transform: translateX(7%) rotate(6deg); }
+[data-duo=kiss] .bl-fig:not(.bl-me), .bl-cast[data-duo=kiss] .bl-actor:nth-child(2) .bl-fig { transform: translateX(-7%) rotate(-6deg); }
+[data-duo=kiss] .bl-face { animation: none; }
+[data-duo=kiss] .arm-r, [data-duo=kiss] .arm-l { transform: rotate(0); }
+
+.bl-grid button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+[data-duo=hands] .bl-me { transform: translateX(6%); }
+[data-duo=hands] .bl-fig:not(.bl-me) { transform: translateX(-6%); }
+[data-duo=hands] .bl-me .arm-r { transform: rotate(-32deg); }
+[data-duo=hands] .bl-fig:not(.bl-me) .arm-l { transform: rotate(32deg); }
+[data-duo=dance] .bl-fig { animation: bl-sway 1.1s ease-in-out infinite alternate; }
+[data-duo=dance] .bl-me .arm-r { transform: rotate(-110deg); }
+[data-duo=dance] .bl-fig:not(.bl-me) .arm-l { transform: rotate(110deg); }
+@keyframes bl-sway { from { transform: translateX(-6%) rotate(-4deg); } to { transform: translateX(6%) rotate(4deg); } }
+[data-duo=five] .bl-me .arm-r { transform: rotate(-150deg); }
+[data-duo=five] .bl-fig:not(.bl-me) .arm-l { transform: rotate(150deg); }
+[data-duo=play] .bl-body { animation: bl-jump .55s cubic-bezier(.3,.6,.4,1) 4; }
+[data-duo=photo]::after { content: ""; position: absolute; inset: 0; background: #fff; animation: bl-flash 1s .5s both; pointer-events: none; }
+@keyframes bl-flash { 0% { opacity: 0; } 12% { opacity: .95; } 100% { opacity: 0; } }
+[data-duo=photo] .bl-me .arm-l { transform: rotate(150deg); }
+.bl-heart { position: absolute; bottom: 45%; font-style: normal; font-size: 26px; color: #ff5d8a; opacity: 0; z-index: 11; pointer-events: none; animation: bl-heart 2.2s ease-out forwards; }
+@keyframes bl-heart { 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-170px) rotate(16deg); } }
+#blCinema .bl-world::after { content: ""; position: absolute; inset: 0; background: #05060c; opacity: 0; transition: opacity .9s; pointer-events: none; }
+#blCinema.dark .bl-world::after { opacity: 1; }
+.bl-cast[hidden] { display: none; }
+/* ---- town ---- */
+.bl-townbar { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px; position: sticky; top: 0; z-index: 3; background: #eaf1fb; }
+.bl-townbar button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: #fff; color: #1f3a6e; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+.bl-townbar button.on { background: #2b4579; color: #fff; }

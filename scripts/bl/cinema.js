@@ -67,7 +67,12 @@
         b.mood && a.f.setMood(b.mood);
         a.f.act(b.act || "talk", 1800);
       }
-      camera(b.cam === "wide" ? null : b.who);
+      if (b.bg) far.src = `bl/scene-${b.bg}.svg`;
+      cast.hidden = !!b.hide;
+      cast.dataset.duo = b.duo || "";
+      root.classList.toggle("dark", !!b.fade);
+      if (b.hearts) BL.hearts(world, b.hearts);
+      camera(b.cam === "wide" || b.duo ? null : b.who);
       b.sound && BL.sound(b.sound);
       say(b.who, b.say);
       await next();
@@ -79,6 +84,10 @@
       if (over) break;
       await beat(b);
     }
+    root.classList.remove("dark");
+    cast.hidden = false;
+    cast.dataset.duo = "";
+    if (scene.lastBg) far.src = `bl/scene-${scene.lastBg}.svg`;
     if (scene.choice) {
       camera(null);
       box.replaceChildren(BL.el("p", "", BL.text(scene.choice.ask)));

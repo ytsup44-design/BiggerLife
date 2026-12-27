@@ -28,7 +28,7 @@ def test_ex_tagged_and_at_back(page):
     page.click("[data-f=friends]"); assert page.locator(".bl-person:not([data-key=me])").count() == 3
     page.click("[data-f=family]"); assert page.locator(".bl-person:not([data-key=me])").count() == 0
     page.click("[data-f=all]"); ex.click(position={"x": 56, "y": 10}); page.wait_for_timeout(800)
-    assert page.evaluate("document.querySelector('#screen.open,#evWrap.open,#jmWrap.open') !== null")
+    assert page.locator("#blClose").is_visible() and "Ex," in page.inner_text(".bl-card")
 
 def test_dead_become_portraits(page):
     yard(page)

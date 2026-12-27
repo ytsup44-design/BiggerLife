@@ -34,6 +34,7 @@ def no_errors(pg):
 
 def step_up(pg, i=0):
     pg.evaluate("i=>BL.closeup.open(T.p(i))", i)
+    pg.click("[data-tab=hang]")
     pg.wait_for_selector(".bl-grid [data-do=invite]")
 
 def bubble(pg):
@@ -104,10 +105,10 @@ def test_accepted_once_a_year(pg):
 def test_invite_does_not_credit_an_earlier_talk(pg):
     """closeup.js files a gain under the last button pressed; an outing must not become 'You talked'."""
     pg.evaluate("()=>{T.reset([{}]); T.year(0,'free',['outgoing','patient'])}")
-    step_up(pg); pg.click("[data-do=talk]"); pg.wait_for_selector(".notice-wrap"); pg.wait_for_timeout(300)
+    step_up(pg); pg.click("[data-tab=talk]"); pg.click("[data-do=talk]"); pg.wait_for_selector(".notice-wrap"); pg.wait_for_timeout(300)
     pg.evaluate("()=>{document.querySelectorAll('.notice-wrap').forEach(e=>e.remove()); state.friends[0].blMem=[]; state.friends[0].rel=50}")
     pg.wait_for_timeout(300); pg.evaluate("state.friends[0].blMem=[]")
-    pg.click("[data-do=invite]"); pg.click("[data-invite=walk]"); pg.wait_for_timeout(500)
+    pg.click("[data-tab=hang]"); pg.click("[data-do=invite]"); pg.click("[data-invite=walk]"); pg.wait_for_timeout(500)
     assert pg.evaluate("state.friends[0].blMem.map(m=>m.t)") == ["You went for a walk"]
 
 def test_promise_kept_once(pg):
@@ -145,13 +146,13 @@ def test_praise_wears_off(pg):
     pg.evaluate("()=>{T.reset([{rel:40}])}")
     got = []
     for n in range(4):
-        step_up(pg); pg.click("[data-do=compliment]"); pg.wait_for_selector(".notice-wrap")
+        step_up(pg); pg.click("[data-tab=talk]"); pg.click("[data-do=compliment]"); pg.wait_for_selector(".notice-wrap")
         got.append(pg.evaluate("state.friends[0].rel"))
         if n == 3:
             pg.wait_for_function("BL.bonds.LINES.praised.includes(document.querySelector('.bl-stage .bl-bubble')?.textContent)")
         pg.evaluate("()=>{BL.closeup.close(); document.querySelectorAll('.notice-wrap').forEach(e=>e.remove())}")
     assert 40 < got[0] < got[1] == got[2] == got[3]
-    pg.evaluate("state.age++"); step_up(pg); pg.click("[data-do=compliment]"); pg.wait_for_selector(".notice-wrap")
+    pg.evaluate("state.age++"); step_up(pg); pg.click("[data-tab=talk]"); pg.click("[data-do=compliment]"); pg.wait_for_selector(".notice-wrap")
     assert pg.evaluate("state.friends[0].rel") > got[3]
 
 def test_fits_small_phone(pg):

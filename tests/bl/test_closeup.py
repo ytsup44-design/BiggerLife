@@ -26,6 +26,7 @@ def test_reacts_both_ways(near):
 def test_every_main_button_gets_a_reaction(near):
     for a in ("talk", "time", "compliment"):
         near.evaluate("delete document.getElementById('blClose').dataset.reaction")
+        near.click(f"[data-tab={'hang' if a == 'time' else 'talk'}]")
         near.click(f"[data-do={a}]"); near.wait_for_timeout(900)
         for _ in range(6):
             if near.locator("#evWrap.open button").count():

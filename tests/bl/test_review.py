@@ -10,10 +10,10 @@ def test_locked_up_people_are_out_of_reach(page):
     page.evaluate("state.prison=null;state.ward={name:'W'};BL.tab('home');BL.tab('people')"); page.wait_for_timeout(400)
     assert not page.locator(".bl-acts").is_visible()
 
-def test_money_opens_only_assets(page):
+def test_money_opens_only_the_bank(page):
     page.click(".phone > .profile .money"); page.wait_for_timeout(600)
-    assert not page.evaluate("!!document.querySelector('#jmWrap.open,#evWrap.open')")
-    assert page.locator("#assetBank").is_visible()
+    assert page.evaluate("!!document.querySelector('#jmWrap.open,#evWrap.open')")
+    assert not page.evaluate("document.getElementById('screen').classList.contains('open')")
 
 def test_haircut_shows_on_home(page):
     page.wait_for_timeout(500)

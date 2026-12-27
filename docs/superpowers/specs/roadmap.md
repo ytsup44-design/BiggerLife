@@ -2,15 +2,17 @@
 
 Keep: the whole NaBlooLife rule set, careers, events and saves. Change: how you see it, and how much the past matters.
 
-0. Built, on branch biggerlife-stage1: Home, Life History, People yard, close-up with reactions, 31 cutscenes, school subjects, invites and promises.
-1. Prison as a place: cell, yard, visiting room and gate instead of a list of 20+ rows. Every existing action keeps its rules and moves into one of the four.
-2. Town map: bank, school, hospital, shops, gym, salon, court. Activities becomes places; what is there depends on the era.
-3. Work as a place: your workplace, boss and coworkers in the scene, close-ups for coworkers, three deep paths first (trade, office, performer).
-4. School as a place: classroom, clubs, sports season, exams that use subject marks.
-5. Eras that play differently: training, jobs, contact and travel depend on the year.
-6. Money and homes: rooms per real property, upkeep, debt recovery, inheritance, trophies and photos on show.
-7. Long stories: friend who moved away, family trade, teammate turned rival.
-8. Name, icons, app builds, balance over whole lives, performance on weak phones.
+Done, on branch biggerlife-stage1: Home, Life History, People yard, close-up, 31 cutscenes, school subjects, promises, five tabs, Town sections, card tabs with new actions, two-person scenes, Make Love, being found out, coworkers and staff.
+
+Next, in the order the owner agreed:
+1. Romance part 2: relationship stages, rituals, plans, messages, rivals, friends with benefits, dating app, honest talks, moments journal.
+2. School: places, exams, clubs, real school names for about 20 countries, leagues with soccer, basketball, American football and baseball (match and practice games).
+3. University: course, campus life, money, fraternities and clubs, then the other sports.
+4. People with their own lives, living together, homes, shops, legacy.
+5. Prison as a place, then the phone.
+
+Ideas come from Lux Unified v346 and Lux Love Expansion v1.7 (owner has permission). Rebuilt here, not pasted.
+Brand photos and bank logos stay in a local folder outside the public repository.
 
 Known issues to fix on the way: crime events can reach babies; branded and Dragon Ball-like art in older menus; translations of new text; names with markup in old log lines.
 

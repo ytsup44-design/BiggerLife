@@ -332,19 +332,16 @@
 
   const decorate = () => {
     const mem = root.querySelector(".bl-grid > [data-do=memories]");
-    if (!cur || root.hidden || !mem || root.querySelector("[data-do=invite]")) return;
+    if (!cur || root.hidden || !mem || mem.dataset.bonds) return;
+    mem.dataset.bonds = "1";
     memBtn = mem;
-    if (state.age < 5) return;
+    if (state.age < 5 || cur.kind === "new" || cur.kind === "ex" || cur.kind === "work") return;
     const n = model(cur), grid = mem.parentNode;
-    const invite = button("invite", BL.text("Invite Out"), askInvite);
-    mem.before(invite);
-    let last = invite;
+    const hang = root.querySelector(".bl-card").dataset.tab === "hang";
+    if (hang) mem.before(button("invite", BL.text("Invite Out"), askInvite));
     if (n.grudge === "hurt") grid.prepend(button("sorry", BL.text("Apologize"), () => say2(B.apologise(cur), "sorry", "nod", "sad"), "wide"));
     else if (isDue(cur)) grid.prepend(button("keep", BL.text(n.promise.what === "visit" ? "Keep Your Promise: Visit" : "Keep Your Promise: Help"), () => say2(B.keep(cur), "kept", "jump", "happy"), "wide"));
-    else mem.before((last = button("promise", BL.text(n.promise ? "Promise Made" : "Make a Promise"), askPromise)));
-    /* no hole in the two columns */
-    const odd = grid.querySelectorAll("button:not(.wide)").length % 2;
-    last.style.gridColumn = odd ? "1 / -1" : "auto";
+    else if (hang) mem.before(button("promise", BL.text(n.promise ? "Promise Made" : "Make a Promise"), askPromise));
     if (why) root.querySelector(".bl-notes").prepend(BL.el("p", "bl-why", why));
   };
 

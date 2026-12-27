@@ -49,11 +49,12 @@
     home: '<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',
     people: '<circle cx="8" cy="8" r="3.5"/><circle cx="17" cy="9" r="3"/><path d="M1.5 20c0-8 13-8 13 0zM15 20c0-3-1-5-2-6 4-3 10-1 10 6z"/>',
     work: '<path d="M8 7V4h8v3h6v13H2V7zm2 0h4V6h-4z"/>',
+    assets: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15.900V19h-2v-1.100c-1.700-.3-3-1.300-3.100-3h2c.1.900.8 1.400 2.100 1.400 1.400 0 1.800-.6 1.800-1.200 0-.7-.4-1.200-2.100-1.600-2-.5-3.400-1.200-3.400-2.900 0-1.400 1.100-2.300 2.700-2.600V5h2v1.100c1.700.4 2.600 1.600 2.700 2.900h-2c-.1-.9-.6-1.400-1.700-1.400s-1.700.5-1.700 1.200c0 .6.500 1 2.100 1.400s3.400 1.100 3.400 3c0 1.500-1.100 2.400-2.800 2.700z"/>',
     town: '<path d="M2 21V9l7-4v16zm8 0V3l8 3v15zm9 0v-9l3 2v7z"/>',
   };
   const bar = BL.el("nav");
   bar.id = "blTabs";
-  [["home", "Home"], ["people", "People"], ["work", "Work"], ["town", "Town"]].forEach(([key, label]) => {
+  [["home", "Home"], ["people", "People"], ["work", "Work"], ["assets", "Assets"], ["town", "Town"]].forEach(([key, label]) => {
     const b = BL.el("button");
     b.type = "button";
     b.dataset.bl = key;
@@ -61,7 +62,7 @@
     b.append(BL.el("span", "", BL.text(label)));
     b.onclick = () => {
       if (key === "home" || key === "people") return BL.tab(key);
-      const t = oldTab(key === "work" ? "Occupation" : "Activities");
+      const t = oldTab({ work: "Occupation", assets: "Assets", town: "Activities" }[key]);
       t && t.click();
     };
     bar.append(b);
@@ -76,12 +77,14 @@
   };
   BL.tab("home");
 
-  /* the money chips are the way into Assets now */
-  document.querySelector(".phone > .profile .money").addEventListener("click", (e) => {
-    e.stopImmediatePropagation();
-    const t = oldTab("Assets");
-    t && t.click();
-  }, true);
+  /* the first old tab is School, Infant, Job or Prison depending on your life: say the same thing here */
+  const workLabel = bar.querySelector("[data-bl=work] span");
+  const mirror = () => {
+    const was = oldTab("Occupation").querySelector("span").textContent.trim();
+    workLabel.textContent = !was || was === "Occupation" ? BL.text("Work") : was;
+  };
+  new MutationObserver(mirror).observe(oldTab("Occupation"), { childList: true, subtree: true, characterData: true });
+  mirror();
 
   /* the game's "Back" shortcut to the last screen lived in the old tab bar */
   const nav = document.querySelector(".phone .nav");
