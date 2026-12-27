@@ -637,7 +637,7 @@
                 )
               );
             }
-            if (!perkHire() && Math.random() < 0.25 - 0.0015 * state.stats.Smarts)
+            if (!perkHire() && Math.random() < 0.25 - 0.0015 * state.stats.Smarts - (window.blSkillHelp ? blSkillHelp(e) : 0))
               return (
                 (state.stats.Happiness = clamp(
                   state.stats.Happiness - hit("parttime" === t ? "partTimeRejection" : "fullTimeRejection"),

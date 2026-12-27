@@ -192,12 +192,12 @@
   };
 
   /* a picture of the room with the people in it */
-  const stage = (body, bg, who, mood) => {
+  const stage = (body, bg, who, mood, wear) => {
     const st = BL.el("div", `bl-roomview${who.length > 2 ? " many" : ""}`);
     st.style.backgroundImage = `url(bl/scene-${bg}.svg)`;
-    const me = BL.figure({ look: state.look, g: PG(), age: state.age, seed: state.lifeId, setting: "school" });
+    const me = BL.figure({ look: state.look, g: PG(), age: state.age, seed: state.lifeId, setting: wear || "school" });
     st.append(me);
-    who.forEach((o) => { const f = BL.figure({ look: o.look, g: o.g, age: ageOf(o), seed: full(o), setting: kin(o) ? "street" : o.role ? "work" : "school", mood: mood || moodOf(o.rel) }), b = BL.el("button", "bl-pupil"); b.type = "button"; b.setAttribute("aria-label", full(o)); b.append(f, BL.el("b", "", name(o))); b.onclick = () => { const p = person(o); p && BL.closeup.open(p, f); }; b.fig = f; st.append(b); });
+    who.forEach((o) => { const f = BL.figure({ look: o.look, g: o.g, age: ageOf(o), seed: full(o), setting: wear || (kin(o) ? "street" : o.role ? "work" : "school"), mood: mood || moodOf(o.rel) }), b = BL.el("button", "bl-pupil"); b.type = "button"; b.setAttribute("aria-label", full(o)); b.append(f, BL.el("b", "", name(o))); b.onclick = () => { const p = person(o); p && BL.closeup.open(p, f); }; b.fig = f; st.append(b); });
     body.append(st);
     return { me, people: [...st.querySelectorAll(".bl-pupil")].map((b) => b.fig) };
   };
@@ -236,7 +236,7 @@
   C.play = (e, done = after) => {
     const body = page(BL.text(e.title), null), folk = [...(e.who ? [e.who] : []), ...(e.others || [])];
     root.querySelector("[data-school=back]").hidden = true;
-    const art = e.chat ? { me: null, people: [] } : stage(body, e.bg, folk);
+    const art = e.chat ? { me: null, people: [] } : stage(body, e.bg, folk, 0, e.wear);
     if (e.chat) { const c = BL.el("div", "bl-gchat"), who = e.who; c.append(BL.el("b", "", BL.text("Class group chat")), BL.el("p", "", fill(BL.text(e.text), who))); who && c.prepend(npcFace(who.look, who.g, personAge(who), moodOf(who.rel), "bl-mface")); body.append(c); }
     if (e.note) body.append(BL.el("p", "bl-again", BL.text(e.note)));
     const card = BL.el("div", "bl-schoolcard"), list = BL.el("div", "bl-schoolacts");
@@ -244,13 +244,13 @@
     card.append(list);
     e.choices.forEach((c, i) => {
       const b = btn(fill(BL.text(c[0]), e.who), "", () => {
-        const r = C.choose(e, i), f = art.people[0], then = e.pick && e.pick(i, r);
+        const r = (e.choose || C.choose)(e, i), f = art.people[0], then = e.pick && e.pick(i, r);
         if (art.me) art.me.act(r.ok ? "cheer" : "no", 1600);
         if (f) { f.act(r.ok ? "nod" : "no", 1600); f.setFace(r.ok ? "laugh" : ""); }
         BL.sound(r.ok ? "a16_sndSimonCorrect.wav" : "a16_sndSimonIncorrect.wav");
         card.replaceChildren(BL.el("p", "", fill(BL.text(r.text), e.who)), chipsRow(r.chips), btn("Go on", "bl-go", () => (then ? C.play({ title: e.title, bg: e.bg, who: e.who, others: e.others, ...then }, done) : done()), "next"));
       }, `choice-${i}`);
-      if (c[1]) b.append(BL.el("small", "", BL.text(chanceWord(C.odds(c[1], e.who)))));
+      if (c[1]) b.append(BL.el("small", "", BL.text(chanceWord((e.odds || C.odds)(c[1], e.who)))));
       list.append(b);
     });
     body.append(card);

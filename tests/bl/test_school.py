@@ -246,3 +246,32 @@ def test_old_league_moves_over_and_names_are_real_but_never_blamed(sch):
     assert sch.evaluate("()=>{state.blTeam=null;state.leagues={sport:'basketball',pos:'Point guard',skill:66,awards:['Champion'],captain:true,seasons:2};BL.school.sports.migrate();const t=state.blTeam;return [t.sport,t.pos,t.skill,t.cups,t.captain,state.leagues]}") == ["basketball", "Guard", 66, 1, True, None]
     r = sch.evaluate("()=>Object.keys(BL_REAL_SCHOOLS).map(c=>{state.country=c;return ['Elementary School','Middle School','High School'].every(l=>SCHOOL_NAMES_FOR(c,l).length>3&&pickSchoolName(c,l))})"); assert len(r) == 20 and all(r)
     assert sch.evaluate("()=>{const n=state.school.name;punish(3);punish(6);return document.getElementById('log').textContent.split('\\n').some(x=>/expelled|suspended/.test(x)&&x.includes(n)&&/(expelled|suspended) from /.test(x)&&x.includes('from '+n))}") is False
+
+
+# ---- part 5: later life ----
+GROWN = """()=>{notice=()=>{};const s=state.school,n=(o,t)=>{o.rel=t==='friend'?90:50;return o};s.classmates.length=Math.min(12,s.classmates.length);const c=s.classmates;n(c[0],'friend');state.friends.push(c[0]);c[1].blHurt=1;state.blBully={name:c[2].first+' '+c[2].last,why:'home',done:false,heat:30,o:c[2]};state.blCrush={name:c[3].first+' '+c[3].last,love:60};BL.school.later.remember();state.age=28;state.school=null;renderStats()}"""
+
+def test_later_data_and_people_age(sch):
+    sch.evaluate(GROWN)
+    assert sch.evaluate("state.blAlumni.slice(0,4).map(o=>o.tag).sort()") == ["bully", "crush", "friend", "hurt"]
+    assert sch.evaluate("personAge(state.blAlumni[0])") == 28
+    assert sch.evaluate("()=>{const L=BL.school.later,bad=[];for(const [k,l] of Object.entries(L.MEET)){if(l.length!==3)bad.push(k);for(const e of l)for(const c of e[1])for(const p of ((c[3]||'')+' '+(c[5]||'')).split(' ').filter(Boolean))if(!/^(hap|hea|sma|rel|mon|perf|pal|speaking|team|leading|performing)[+-]\\d+$/.test(p)||(c[1]&&!c[4]))bad.push(k+p)}return bad}") == []
+
+@pytest.mark.parametrize("age", [28, 38, 58])
+def test_reunion_plays_through(sch, age):
+    sch.evaluate(GROWN); sch.evaluate("a=>{state.age=a;BL.school.later.reunion()}", age); n = 0
+    while sch.locator("[data-school=choice-0]").count(): sch.click("[data-school=choice-0]"); sch.click("[data-school=next]"); n += 1
+    assert n == 4; sch.click("[data-school=next]"); assert sch.locator("#blSchool").count() == 0 and sch.errors == []
+
+def test_old_friend_offers_and_boss(sch):
+    sch.evaluate(GROWN)
+    for k in ["money", "wedding", "boss", "job"]:
+        sch.evaluate("k=>BL.school.later.visit(state.blAlumni[0],k)", k); sch.click("[data-school=choice-0]"); sch.click("[data-school=next]"); sch.wait_for_timeout(200); assert sch.locator("#blSchool").count() == 0, k
+    assert sch.evaluate("!!state.job") and sch.errors == []
+
+def test_invitation_card_and_pro_contract(sch):
+    sch.evaluate(GROWN); sch.evaluate("()=>{popupQueue.length=0;state.blPro='soccer';state.age=18;BL.school.later.year()}"); sch.wait_for_selector("#evWrap.open", timeout=8000)
+    sch.wait_for_timeout(600); sch.locator("#ev [data-c]").first.dblclick(force=True, no_wait_after=True); sch.wait_for_function("!!state.job", timeout=8000); assert "Soccer" in sch.evaluate("state.job.t") and sch.errors == []
+
+def test_skills_help_at_work(sch):
+    assert sch.evaluate("()=>{state.blSkills={computers:80};const j=JOB_DATA.fulltime.find(x=>/Program|Software/.test(x.t));const a=blSkillHelp(j),b=blSkillHelp(JOB_DATA.fulltime.find(x=>/Baker/.test(x.t)));return a>0.15&&b===0}")
