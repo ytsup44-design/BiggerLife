@@ -54,7 +54,7 @@ def test_bed_order_one_line_kiss_bed_blanket_after(life):
 def test_every_place_plays(life):
     life.evaluate("localStorage.removeItem('biggerlife-scenes-off');BL.cinema.queue=()=>{}")
     for k in life.evaluate("Object.keys(BL.love.PLACES)"):
-        bg = life.evaluate("async k=>{const p=who('Lina');p.obj.intimate=true;p.obj.lovedAt=state.age;const s=BL.love.scene(p,{place:k,touches:['massage'],outfit:'dressy',safe:true});const u=[...new Set(s.beats.map(b=>b.bg).filter(Boolean))];const ok=(await Promise.all(u.map(b=>fetch('bl/scene-'+b+'.svg').then(r=>r.ok)))).every(Boolean);void BL.cinema.play({...s,choice:BL.love.morning(p)});return ok}", k)
+        bg = life.evaluate("async k=>{const p=who('Lina');p.obj.intimate=true;p.obj.lovedAt=state.age;const s=BL.love.scene(p,{place:k,touches:['massage'],outfit:'dressy',safe:true});const u=[...new Set(s.beats.map(b=>b.bg).filter(Boolean))];const ok=(await Promise.all(u.map(b=>fetch('bl/scene-'+b+'.webp').then(r=>r.ok)))).every(Boolean);void BL.cinema.play({...s,choice:BL.love.morning(p)});return ok}", k)
         assert bg, k
         life.wait_for_timeout(700); play_through(life)
     assert life.errors == []
@@ -112,7 +112,7 @@ def test_no_touching_at_work(life):
 def test_every_date_plays(life):
     life.evaluate("localStorage.removeItem('biggerlife-scenes-off');BL.cinema.queue=()=>{}")
     for i, k in enumerate(life.evaluate("Object.keys(BL.dates.VENUES)")):
-        assert life.evaluate("async k=>{const v=BL.dates.VENUES[k];const ok=(await fetch('bl/scene-'+v.bg+'.svg')).ok;const s={n:0},p=who('Lina');void BL.cinema.play({...BL.dates.scene(p,k,s),choice:BL.dates.ending(p,s)});return ok}", k), k
+        assert life.evaluate("async k=>{const v=BL.dates.VENUES[k];const ok=(await fetch('bl/scene-'+v.bg+'.webp')).ok;const s={n:0},p=who('Lina');void BL.cinema.play({...BL.dates.scene(p,k,s),choice:BL.dates.ending(p,s)});return ok}", k), k
         life.wait_for_timeout(700); taps, replies = play_through(life, pick=i)
         assert replies >= 4, k
     assert life.errors == []

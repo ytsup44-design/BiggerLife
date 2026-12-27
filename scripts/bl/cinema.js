@@ -20,6 +20,9 @@
      Beats may be added to the list while it plays, so an evening can grow from the choices made in it.
      or a question in the middle: { ask, reply: [{ label, tone, run, then: beat or beats }] }.
      pose: stand, table, sofa, bed, walk. It stays until another beat changes it; so do bg, music and air. */
+  /* people take on the light of the place they stand in: "eve" is a warm lamp-lit night, "neon" a club, "low" a low sun */
+  const LIGHT = { neon: "club underground vip karaoke tvstudio arcade stage", low: "beach park paris roof cemetery love-island", eve: "evening restaurant gala opera cinema diner door rooftop rink stars penthouse dorm birth-old love-small love-nice love-theirs love-dorm love-motel love-suite love-mansion love-beachhouse love-cabin love-office love-bath love-tent love-car love-yacht" };
+  BL.light = (el, bg) => { el.dataset.light = Object.keys(LIGHT).find((k) => LIGHT[k].split(" ").includes(bg)) || "day"; };
   async function play(scene) {
     if (scene.intro) await scene.intro();
     const root = BL.el("section");
@@ -27,11 +30,12 @@
     root.dataset.scene = scene.key;
     if (scene.pov) root.classList.add("pov");
     const world = BL.el("div", "bl-world");
-    const far = img("bl-far", `bl/scene-${scene.bg}.svg`);
-    const near = img("bl-near", `bl/near-${scene.near || "out"}.svg`);
+    const far = img("bl-far", `bl/scene-${scene.bg}.webp`);
+    const near = img("bl-near", `bl/near-${scene.near || "out"}.webp`);
     const cast = BL.el("div", "bl-cast");
     const behind = img("bl-behind"), front = img("bl-front");
     world.append(far, behind, cast, front, near);
+    BL.light(world, scene.bg);
     const top = BL.el("div", "bl-ctop");
     const skip = BL.el("button", "bl-skip", "▶▶");
     skip.type = "button";
@@ -84,7 +88,7 @@
     const setPose = (p) => {
       pose = p;
       world.dataset.pose = p;
-      const art = { table: ["", "bl/front-table.svg"], sofa: ["bl/behind-sofa.svg", ""], bed: ["bl/behind-bed.svg", "bl/front-bed.svg"] }[p] || ["", ""];
+      const art = { table: ["", "bl/front-table.webp"], sofa: ["bl/behind-sofa.webp", ""], bed: ["bl/behind-bed.webp", "bl/front-bed.webp"] }[p] || ["", ""];
       behind.hidden = !art[0]; front.hidden = !art[1];
       if (art[0]) behind.src = art[0];
       if (art[1]) front.src = art[1];
@@ -104,8 +108,8 @@
       if (a && BL.audio) BL.audio.blip(a.seed, line);
     };
     const set = (b) => {
-      if (b.bg) far.src = `bl/scene-${b.bg}.svg`;
-      if (b.near) near.src = `bl/near-${b.near}.svg`;
+      if (b.bg) { far.src = `bl/scene-${b.bg}.webp`; BL.light(world, b.bg); }
+      if (b.near) near.src = `bl/near-${b.near}.webp`;
       if (b.pose && b.pose !== pose) setPose(b.pose);
       if (b.swap) {
         const [i, p] = b.swap;
@@ -183,7 +187,7 @@
       cast.hidden = false;
       behind.style.visibility = front.style.visibility = "";
       cast.dataset.duo = "";
-      if (scene.lastBg) far.src = `bl/scene-${scene.lastBg}.svg`;
+      if (scene.lastBg) { far.src = `bl/scene-${scene.lastBg}.webp`; BL.light(world, scene.lastBg); }
       if (scene.choice) {
         camera(null);
         const o = await choose(scene.choice.ask, scene.choice.options);

@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><body><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as K from "./kit.js"; const all = {};
+for (const f of (new URLSearchParams(location.search).get("f") || "").split(",")) Object.assign(all, (await import(`./${f}.js`)).scenes);
+window.names = Object.keys(all);
+window.shoot = (n, extra) => { K.begin([...n].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 99991); return K.render({ ...all[n](), ...extra }); };
+window.ready = 1;
+</script>

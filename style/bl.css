@@ -20,11 +20,11 @@
 
 .bl-fig { aspect-ratio: 1 / 2; position: relative; flex: none; }
 .bl-body, .bl-body > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bl-body .bl-face { position: absolute; left: calc((100% - var(--hw, 59) * 1%) / 2); top: calc((var(--chin, 61) - var(--hw, 59)) * .5%); width: calc(var(--hw, 59) * 1%); height: auto; }
+.bl-body .bl-face { position: absolute; left: calc((100% - var(--hw, 65) * 1%) / 2); top: calc((var(--chin, 75.5) - var(--hw, 65)) * .5%); width: calc(var(--hw, 65) * 1%); height: auto; }
 .bl-body > svg { transform: scaleX(var(--wide, 1)); }
 .bl-body img { position: absolute; object-fit: contain; object-position: top; }
-.bl-body .w-top { left: 17%; width: 66%; top: 30%; height: 34%; }
-.bl-body .w-bottom { left: 27%; width: 46%; top: 57%; height: 37%; }
+.bl-body .w-top { left: 12%; width: 76%; top: 35%; height: 34%; }
+.bl-body .w-bottom { left: 23%; width: 54%; top: 61%; height: 33%; }
 
 .phone.bl > .dock { flex: none; height: auto !important; padding: 6px 8px; background: var(--bl-navy) !important; display: flex; flex-direction: column; gap: 6px; }
 .phone.bl .dock::before, .phone.bl .dock::after { display: none !important; }
@@ -69,7 +69,7 @@
 .bl-portrait figcaption { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bl-portrait small { display: block; font-size: 9px; }
 .bl-yard { flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; }
-.bl-ground { position: relative; height: 100%; min-width: 100%; background: url(../unsorted/bl/yard.svg) repeat-x bottom left / auto 100%; }
+.bl-ground { position: relative; height: 100%; min-width: 100%; background: url(../unsorted/bl/yard.webp) repeat-x bottom left / auto 100%; }
 .bl-person { position: absolute; width: 112px; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; color: #1d2b4a; }
 .bl-person .bl-fig { height: calc(var(--fh) * var(--age)); }
 .bl-person.row0 { bottom: 4px; z-index: 3; }
@@ -98,12 +98,12 @@
 .bl-fig { transform-origin: 50% 100%; }
 .bl-body svg { overflow: visible; }
 .bl-body .arm-l, .bl-body .arm-r, .bl-body .leg-l, .bl-body .leg-r { transition: transform .22s; }
-.bl-body .arm-l { transform-origin: 32px 71px; }
-.bl-body .arm-r { transform-origin: 68px 71px; }
-.bl-body .leg-l { transform-origin: 42px 122px; }
-.bl-body .leg-r { transform-origin: 58px 122px; }
+.bl-body .arm-l { transform-origin: 29px 81px; }
+.bl-body .arm-r { transform-origin: 71px 81px; }
+.bl-body .leg-l { transform-origin: 41px 131px; }
+.bl-body .leg-r { transform-origin: 59px 131px; }
 .bl-body .bl-face { transform-origin: 50% 90%; animation: bl-look 5.2s ease-in-out infinite var(--d, 0s); }
-.bl-body .torso { transform-origin: 50px 120px; animation: bl-breathe 3.4s ease-in-out infinite var(--d, 0s); }
+.bl-body .torso { transform-origin: 50px 129px; animation: bl-breathe 3.4s ease-in-out infinite var(--d, 0s); }
 @keyframes bl-breathe { 50% { transform: scaleY(1.025); } }
 @keyframes bl-look { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(2deg) translateY(-.6%); } }
 .bl-fig[data-act=wave] .arm-r { animation: bl-wave .5s ease-in-out infinite alternate; }
@@ -269,7 +269,7 @@
 .bl-cast[data-duo=hug] .bl-actor:nth-child(1) .bl-body, .bl-cast[data-duo=kiss] .bl-actor:nth-child(1) .bl-body, .bl-cast[data-duo=dance] .bl-actor:nth-child(1) .bl-body { transform: perspective(520px) rotateY(34deg); transition: transform .4s; }
 .bl-stage[data-duo=hug] .bl-fig:not(.bl-me) .bl-body, .bl-stage[data-duo=kiss] .bl-fig:not(.bl-me) .bl-body, .bl-stage[data-duo=dance] .bl-fig:not(.bl-me) .bl-body,
 .bl-cast[data-duo=hug] .bl-actor:nth-child(2) .bl-body, .bl-cast[data-duo=kiss] .bl-actor:nth-child(2) .bl-body, .bl-cast[data-duo=dance] .bl-actor:nth-child(2) .bl-body { transform: perspective(520px) rotateY(-34deg); transition: transform .4s; }
-.bl-over { position: absolute; left: calc((100% - var(--hw, 59) * 1%) / 2); top: calc((var(--chin, 61) - var(--hw, 59)) * .5%); width: calc(var(--hw, 59) * 1%); aspect-ratio: 1; pointer-events: none; }
+.bl-over { position: absolute; left: calc((100% - var(--hw, 65) * 1%) / 2); top: calc((var(--chin, 75.5) - var(--hw, 65)) * .5%); width: calc(var(--hw, 65) * 1%); aspect-ratio: 1; pointer-events: none; }
 .bl-over i { position: absolute; }
 .bl-over.blush i, .bl-over.laugh i { width: 20%; height: 11%; top: 61%; border-radius: 50%; background: #ff5b7a; opacity: .5; filter: blur(2px); }
 .bl-over.blush i:nth-child(1), .bl-over.laugh i:nth-child(1) { left: 21%; } .bl-over.blush i:nth-child(2), .bl-over.laugh i:nth-child(2) { right: 21%; }
@@ -558,3 +558,11 @@
 #blStory .bl-roomview.three .bl-fig { max-height: 252px; } #blStory .bl-roomview.three { gap: 1%; }
 
 .bl-switches { display: grid; gap: 9px; margin: 6px 0 14px; } .bl-switches button { position: relative; text-align: left; border: 0; border-radius: 14px; background: #eef2f9; color: #1d2b4a; font: inherit; font-weight: 800; min-height: 54px; padding: 8px 74px 8px 14px; cursor: pointer; } .bl-switches small { display: block; font-weight: 600; font-size: 12px; opacity: .75; } .bl-switches i { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-style: normal; background: #a7b0c2; color: #fff; border-radius: 14px; padding: 5px 12px; } .bl-switches .on i { background: #2f9e4a; }
+
+/* people stand in the 3D places: a soft shadow under their feet, and the light of the room on them */
+.bl-roomview .bl-fig, .bl-actor .bl-fig, #blRoom .bl-fig { position: relative; }
+.bl-roomview .bl-fig::before, .bl-world:not([data-pose=bed]):not([data-pose=sofa]):not([data-pose=table]) .bl-actor .bl-fig::before, #blRoom .bl-fig::before { content: ""; position: absolute; left: 4%; right: -4%; bottom: -1.5%; height: 6%; border-radius: 50%; background: radial-gradient(closest-side, #1a0f2a80, #1a0f2a4d 45%, #1a0f2a00); z-index: -1; }
+.bl-roomview .bl-fig, .bl-actor .bl-fig, #blRoom .bl-fig { isolation: isolate; }
+[data-light=eve] .bl-fig { filter: brightness(.9) sepia(.16) saturate(1.12); }
+[data-light=neon] .bl-fig { filter: brightness(.9) saturate(1.15) hue-rotate(-6deg); }
+[data-light=low] .bl-fig { filter: sepia(.14) saturate(1.1); }

@@ -307,7 +307,7 @@
     };
     if (N.job()) { const b = BL.el("button", "bl-shift", BL.text({ dj: "Play a set tonight", bar: "Work a bar shift", door: "Work the door" }[N.job()])); b.type = "button"; b.disabled = used().shifts >= 2; b.onclick = () => { close(); void N.shift(); }; body.append(b); }
     h("Where to?");
-    group("bl-venues", Object.entries(N.VENUES), "key", (b, k, v) => { b.style.backgroundImage = `linear-gradient(#0000 40%, #000c), url(bl/scene-${v.bg}.svg)`; b.append(BL.el("b", "", BL.text(v.label)), BL.el("span", "", usd(cost(v.price)))); });
+    group("bl-venues", Object.entries(N.VENUES), "key", (b, k, v) => { b.style.backgroundImage = `linear-gradient(#0000 40%, #000c), url(bl/scene-${v.bg}.webp)`; b.append(BL.el("b", "", BL.text(v.label)), BL.el("span", "", usd(cost(v.price)))); });
     h("What do you wear?");
     group("bl-chips", Object.entries(N.OUTFITS), "wear", (b, k, v) => (b.textContent = BL.text(v[0])));
     h("Who comes along?");

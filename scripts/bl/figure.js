@@ -61,7 +61,7 @@
       ? `${solid("M37 140h10l-.6 18 .2 24h-7.600l-.6-24z", skin, id)}<path d="M39 160q3 2 6 0" ${thin}/>`
       : `${solid(legD, pants, id)}<path d="M35.5 122q4 6 11 6M37 153q5 2 10 0M38 157q4 1 8 0" ${thin}/>${low === "jeans" ? `<path d="M36 180h12.5" stroke="#fff" stroke-width=".8" opacity=".45" stroke-dasharray="1.6 1"/><path d="M34.8 121q1 7 7 8" fill="none" stroke="#fff" stroke-width=".6" opacity=".5" stroke-dasharray="1.4 1"/>` : ""}${low === "cargo" ? `<path d="M34.5 146h7v10h-6.500z" fill="#000" opacity=".16"/><path d="M34.5 149h7" ${thin}/>` : ""}`}
       <path d="M36 181h12.500l1 6.500q0 3.5-4 3.500H31q-4.5 0-4-3.500q1-4 9-6.500z" fill="${shoes}" ${L}/><path d="M27.2 188.400h22" stroke="#2a1a14" stroke-width="1.6" opacity=".55"/><path d="M36.5 183.500l4 1.600M35 185.500l4 1.5" stroke="#2a1a14" stroke-width=".7" opacity=".6"/></g></g>`;
-    const hand = `<path d="M17.5 121l8.5 1.800q1.8 5-.2 9.500q-1 3.6-3.6 3.400q-5.6-.6-6.5-6.500q-.3-4 1.8-8.200z" fill="${skin}" ${L}/><path d="M25.6 124.500q3.2 1.8 2.5 5.400q-1 2.2-2.6 1.200M19.5 129.500l-.4 4.500M22.4 130.300l-.2 4.6" fill="none" stroke="#2a1a14" stroke-width=".8" stroke-linecap="round" opacity=".75"/>`;
+    const hand = `<path d="M24.5 122.5q4.4 1.600 4 6.200q-.8 3.800-4.500 2z" fill="${skin}" ${L}/><path d="M17.5 121l8.5 1.800q1.8 5-.2 9.500q-1 3.6-3.6 3.400q-5.6-.6-6.5-6.500q-.3-4 1.8-8.200z" fill="${skin}" ${L}/><path d="M19.5 129.500l-.4 4.500M22.4 130.300l-.2 4.6" fill="none" stroke="#2a1a14" stroke-width=".8" stroke-linecap="round" opacity=".75"/>`;
     const arm = (side) => `<g class="arm-${side}"><g${side === "l" ? "" : ' transform="matrix(-1 0 0 1 100 0)"'}>${hand}${long
       ? `${solid("M35 66q-8 1-10 10l-8.6 43q4.6 3.6 10 2.200L36 88z", top === "jacket" ? o.coat : shirt, id)}<path d="M23 92q4 3 8 2M21 104q4 2 8 1" ${thin}/><path d="M16.6 117.500l10.2 2.4" stroke="#1b1210" stroke-width="1.3" opacity=".4"/>`
       : `${solid("M27 82l-9.6 38 9 2.200L36 88z", skin, id)}${solid("M36 65.500q-9 .5-11.4 10L21.5 90q6 4 13 3l3-10z", shirt, id)}<path d="M22.4 87.500q6 3.5 12.4 3" ${thin}/>`}</g></g>`;
@@ -98,8 +98,8 @@
     const root = BL.el("div", `bl-fig ${stage}`);
     root.style.setProperty("--age", age < 1 ? 0.5 : age < 4 ? 0.52 : age < 8 ? 0.64 : age < 13 ? 0.76 : age < 18 ? 0.9 : age > 74 ? 0.95 : 1);
     /* children have bigger heads for their body, as in life */
-    root.style.setProperty("--hw", stage !== "grown" ? 66 : age < 8 ? 72 : age < 13 ? 67 : age < 18 ? 62 : 59);
-    root.style.setProperty("--chin", stage === "newborn" ? 140 : stage === "sitting" ? 132 : 61);
+    root.style.setProperty("--hw", stage !== "grown" ? 66 : BL.HEAD.width(age));
+    root.style.setProperty("--chin", stage === "newborn" ? 140 : stage === "sitting" ? 132 : BL.HEAD.chin);
     root.style.setProperty("--wide", stage === "grown" ? (0.95 + (h % 13) / 100).toFixed(2) : 1);
     root.style.setProperty("--d", `-${h % 40 / 10}s`);
     const cloth = ["#a9cdf0", "#f3c1cf", "#f6e3a4", "#b9e0c6", "#d3c4ee"][h % 5];
@@ -108,6 +108,7 @@
       : grown({ skin, shirt, pants, shoes, id, h, g: p.g, age, coat: ["#4a5a78", "#6d4c3a", "#2f3a35", "#7a3b45"][(h >>> 5) % 4], plainTop: !!worn.top, plainLow: !!worn.bottom });
     root.innerHTML = `<div class="bl-body"><svg viewBox="0 0 100 200" aria-hidden="true"><defs><linearGradient id="s${id}"><stop stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient></defs>${inside}</svg></div>`;
     const body = root.firstChild;
+    if (stage === "grown") BL.shapeBody(body.firstChild, p.g === "f" && age >= 13 ? "f" : "m");
     for (const [slot, cls] of [["bottom", "w-bottom"], ["top", "w-top"]]) {
       if (worn[slot] && worn[slot].src) {
         const img = BL.el("img", cls);

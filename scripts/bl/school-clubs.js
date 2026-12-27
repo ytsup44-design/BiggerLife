@@ -68,7 +68,7 @@
   K.list = () => {
     const body = page(BL.text("Clubs"), () => C.room("arts")), list = BL.el("div", "bl-clubgrid");
     body.append(BL.el("p", "bl-hint", BL.text("You can be in one club. Each one is a different game.")));
-    Object.entries(CLUBS).forEach(([id, c]) => { const b = btn(c[0], "", () => { K.join(id); K.home(); }, `club-${id}`); b.style.backgroundImage = `linear-gradient(#0000 25%, #000c), url(bl/scene-${c[3]}.svg)`; b.append(BL.el("small", "", BL.text(SKILL[c[2]]))); list.append(b); });
+    Object.entries(CLUBS).forEach(([id, c]) => { const b = btn(c[0], "", () => { K.join(id); K.home(); }, `club-${id}`); b.style.backgroundImage = `linear-gradient(#0000 25%, #000c), url(bl/scene-${c[3]}.webp)`; b.append(BL.el("small", "", BL.text(SKILL[c[2]]))); list.append(b); });
     body.append(list);
     const b = btn("Start your own club", "bl-officebtn", K.start, "startclub"); b.disabled = C.days().left <= 0 || mates().length < 3; body.append(b);
   };

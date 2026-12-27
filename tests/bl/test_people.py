@@ -56,3 +56,19 @@ def test_buttons(page):
         page.evaluate("['screen','evWrap','jmWrap'].forEach(i=>document.getElementById(i).classList.remove('open'));BL.history.close()")
     page.click(".bl-tree"); page.wait_for_timeout(900)
     assert page.evaluate("document.getElementById('ftWrap').getBoundingClientRect().top") < 100
+
+
+def test_everybody_shares_one_body_shape(page):
+    """Broader shoulders than hips are not enough: head, body and legs keep one ratio, for men and women alike."""
+    r = page.evaluate("""()=>['m','f'].map(g=>{const f=BL.figure({look:randomLook(),g,age:30,seed:'shape',outfit:{top:{type:'tee',color:'#fff'},bottom:{type:'jeans',color:'#234'},shoes:{type:'sneakers',color:'#111'}}});
+      f.style.cssText='position:fixed;left:0;top:0;height:400px;z-index:9999';document.body.append(f);const b=q=>f.querySelector(q).getBBox(),t=b('.torso'),l=b('.leg-l'),a=b('.arm-l'),bad=/NaN|undefined/.test(f.innerHTML);f.remove();
+      return {bad,torso:t.width,leg:l.height,arm:a.width,head:+f.style.getPropertyValue('--hw'),sole:l.y+l.height}})""")
+    for b in r:
+        assert not b["bad"] and b["head"] == 65 and b["leg"] < 68 and 188 < b["sole"] < 194, r
+        assert b["torso"] > 40 and b["arm"] > 16, r
+    assert abs(r[0]["leg"] - r[1]["leg"]) < 1, r
+
+
+def test_every_piece_of_clothing_bends_cleanly(page):
+    r = page.evaluate("""()=>{const C=BL.clothes,bad=[];for(const set of C.SETTINGS)for(const g of ['m','f'])for(let i=0;i<8;i++){const f=BL.figure({look:randomLook(),g,age:30,seed:set+i,setting:set});if(/NaN|undefined|Infinity/.test(f.querySelector('svg').innerHTML))bad.push(set+g+i)}return bad}""")
+    assert r == []

@@ -32,8 +32,8 @@ def test_heads_keep_their_size_next_to_the_body(make_page, w, h):
 
 def test_no_two_heads_no_addiction_face(page):
     r = page.evaluate("""async()=>{const px=async l=>{const c=await composeFace(3,'happy',l,'m',null,{genes:1});return c.getContext('2d').getImageData(0,0,250,250).data.join()};
-      const base={...state.look};delete base.addict;const a=await px(base);return [a===await px({...base,addict:{lv:3}}),a===await px({...base,twin:1}),BIRTH_TRAITS.find(t=>t.id==='chimera').base]}""")
-    assert r == [True, True, 0]
+      const base={...state.look};delete base.addict;const a=await px(base);return [a===await px({...base,addict:{lv:3}}),a===await px({...base,twin:1}),a===await px({...base,fur:1}),BIRTH_TRAITS.find(t=>t.id==='chimera').base,BIRTH_TRAITS.find(t=>t.id==='hypertrichosis').base]}""")
+    assert r == [True, True, True, 0, 0]
 
 def test_badges_gone_from_home(page):
     assert not page.locator("#heirBtn").is_visible() and not page.locator("#discordLink").is_visible()

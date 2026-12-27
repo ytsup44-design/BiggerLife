@@ -293,7 +293,7 @@
     Object.entries(PLACES).forEach(([k, [label, bg, price, open]]) => {
       const v = BL.el("button");
       v.type = "button"; v.dataset.lux = k; v.disabled = b.n >= 2 || cost(price) > state.money;
-      v.style.backgroundImage = `linear-gradient(#0000 40%, #000c), url(bl/scene-${bg}.svg)`;
+      v.style.backgroundImage = `linear-gradient(#0000 40%, #000c), url(bl/scene-${bg}.webp)`;
       v.append(BL.el("b", "", BL.text(label)), BL.el("span", "", usd(cost(price))));
       v.onclick = async () => {
         close(); b.n++; state.money -= cost(price);

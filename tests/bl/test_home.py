@@ -23,4 +23,4 @@ def test_everything_fits(make_page, w, h):
 def test_prison_and_child_rooms(page):
     page.evaluate("state.age=5; renderStats()"); page.wait_for_timeout(300)
     assert page.get_attribute("#blRoom", "data-room") == "child"
-    assert page.evaluate("fetch('bl/room-child.svg').then(r=>r.ok)")
+    assert page.evaluate("fetch('bl/room-child.webp').then(r=>r.ok)")

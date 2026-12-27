@@ -58,8 +58,8 @@ function zodiacSign() {
               .sort((t, a) => n(a, e.eyes) - n(t, e.eyes))
               .slice(0, 2)[Math.floor(2 * Math.random())])
           : delete e.eye2,
-          a("hypertrichosis") ? (e.fur = 1) : delete e.fur,
-          delete e.twin; // [BiggerLife] no two-headed characters
+          delete e.fur,
+          delete e.twin; // [BiggerLife] no two-headed or fur-covered characters
       }
       const seededRand = (e) => () => {
         e = (e + 1831565813) | 0;
@@ -698,7 +698,7 @@ function zodiacSign() {
         const r = ("f" === o ? FACE_LAYERS_F : FACE_LAYERS)[e],
           i = (e) => e[a.seed % e.length],
           l = "f" === o ? "f-" : "",
-          c = btShow || s.genes ? a : {},
+          c = btShow || s.genes ? { ...a, fur: 0 } : {},
           d =
             a === state.look && state.mod && state.mod.color ? state.mod.color : 5 === e ? "#c9c9c9" : a.hair,
           u = 5 === e ? "#9a9a9a" : shade(a.hair, 0.8),

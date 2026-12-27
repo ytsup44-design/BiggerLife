@@ -164,7 +164,7 @@
     room = "";
     const s = state.school, d = days(), body = page(s.name);
     const top = BL.el("div", "bl-schooltop");
-    top.style.backgroundImage = "linear-gradient(#0000 30%, #0a1730cc), url(bl/scene-school.svg)";
+    top.style.backgroundImage = "linear-gradient(#0000 30%, #0a1730cc), url(bl/scene-school.webp)";
     const bars = BL.el("div", "bl-minis"); bars.append(bar("Grades", s.grades), bar("Popularity", s.popularity));
     top.append(BL.el("small", "", `${BL.text(s.level)}, ${state.birthYear + state.age}`), bars);
     body.append(top);
@@ -174,7 +174,7 @@
     const grid = BL.el("div", "bl-rooms");
     C.rooms().forEach((k) => {
       const r = ROOMS[k], locked = k === "secret" && !d.secret, b = btn(locked ? "???" : r.n, locked ? "locked" : "", () => (locked ? explore() : C.room(k)), `room-${k}`);
-      b.style.backgroundImage = `linear-gradient(#0000 35%, #000c), url(bl/scene-${locked ? "door" : r.bg}.svg)`;
+      b.style.backgroundImage = `linear-gradient(#0000 35%, #000c), url(bl/scene-${locked ? "door" : r.bg}.webp)`;
       if (!locked) { const who = BL.el("span", "bl-whos"); C.here(k).forEach((o) => who.append(npcFace(o.look, o.g, personAge(o), moodOf(o.rel), "bl-mface"))); b.append(who); }
       if (d.later.some((x) => x.now || x.age < state.age)) k === "hall" && b.append(BL.el("i", "bl-badge", "!"));
       grid.append(b);
@@ -194,7 +194,8 @@
   /* a picture of the room with the people in it */
   const stage = (body, bg, who, mood, wear) => {
     const st = BL.el("div", `bl-roomview${who.length > 2 ? " many" : ""}`);
-    st.style.backgroundImage = `url(bl/scene-${bg}.svg)`;
+    st.style.backgroundImage = `url(bl/scene-${bg}.webp)`;
+    BL.light(st, bg);
     const me = BL.figure({ look: state.look, g: PG(), age: state.age, seed: state.lifeId, setting: wear || "school" });
     st.append(me);
     who.forEach((o) => { const f = BL.figure({ look: o.look, g: o.g, age: ageOf(o), seed: full(o), setting: wear || (kin(o) ? "street" : o.role ? "work" : "school"), mood: mood || moodOf(o.rel) }), b = BL.el("button", "bl-pupil"); b.type = "button"; b.setAttribute("aria-label", full(o)); b.append(f, BL.el("b", "", name(o))); b.onclick = () => { const p = person(o); p && BL.closeup.open(p, f); }; b.fig = f; st.append(b); });

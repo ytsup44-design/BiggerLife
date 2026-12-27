@@ -57,7 +57,7 @@
     const key = BL.roomKey(state);
     if (room.dataset.room !== key) {
       room.dataset.room = key;
-      art.src = `bl/room-${key}.svg`;
+      art.src = `bl/room-${key}.webp`;
     }
     const outfit = BL.plainOutfit(state.wardrobe);
     const mood = state.stats.Happiness < 30 ? "sad" : "happy";

@@ -28,7 +28,7 @@ def test_hundreds_of_nights(life):
       return {bad,bgs:[...bgs],homes,cnt}}""")
     assert r["bad"] == [] and r["cnt"] == 360 and len(r["homes"]) > 30
     assert all(d <= 2 and a >= 18 for d, a in r["homes"])
-    assert all(life.evaluate("b=>Promise.all(b.map(x=>fetch('bl/scene-'+x+'.svg').then(r=>r.ok)))", r["bgs"]))
+    assert all(life.evaluate("b=>Promise.all(b.map(x=>fetch('bl/scene-'+x+'.webp').then(r=>r.ok)))", r["bgs"]))
     assert life.errors == []
 
 def test_three_nights_a_year_and_eighteen(life):
