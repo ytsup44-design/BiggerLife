@@ -90,6 +90,7 @@
     b.onclick = () => {
       if (key === "home" || key === "people") return BL.tab(key);
       if (key === "work" && BL.work && BL.work.enter()) return;
+      if (key === "town" && BL.town && BL.town.enterTab()) return;
       const t = oldTab({ work: "Occupation", assets: "Assets", town: "Activities" }[key]);
       t && t.click();
     };
