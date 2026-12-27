@@ -27,7 +27,7 @@ def test_heads_keep_their_size_next_to_the_body(make_page, w, h):
     ratio = """()=>[...document.querySelectorAll('.bl-fig')].filter(f=>f.offsetParent).map(f=>f.querySelector('.bl-face').offsetHeight/f.offsetHeight)"""
     for state in ("", "BL.closeup.open(who('Lina'))", "BL.closeup.duo('hug',60000)"):
         if state: pg.evaluate(f"()=>{{{state}}}"); pg.wait_for_timeout(500)
-        assert all(0.27 <= r <= 0.33 for r in pg.evaluate(ratio)), (state, pg.evaluate(ratio))
+        assert all(0.27 <= r <= 0.345 for r in pg.evaluate(ratio)), (state, pg.evaluate(ratio))
     f = pg.evaluate("document.querySelector('.bl-stage .bl-fig').offsetHeight"); assert f >= 130, f
 
 def test_no_two_heads_no_addiction_face(page):

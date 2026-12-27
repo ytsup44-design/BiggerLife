@@ -61,7 +61,7 @@ def test_buttons(page):
 def test_everybody_shares_one_body_shape(page):
     """Broader shoulders than hips are not enough: head, body and legs keep one ratio, for men and women alike."""
     r = page.evaluate("""()=>['m','f'].map(g=>{const f=BL.figure({look:randomLook(),g,age:30,seed:'shape',outfit:{top:{type:'tee',color:'#fff'},bottom:{type:'jeans',color:'#234'},shoes:{type:'sneakers',color:'#111'}}});
-      f.style.cssText='position:fixed;left:0;top:0;height:400px;z-index:9999';document.body.append(f);const b=q=>f.querySelector(q).getBBox(),t=b('.torso'),l=b('.leg-l'),a=b('.arm-l'),bad=/NaN|undefined/.test(f.innerHTML);f.remove();
+      f.style.cssText+=';position:fixed;left:0;top:0;height:400px;z-index:9999';document.body.append(f);const b=q=>f.querySelector(q).getBBox(),t=b('.torso'),l=b('.leg-l'),a=b('.arm-l'),bad=/NaN|undefined/.test(f.innerHTML);f.remove();
       return {bad,torso:t.width,leg:l.height,arm:a.width,head:+f.style.getPropertyValue('--hw'),sole:l.y+l.height}})""")
     for b in r:
         assert not b["bad"] and b["head"] == 65 and b["leg"] < 68 and 188 < b["sole"] < 194, r
