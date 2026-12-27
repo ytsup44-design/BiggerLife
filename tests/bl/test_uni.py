@@ -150,5 +150,5 @@ def test_you_can_apply_from_the_work_button(page):
     page.click("#blStory [data-story=back]"); page.click("#blStory [data-story=applyuni]"); page.wait_for_timeout(300); assert page.locator("#blStory [data-story=write]").count() == 1
     page.evaluate("()=>{BL.story.close(); state.graduated=false; BL.work.home()}"); assert page.locator("#blStory [data-story=applyuni]").is_disabled() and "diploma" in page.inner_text("#blStory")
     page.evaluate("()=>{BL.story.close(); state.graduated=true; hireJob(JOB_DATA.fulltime.find(j=>/None|High School/.test(j.edu)&&!j.old),'fulltime')}"); page.wait_for_timeout(300)
-    if page.evaluate("BL.work.on()"): page.evaluate("BL.work.open()"); assert page.locator("#blStory [data-story=applyuni]").count() == 1
+    if page.evaluate("BL.work.on()"): page.evaluate("BL.work.open()"); assert page.locator("#blStory [data-story=applyuni]").count() == 1, page.inner_text("#blStory")
     assert page.errors == []
