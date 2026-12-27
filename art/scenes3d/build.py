@@ -13,6 +13,6 @@ files = ",".join(sorted(f.stem for f in HERE.glob("scenes-*.js"))); out = pathli
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]); g = b.new_page(); g.on("console", lambda m: print("  ", m.text[:300]) if m.type in ("error", "warning") and "GPU stall" not in m.text else None); g.on("pageerror", lambda e: print("  ERROR", e))
     g.goto(f"http://127.0.0.1:{srv.server_address[1]}/page.html?f={files}"); g.wait_for_function("window.ready", timeout=60000)
-    for n in o.names or g.evaluate("names"):
-        if n.startswith("town-"): g.reload(); g.wait_for_function("window.ready", timeout=60000)
+    for i, n in enumerate(o.names or g.evaluate("names")):
+        if n.startswith("town-") or (i and i % 6 == 0): g.reload(); g.wait_for_function("window.ready", timeout=60000)
         t = time.time(); d = g.evaluate("([n,x])=>shoot(n,x)", [n, {"N": 14, "k": 0.5} if o.fast else {}]); f = out / (("" if n.startswith(("room-", "yard", "near-", "front-", "behind-", "town-")) else "scene-") + n + ".webp"); f.write_bytes(base64.b64decode(d.split(",")[1])); pins = g.evaluate("window.lastPins"); pins and (HERE / f"{n}.pins.json").write_text(json.dumps(pins)); print(f"{f.name} {f.stat().st_size // 1024} KB {time.time() - t:.0f}s", flush=True)
