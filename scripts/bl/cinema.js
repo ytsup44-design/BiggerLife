@@ -30,7 +30,7 @@
     const root = BL.el("section");
     root.id = "blCinema";
     root.dataset.scene = scene.key;
-    if (scene.pov) root.classList.add("pov");
+    if (scene.pov) root.classList.add("pov"); root.classList.add("film");
     const world = BL.el("div", "bl-world");
     const far = img("bl-far", `bl/scene-${scene.bg}.webp`);
     const near = img("bl-near", `bl/near-${scene.near || "out"}.webp`);
@@ -45,7 +45,7 @@
     top.append(BL.el("b", "", BL.text(scene.title)), skip);
     const box = BL.el("div", "bl-talk");
     if (scene.pov) world.append(BL.el("span", "bl-lid up"), BL.el("span", "bl-lid down"));
-    root.append(world, top, box);
+    const shade = BL.el("div", "film-shade"), name = BL.el("p", "film-name", BL.text(scene.title || "")); root.append(world, shade, BL.el("i", "fbar a"), BL.el("i", "fbar b"), name, top, box);
     phone.append(root);
 
     /* a tap goes on; holding anywhere runs the scene fast; the button jumps to the next choice */
@@ -73,10 +73,32 @@
       return { f, x, name: p.name, p, spot, seed: p.seed || p.name || i };
     };
     const actors = scene.cast.map(enter);
-    const camera = (who) => {
-      const a = who == null || scene.pov ? null : actors[who];
-      world.style.setProperty("--cz", a ? 1.28 : 1);
-      world.style.setProperty("--cx", a ? `${(50 - a.x) * 0.9}%` : "0%");
+    /* ---- the camera, like in a film: every line is a new shot. It cuts to it, and then it never quite stands still ---- */
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, MISS = { last: "", n: 0 };
+    const headOf = (a) => { const f = a.f, W = world.offsetWidth || 1, H = world.offsetHeight || 1, up = (Number(a.p.age) || 0) < 8 ? 0.74 : 0.85; return { x: a.x, y: ((a.spot.offsetTop + a.spot.offsetHeight - f.offsetHeight * up) / H) * 100, W, H }; };
+    /* put the point (x, y) of the picture at (sx, sy) of the screen, z times as big */
+    const put = (x, y, z, sx, sy) => {
+      const W = world.offsetWidth, H = world.offsetHeight, tx = ((sx - 50 - (x - 50) * z) * W) / 100, ty = ((sy - 50 - (y - 50) * z) * H) / 100, fz = 1.14 + (z - 1) * 0.5, lx = ((fz - 1) / 2) * W * 0.96, ly = ((fz - 1) / 2) * H * 0.96, lim = (v, m) => Math.max(-m, Math.min(m, v));
+      const s = world.style; s.setProperty("--wh", `${H}px`); s.setProperty("--z", z); s.setProperty("--tx", `${tx}px`); s.setProperty("--ty", `${ty}px`); s.setProperty("--fz", fz); s.setProperty("--fx", `${lim(tx * 0.5, lx)}px`); s.setProperty("--fy", `${lim(ty * 0.5, ly)}px`);
+    };
+    const shoot = (from, to, secs = 6) => { world.classList.add("cut"); put(...from); void world.offsetWidth; world.classList.remove("cut"); world.style.setProperty("--dur", `${secs}s`); if (!calm) put(...to); };
+    const mid = () => { const l = actors.filter(Boolean).map(headOf); return l.length ? { x: l.reduce((n, h) => n + h.x, 0) / l.length, y: Math.min(...l.map((h) => h.y)) } : { x: 50, y: 45 }; };
+    const focus = (who, kind) => actors.forEach((a, i) => a && (a.spot.classList.toggle("soft", who != null && i !== who && kind !== "ots" && kind !== "wide"), a.spot.classList.toggle("ots", kind === "ots" && who != null && i !== who), a.spot.style.setProperty("--off", `${who != null && actors[who] && a.x < actors[who].x ? -26 : 26}%`)));
+    const camera = (who, b = {}) => {
+      const a = who == null || scene.pov ? null : actors[who], bed = pose === "bed" || pose === "sofa" || pose === "table", m = mid(), k = MISS.n++; root.dataset.shot = "";
+      if (scene.pov || cast.hidden) { focus(null); return shoot([50, 50, 1.02, 50, 50], [50, 48, 1.16, 50, 50], 7); }
+      if (world.classList.contains("under")) { focus(null); return shoot([50, 60, 1.02, 50, 60], [50, 62, 1.14, 50, 62], 7); }
+      if (b.duo) { focus(null); MISS.last = "duo"; root.dataset.shot = "duo"; return shoot([m.x, m.y, 1.45, 50, 36], [m.x, m.y, 1.75, 50, 35], 6); }
+      if (b.choice) { focus(null); const o = actors[actors.length - 1], h = o && headOf(o); root.dataset.shot = "ask"; return h && !bed && actors.length > 1 && k % 2 ? shoot([h.x, h.y, 1.5, 50, 26], [h.x, h.y, 1.62, 50, 25], 9) : shoot([m.x, m.y, 1.12, 50, bed ? 34 : 27], [m.x, m.y, 1.2, 50, bed ? 33 : 26], 9); }
+      if (!a) { focus(null); const way = ["wide", "pan", "two"].filter((x) => x !== MISS.last)[k % 2]; MISS.last = way; root.dataset.shot = way; if (way === "pan") return shoot([47, 50, 1.1, 50, 50], [53, 50, 1.1, 50, 50], 7); if (way === "two") return shoot([m.x, m.y, 1.22, 50, 38], [m.x, m.y, 1.34, 50, 37], 7); return shoot([50, 50, 1.2, 50, 50], [50, 50, 1.02, 50, 50], 7); }
+      const h = headOf(a), loud = /[A-Z]{4,}|!["']?$/.test(String(b.say || "")) && !bed, kinds = bed ? ["bedclose", "bedtwo"] : actors.length > 1 ? ["close", "ots", "medium"] : ["close", "medium"], kind = loud && MISS.last !== "jolt" ? "jolt" : kinds.filter((x) => x !== MISS.last)[k % Math.max(1, kinds.filter((x) => x !== MISS.last).length)], side = h.x < 45 ? -1 : h.x > 55 ? 1 : 0;
+      MISS.last = kind; root.dataset.shot = kind; focus(who, kind);
+      world.classList.remove("jolt"); if (kind === "jolt") { void world.offsetWidth; world.classList.add("jolt"); return shoot([h.x, h.y, 2.2, 50, 35], [h.x, h.y, 2.3, 50, 35], 5); }
+      if (kind === "close") return shoot([h.x, h.y, 1.95, 50 + side * 3, 35], [h.x, h.y, 2.15, 50 + side * 2, 34], 6);
+      if (kind === "ots") return shoot([h.x, h.y, 1.5, 50 + side * 13, 34], [h.x, h.y, 1.6, 50 + side * 12, 34], 7);
+      if (kind === "bedclose") return shoot([h.x, h.y, 1.42, 50 + side * 4, 34], [h.x, h.y, 1.54, 50 + side * 3, 33], 7);
+      if (kind === "bedtwo") return shoot([m.x, m.y, 1.15, 50, 36], [m.x, m.y, 1.25, 50, 35], 7);
+      return shoot([h.x, h.y, 1.4, 50 + side * 6, 35], [h.x, h.y, 1.52, 50 + side * 5, 34], 7);
     };
     const dress = (a, i) => {
       if (!a || a.pajamas) return;
@@ -104,13 +126,13 @@
       const a = who != null && actors[who];
       if (a) box.append(BL.el("b", "", a.name));
       /* short lines float over the speaker; the bar keeps them for screen readers */
-      const float = a && !meaning && line.length <= 46 && !cast.hidden && !scene.pov && !world.classList.contains("under");
+      const float = false; box.className = `bl-talk ${a ? "plate" : "line"}`; box.style.animation = "none"; void box.offsetWidth; box.style.animation = "";
       if (float) a.spot.append(BL.el("span", `bl-bubble say${a.x < 40 ? " left" : a.x > 60 ? " right" : ""}`, line));
       box.append(BL.el("p", float ? "bl-sr" : "", line), ...(meaning ? [BL.el("small", "bl-gloss", meaning)] : []), BL.el("i", "", BL.text("Tap to continue")));
       if (a && BL.audio) BL.audio.blip(a.seed, line);
     };
     const set = (b) => {
-      if (b.bg) { far.src = `bl/scene-${b.bg}.webp`; BL.light(world, b.bg); }
+      if (b.bg) { const to = `bl/scene-${b.bg}.webp`; if (!far.src.endsWith(to)) { root.classList.remove("dip"); void root.offsetWidth; root.classList.add("dip"); } far.src = to; BL.light(world, b.bg); }
       if (b.near) near.src = `bl/near-${b.near}.webp`;
       if (b.pose && b.pose !== pose) setPose(b.pose);
       if (b.swap) {
@@ -137,7 +159,7 @@
         if (pose !== "walk") a.f.act(pose === "bed" ? (b.act === "cheer" || b.act === "jump" ? "nod" : b.act || "nod") : b.act || "talk", 1800);
       }
       if (b.hearts) BL.hearts(world, b.hearts);
-      camera(b.cam === "wide" || b.duo || pose === "bed" || pose === "table" ? null : b.who);
+      camera(b.cam === "wide" ? null : b.who, b);
       b.sound && BL.sound(b.sound);
       say(b.who, b.say);
       await next();
@@ -145,7 +167,7 @@
     const choose = async (c, options) => {
       letGo();
       over = false;
-      box.replaceChildren(BL.el("p", "", BL.text(c)));
+      box.replaceChildren(BL.el("p", "", BL.text(c))); box.className = "bl-talk ask"; camera(null, { choice: 1 });
       const wrap = BL.el("div", "bl-choices");
       box.append(wrap);
       skip.hidden = true;
@@ -164,12 +186,12 @@
     if (BL.audio) { scene.music && BL.audio.music(scene.music); scene.air && BL.audio.air(scene.air); }
     try {
       const first = scene.beats[0];
-      say(null, first.who == null && first.say ? first.say : "...");
-      await sleep(650);
+      say(null, "..."); box.classList.add("shh"); if (first.who == null && first.say && !scene.title) say(null, first.say);
+      camera(null); if (!calm) shoot([50, 50, 1.3, 50, 50], [50, 50, 1.04, 50, 50], 5);
+      await Promise.race([sleep(scene.title && !calm ? 1900 : 650), next()]); advance = null; name.classList.add("gone");
       for (const b of scene.beats) {
         if (b.reply) {
           set(b);
-          camera(null);
           const o = await choose(b.ask || "What do you say?", b.reply);
           for (const t of [].concat(o.then || [])) await beat(t);
         } else if (b.silent) set(b);
@@ -177,7 +199,7 @@
           set(b);
           camera(null);
           if (!over) {
-            box.replaceChildren(BL.el("p", "", BL.text(b.say || "")));
+            box.className = "bl-talk game"; box.replaceChildren(BL.el("p", "", BL.text(b.say || "")));
             letGo();
             await b.game({ root, world, actors, stop: (f) => (advance = f) });
             advance = null;
@@ -191,7 +213,6 @@
       cast.dataset.duo = "";
       if (scene.lastBg) { far.src = `bl/scene-${scene.lastBg}.webp`; BL.light(world, scene.lastBg); }
       if (scene.choice) {
-        camera(null);
         const o = await choose(scene.choice.ask, scene.choice.options);
         skip.hidden = true;
         if (o.say) await beat({ who: o.who != null ? o.who : actors.length - 1, say: o.say, act: o.act || "cheer", mood: o.mood || "happy" });
