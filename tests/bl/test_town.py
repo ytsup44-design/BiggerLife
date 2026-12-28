@@ -12,7 +12,7 @@ def test_every_row_of_the_long_list_has_a_place(page):
         page.evaluate(OPEN); page.wait_for_timeout(700)
         old = page.evaluate("""async()=>{BL.town.reading=true; openActivities(); await new Promise(r=>setTimeout(r,400));
           const k=r=>r.dataset.act||(r.dataset.era&&'era:'+r.dataset.era)||r.id||r.querySelector('b').textContent.trim();
-          const l=[...sList.querySelectorAll('.row')].map(k); screen.classList.remove('open'); BL.town.reading=false; return l}""")
+          const all=[...sList.querySelectorAll('.row')].map(k), l=all.filter(x=>!((BL.townSwap||{})[x]||[]).some(n=>all.includes(n))); screen.classList.remove('open'); BL.town.reading=false; return l}""")
         page.evaluate(OPEN); page.wait_for_timeout(700)
         shown = page.evaluate("""()=>{const l=[]; for(const id of Object.keys(BL_TOWN.PLACES)){BL.town.enter(id); l.push(...[...document.querySelectorAll('#blTown [data-go]')].map(b=>b.dataset.go))} BL.town.back(); return l}""")
         assert old and set(old) == set(shown), (age, set(old) ^ set(shown))

@@ -33,6 +33,8 @@
       r.onclick = (e) => { e.stopPropagation(); go(); };
       rows.push(r);
     });
+    /* an old row goes when its bigger BiggerLife version is there */
+    Object.entries(BL.townSwap || {}).forEach(([was, now]) => { const i = rows.findIndex((r) => (r.dataset.act || r.id) === was || r.id === was); if (i >= 0 && rows.some((r) => now.includes(r.dataset.act))) rows.splice(i, 1)[0].remove(); });
     const own = Object.fromEntries((BL.townRows || []).map((x) => [x[0], x[1]]));
     const end = document.getElementById("actSurrender");
     const put = (e) => (end ? end.before(e) : sList.append(e));

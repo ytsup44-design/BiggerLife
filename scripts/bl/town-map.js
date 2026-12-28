@@ -28,7 +28,7 @@
   /* no cars, films or followers in the 1800s */
   const MODERN = ["actDirector", "actCarRental", "actLuxSocial"];
   let rows = [];
-  const read = () => { rows = live().map((r) => ({ key: keyOf(r), place: placeOf(r), icon: (r.querySelector("img") || {}).src || "", title: (r.querySelector("b") || r).textContent.trim(), sub: (r.querySelector("span") || {}).textContent || "", off: r.classList.contains("dis") || (keyOf(r) === "actDirector" && state.age < 16) })).filter((r) => !(old() && MODERN.includes(r.key))).filter((r, i, a) => a.findIndex((x) => x.key === r.key) === i); return rows; };
+  const read = () => { rows = live().map((r) => ({ key: keyOf(r), place: placeOf(r), icon: (r.querySelector("img") || {}).src || "", title: (r.querySelector("b") || r).textContent.trim(), sub: (r.querySelector("span") || {}).textContent || "", off: r.classList.contains("dis") || (keyOf(r) === "actDirector" && state.age < 16) })).filter((r, i, a) => !(old() && MODERN.includes(r.key)) && !((BL.townSwap || {})[r.key] || []).some((k) => a.some((x) => x.key === k))).filter((r, i, a) => a.findIndex((x) => x.key === r.key) === i); return rows; };
   M.rows = () => rows;
   /* some add-ons put their rows in a moment later, so it looks twice */
   M.scan = (then) => { if (screen.classList.contains("open") || BL.popup()) return then && then(); quiet(() => { openActivities(); }); setTimeout(() => { if (sTitle.textContent === "ACTIVITIES") read(); then && then(); }, 0); setTimeout(() => { if (sTitle.textContent !== "ACTIVITIES" || screen.classList.contains("open")) return; const n = rows.length; if (read().length !== n) then && then(); }, 350); };

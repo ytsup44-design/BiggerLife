@@ -2,7 +2,9 @@
         const t = tmOptions();
         if (!t.length && !e && !state.dead && window.blLoadSnaps)
           return window.blLoadSnaps().then(() => {
-            tmOptions().length && openTimeMachine(!0);
+            tmOptions().length
+              ? openTimeMachine(!0)
+              : notice("Time Machine", "There's nowhere to go back to yet. Come back when you're a little older.", null, !0);
           });
         if (!t.length || state.dead || overlayOpen()) return;
         play("choice");
