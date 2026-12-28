@@ -18,6 +18,7 @@ def test_every_time(life, k):
     life.evaluate("BL.lift.shop()"); life.evaluate("()=>{state.blEra.coin=500;BL.lift.shop();document.querySelector('[data-good=\"5\"]').click()}"); assert life.evaluate("BL.lift.data().trunk.length") >= 1
     for i in range(life.evaluate("k=>BL.LIFT.TIME[k].ev.length", k)): life.evaluate("i=>{state.blEra.left=8;BL.lift.event(i)}", i); fine(txt(life)); take(life, i % 3)
     life.evaluate("()=>{state.blEra.left=8;BL.lift.kin()}"); fine(txt(life)); take(life)
+    for _ in range(3): life.evaluate("()=>{state.blEra.did.post=0;BL.lift.post()}"); fine(txt(life))
     # love, to the end
     life.evaluate("()=>{state.blEra.left=99;Math.random=()=>.3;BL.lift.meet()}")
     n = life.evaluate("k=>BL.LIFT.TIME[k].love.steps.length", k)

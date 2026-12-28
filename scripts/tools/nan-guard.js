@@ -86,7 +86,7 @@
       state.shops = { bike: "Bicycle Shop", race: "Race Shop", jewel: "Jewelers", fake: "Faux Jewelry", music: "Music Shop" };
     if (!finite(state.cash)) state.cash = finite(last.cash) ? last.cash : 0;
     if (state.cash < 0) state.cash = 0;
-    if (!finite(state.age) || state.age < 0 || state.age > 132) state.age = finite(lastAge) ? lastAge : 0;
+    if (!finite(state.age) || state.age < 0 || state.age > (state.vamp && state.vamp.on ? 5000 : 132)) state.age = finite(lastAge) ? lastAge : 0;
     const hasDebt =
       (Array.isArray(state.props) && state.props.some((p) => p && ((p.loan || 0) > 0 || (p.mortgage || 0) > 0 || (p.yearsLeft || 0) > 0))) ||
       (Array.isArray(state.cars) && state.cars.some((c) => c && ((c.loanYears || 0) > 0 || (c.loanPay || 0) > 0))) ||

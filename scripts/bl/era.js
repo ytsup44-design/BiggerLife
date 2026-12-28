@@ -29,6 +29,9 @@
   E.refresh = () => { const k = E.key(); if (k === was) return; [...phone.classList].filter((c) => /^era-|^er-on$/.test(c)).forEach((c) => phone.classList.remove(c)); if (k) phone.classList.add("er-on", `era-${k}`); const first = was === null; was = k; if (!first) { BL.refreshFigures && BL.refreshFigures(); } if (M && M.isOpen && M.isOpen() && !T.db) M.draw(); };
   setInterval(E.refresh, 500);
 
+  /* the house of things: that time's garage door, dance floor and shop */
+  if (BL.estate && BL.estate.open) { const o0 = BL.estate.open; BL.estate.open = (...a) => { const r = o0(...a), k = E.key(); if (k) [["garage", "street"], ["play", "club"], ["shop", "shop"]].forEach(([f, s]) => { const x = document.querySelector(`#blStory .f-${f}`); if (x) { x.style.backgroundImage = `url(bl/scene-${E.scene(s, k)}.webp)`; x.style.backgroundPosition = "50% 78%"; } }); return r; }; }
+
   /* ---- town: a street from that year with its own signs, not today's map ---- */
   E.PLACE = {
     y1800: { home: "Home", park: "The Common", zoo: "The Stables", school: "Schoolhouse", work: "The Workshop", gym: "Gentlemen's Boxing", garage: "Horses & Carts", salon: "The Barber", club: "The Music Hall", casino: "Card House", cinema: "The Theatre", cafe: "Tea Room", mall: "General Store", bank: "The Bank", hall: "Town Hall", hospital: "The Doctor", airport: "Railway", church: "Church", harbor: "The Docks", estate: "The Manor", strange: "The Strange House", alley: "Dark Alley", grave: "Graveyard" },
@@ -41,6 +44,10 @@
     future: { home: "Your Pod", park: "Gravity Garden", zoo: "Robot Pets", school: "Brain Upload", work: "The Orbit Office", gym: "Zero-G Gym", garage: "Hover Lot", salon: "Hair Printer", club: "Saturn Lounge", casino: "Quantum Dice", cinema: "Dream Theater", cafe: "Pill Bar", mall: "Hologram Mall", bank: "Bank of Everything", hall: "City Brain", hospital: "Repair Bay", airport: "Spaceport", church: "Quiet Room", harbor: "Sky Harbor", estate: "The Dome", strange: "The Glitch", alley: "Service Tunnel", grave: "Memory Garden" },
   };
   E.placeName = (id) => { const k = E.key(); return k && E.PLACE[k] && E.PLACE[k][id]; };
+  /* one icon for every place, in every time */
+  const ICO = { home: "home", park: "duck", zoo: "elephant", school: "book", work: "suitcase", gym: "dumbbell", garage: "carkey", salon: "scissors", club: "disco", casino: "cards", cinema: "clapper", cafe: "popcorn", mall: "handbag", shop: "handbag", bank: "bank", hall: "podium", hospital: "stethoscope", airport: "plane", church: "candles", harbor: "yacht", estate: "tophat", strange: "hourglass", alley: "crowbar", grave: "moon", heart: "heart", meet: "rose", kin: "familytree", post: "mail" }, OLDICO = { garage: "horse", club: "trumpet", cinema: "masks", airport: "suitcase", mall: "goldbars", shop: "crate" };
+  E.icon = (id) => { const k = E.key(), o = /y1800|egypt|rome|knight|pirate/.test(k || "") && OLDICO[id]; const i = el("img"); i.alt = ""; i.src = `bl/ico-${o || ICO[id] || "star"}.webp`; return i; };
+  E.shelf = (b, id) => { const pl = el("span", "er-plate"); [...b.childNodes].forEach((n) => { if (!(n.classList && n.classList.contains("bl-tfaces"))) pl.append(n); }); b.append(E.icon(id), pl); return b; };
   if (M) {
     const n0 = M.name, b0 = M.bg; M.name = (id) => (E.placeName(id) ? tx(E.placeName(id)) : n0(id));
     const BY = { mall: "shop", bank: "shop", salon: "shop", cafe: "shop", garage: "street", gym: "gym", school: "gym", club: "club", casino: "club", cinema: "club", alley: "street", airport: "street", harbor: "street", hall: "street", park: "street", zoo: "street", work: "shop", estate: "club" };
@@ -50,7 +57,7 @@
       d0(); const k = E.key(), root = document.getElementById("blTown"), map = root && root.querySelector(".bl-map"); if (!k || !map) return;
       const pins = [...map.querySelectorAll(".bl-pin")], street = el("div", "er-street"); street.style.backgroundImage = `url(bl/scene-${E.scene("street")}.webp)`;
       street.append(el("span", "er-year", String(E.year())), T.me("street")); const folk = T.near && BL.people.list().filter((p) => p.age >= 13 && p.kind !== "ex" && T.near(p)).slice(0, 2); folk.forEach((p) => street.append(T.actor(p, "street")));
-      const wrap = el("div", "er-map"); wrap.append(street); GRP.forEach(([h, l]) => { const mine = l.split(" ").map((id) => pins.find((p) => p.dataset.place === id)).filter(Boolean); if (!mine.length) return; wrap.append(el("h3", "er-h", tx(h))); const g = el("div", "er-signs"); mine.forEach((p) => { p.style.left = p.style.top = ""; p.className = `er-sign${p.classList.contains("off") ? " off" : ""}${p.classList.contains("event") ? " event" : ""}`; g.append(p); }); wrap.append(g); }); map.replaceWith(wrap);
+      const wrap = el("div", "er-map"); wrap.append(street); GRP.forEach(([h, l]) => { const mine = l.split(" ").map((id) => pins.find((p) => p.dataset.place === id)).filter(Boolean); if (!mine.length) return; wrap.append(el("h3", "er-h", tx(h))); const g = el("div", "er-signs"); mine.forEach((p) => { p.style.left = p.style.top = ""; p.className = `er-sign${p.classList.contains("off") ? " off" : ""}${p.classList.contains("event") ? " event" : ""}`; g.append(E.shelf(p, p.dataset.place)); }); while (g.children.length % 3) g.append(el("i", "er-sign void")); wrap.append(g); }); map.replaceWith(wrap);
     };
     const e0 = M.enter; M.enter = (id) => { e0(id); const root = document.getElementById("blTown"); if (root) root.classList.toggle("er-in", !!E.key()); };
   }
