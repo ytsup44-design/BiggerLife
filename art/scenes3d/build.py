@@ -5,6 +5,10 @@ from playwright.sync_api import sync_playwright
 HERE = pathlib.Path(__file__).resolve().parent
 a = argparse.ArgumentParser(); a.add_argument("names", nargs="*"); a.add_argument("--three", default=str(HERE / "node_modules/three")); a.add_argument("--out", default=str(HERE.parents[1] / "unsorted/bl")); a.add_argument("--fast", action="store_true"); o = a.parse_args()
 class H(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.startswith("/models.json"):
+            b = json.dumps(sorted(f.name for f in (HERE / "models").glob("*.gl*"))).encode(); self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
+        super().do_GET()
     def translate_path(self, p):
         p = p.split("?")[0]; return str(pathlib.Path(o.three) / p[7:]) if p.startswith("/three/") else str(HERE / p.lstrip("/"))
     def log_message(self, *x): pass

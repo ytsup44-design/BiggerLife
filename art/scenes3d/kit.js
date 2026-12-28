@@ -1,6 +1,8 @@
 /* BiggerLife scenery kit: every place is built from real 3D pieces, then lit from hundreds of soft lights, so depth, contact shadows and occlusion are real.
    Style: clean cartoon shapes with rounded edges, plain colors, a thin tinted outline like the characters. Units are meters, y is up, the back wall is z = 0, the camera looks from +z.
    People are drawn in front afterwards, with their feet around z = 2, so the middle of the floor stays free. */
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
@@ -12,12 +14,53 @@ export const reseed = (n) => (seed = (n % 2147483646) + 1);
 
 /* ---- materials: matte, with a hint of light from above ---- */
 const mats = new Map();
-export const mat = (color, o = {}) => { if (color && color.isMaterial) return color; const k = color + JSON.stringify(o, (kk, v) => (v && v.isTexture ? v.uuid : v)); if (mats.has(k)) return mats.get(k); const m = o.glow ? new THREE.MeshBasicMaterial({ color: C(color), map: o.map || null, fog: !!o.fog }) : new THREE.MeshPhongMaterial({ color: C(color), shininess: o.shine || 14, specular: C(o.shine ? "#444" : "#141414"), map: o.map || null, transparent: !!o.alpha, opacity: o.alpha || 1, side: o.both ? THREE.DoubleSide : THREE.FrontSide }); m.userData.base = color; mats.set(k, m); return m; };
+/* what a thing is made of, guessed from its color unless it's said: wood grain, stone, plaster, metal, cloth */
+const NOISE = `
+float h31(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+float vn(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float fb(vec3 p){ return vn(p)*.55+vn(p*2.1+7.)*.29+vn(p*4.3+3.)*.16; }
+float surf(vec3 p){
+#if KIND == 1
+  float w=vn(vec3(p.x*.7,p.yz*3.))*2.4, r=fract((p.y*.9+p.z)*7.+w); return smoothstep(0.,.5,r)*smoothstep(1.,.75,r)*.55+vn(vec3(p.x*4.,p.yz*70.))*.45;
+#elif KIND == 2
+  float c=fb(p*5.), k=vn(p*26.); return c*.7+k*.3-smoothstep(.62,.7,vn(p*9.+4.))*.25;
+#elif KIND == 3
+  return fb(p*3.)*.75+vn(p*34.)*.25;
+#elif KIND == 4
+  return vn(vec3(p.x*90.,p.y*3.,p.z*90.))*.6+fb(p*3.)*.4;
+#elif KIND == 5
+  return (sin(p.x*230.)*sin(p.y*230.)+sin(p.z*230.))*.16+.5+fb(p*4.)*.25;
+#else
+  return fb(p*4.)*.8+vn(p*50.)*.2;
+#endif
+}`;
+/* [how much the color varies, how deep it feels, roughness, metal] */
+const KINDS = { clay: [0, 0.14, 0.004, 0.62, 0], wood: [1, 0.42, 0.007, 0.66, 0], stone: [2, 0.36, 0.014, 0.9, 0], plaster: [3, 0.2, 0.009, 0.94, 0], metal: [4, 0.07, 0.001, 0.3, 0.86], cloth: [5, 0.2, 0.004, 0.95, 0] };
+const METALS = /^#(e3b04b|c9a24f|b9c1d0|aeb6cc|c9ced8|b9bfc9|d9a441|e8c25a)$/i, guess = (c) => { const k = C(c), h = {}; if (METALS.test(c)) return "metal"; k.getHSL(h, THREE.SRGBColorSpace); if (h.h > 0.03 && h.h < 0.115 && h.s > 0.22 && h.l < 0.53) return "wood"; if (h.s < 0.16 && h.l > 0.24 && h.l < 0.86) return "stone"; if (h.h > 0.05 && h.h < 0.16 && h.l >= 0.53 && h.l < 0.92) return "plaster"; return "clay"; };
+export const mat = (color, o = {}) => {
+  if (color && color.isMaterial) return color; const k = color + JSON.stringify(o, (kk, v) => (v && v.isTexture ? v.uuid : v)); if (mats.has(k)) return mats.get(k); let m;
+  if (o.glow) m = new THREE.MeshBasicMaterial({ color: C(color), map: o.map || null, fog: !!o.fog });
+  else {
+    const kind = KINDS[o.kind || (o.map ? "stone" : guess(color))], soft = o.map ? 0.45 : 1;
+    m = new THREE.MeshStandardMaterial({ color: C(color), roughness: o.shine ? Math.max(0.12, 0.45 - (o.shine > 1 ? 0.2 : o.shine * 0.3)) : kind[3], metalness: kind[4], envMapIntensity: kind[4] ? 1.3 : o.shine ? 0.9 : 0.42, map: o.map || null, bumpMap: o.map || null, bumpScale: o.bump ?? 5, transparent: !!(o.alpha || o.op), opacity: o.alpha || o.op || 1, side: o.both ? THREE.DoubleSide : THREE.FrontSide });
+    m.defines = { ...m.defines, KIND: kind[0] };
+    m.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 gp; varying vec3 vG;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvG = gp;");
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vG;\n${NOISE}`).replace("#include <color_fragment>", `#include <color_fragment>\nfloat sf = surf(vG); float big = fb(vG*1.1+11.); diffuseColor.rgb *= 1. + (sf-.5)*${(kind[1] * soft * 1.7).toFixed(3)} + (big-.5)*${(0.24 * soft).toFixed(3)}; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(1.07,1.,.9), (big-.4)*.8);`)
+        .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n{ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition); float e=max(length(sx),.0008); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float det=dot(sx,r1)*(float(gl_FrontFacing)*2.-1.); float hx=dFdx(sf), hy=dFdy(sf); hx=clamp(hx,-.16,.16); hy=clamp(hy,-.16,.16); vec3 gr=sign(det)*(hx*r1+hy*r2)*${(kind[2] * soft).toFixed(4)}; normal=normalize(abs(det)*normal-gr); }`);
+    };
+    m.customProgramCacheKey = () => `k${kind[0]}${soft}`;
+  }
+  m.userData.base = color; mats.set(k, m); return m;
+};
 const outMat = (color, w) => { const c = C(color); const hsl = {}; c.getHSL(hsl); c.setHSL(hsl.h, Math.min(1, hsl.s * 0.85 + 0.05), hsl.l * 0.46); const k = `o${c.getHexString()}${w}`; if (mats.has(k)) return mats.get(k); const m = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { c: { value: c }, w: { value: w } }, vertexShader: "uniform float w; void main(){ vec4 p = modelViewMatrix * vec4(position,1.); vec3 n = normalize(normalMatrix * normal); p.xyz += n * w * .72 * clamp(-p.z*.19,.45,2.6); gl_Position = projectionMatrix * p; }", fragmentShader: "uniform vec3 c; void main(){ gl_FragColor = vec4(c,1.); }" }); mats.set(k, m); return m; };
 
 /* ---- putting things in the world ---- */
 export let into = null; export const setInto = (g) => (into = g);
+/* the grain runs along the longest side */
+const grain = (geo) => { if (geo.attributes.gp) return; geo.computeBoundingBox(); const s = geo.boundingBox.getSize(new THREE.Vector3()), p = geo.attributes.position, ord = [["X", s.x], ["Y", s.y], ["Z", s.z]].sort((a, b) => b[1] - a[1]).map((v) => v[0]), off = rnd() * 40, a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { a[i * 3] = p[`get${ord[0]}`](i) + off; a[i * 3 + 1] = p[`get${ord[1]}`](i) + off * 0.7; a[i * 3 + 2] = p[`get${ord[2]}`](i) - off; } geo.setAttribute("gp", new THREE.BufferAttribute(a, 3)); };
 const add = (geo, m, x, y, z, o = {}) => {
+  grain(geo);
   const mesh = new THREE.Mesh(geo, m); mesh.position.set(x, y, z); if (o.rx || o.ry || o.rz) mesh.rotation.set(o.rx || 0, o.ry || 0, o.rz || 0); if (o.s) mesh.scale.set(...(Array.isArray(o.s) ? o.s : [o.s, o.s, o.s]));
   mesh.castShadow = o.cast !== false && !(m.isMeshBasicMaterial); mesh.receiveShadow = o.receive !== false; (into || S.scene).add(mesh);
   if (o.line !== 0 && !m.transparent && !m.isMeshBasicMaterial) { const l = new THREE.Mesh(geo, outMat(o.lc || m.userData.base || "#555555", o.line || 0.011)); l.castShadow = l.receiveShadow = false; mesh.add(l); }
@@ -36,6 +79,9 @@ export const shape = (x, y, z, pts, depth, c, o = {}) => { const s = new THREE.S
 export const tube = (pts, r, c, o = {}) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 48, r, 10), mat(c, o.m), 0, 0, 0, o);
 export const flat = (x, y, z, w, h, c, o = {}) => add(new THREE.PlaneGeometry(w, h), mat(c, { both: 1, ...o.m }), x, y, z, { line: 0, cast: false, ...o });
 
+/* ready-made props (KayKit, CC0): loaded before anything is drawn. model(name, x, y, z, size, turn): size is the height */
+export const MODELS = {}; export const loadModels = async (names) => { const L = new GLTFLoader(); await Promise.all(names.map(async (n) => { const g = await L.loadAsync(`/models/${n}`); MODELS[n.replace(/\.gl.*/, "")] = g.scene; })); };
+export const model = (n, x, y, z, h, ry = 0, o = {}) => { const src = MODELS[n]; if (!src) throw new Error(`no model ${n}`); const g = src.clone(true); src.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(src), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), k = h / s.y; const w = new THREE.Group(); w.position.set(x, y, z); w.rotation.set(o.rx || 0, ry, o.rz || 0); w.scale.setScalar(k); g.position.set(-c.x, -b.min.y, -c.z); w.add(g); const list = []; g.traverse((q) => q.isMesh && list.push(q)); list.forEach((q) => { grain(q.geometry); const m0 = q.material; if (m0.map) { m0.map.colorSpace = THREE.SRGBColorSpace; } q.material = mat("#ffffff", { map: m0.map, bump: 0, kind: o.kind || "clay" }); q.material.bumpMap = null; q.castShadow = q.receiveShadow = true; const l = new THREE.Mesh(q.geometry, outMat(o.lc || "#6b4a3a", 0.011 / 1)); q.add(l); }); (into || S.scene).add(w); return w; };
 /* ---- drawn surfaces ---- */
 export const draw = (w, h, fn, rep) => { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); } return t; };
 const tint = (c, l) => { const k = C(c), h = {}; k.getHSL(h); return `#${k.setHSL(h.h, h.s, Math.max(0, Math.min(1, h.l + l))).getHexString()}`; }; export { tint };
@@ -45,6 +91,8 @@ export const bricks = (c, rep = [1, 1], rows = 12) => draw(1024, 1024, (g, w, h)
 export const stripes = (c, c2, n = 12, rep = [1, 1]) => draw(1024, 64, (g, w, h) => { for (let i = 0; i < n; i++) { g.fillStyle = i % 2 ? c2 : c; g.fillRect((i * w) / n, 0, w / n + 1, h); } }, rep);
 export const speck = (c, n = 900, amt = 0.05, rep = [1, 1]) => draw(1024, 1024, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { g.fillStyle = tint(c, (rnd() - 0.5) * amt); g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 6 + rnd() * 26, 4 + rnd() * 12, rnd() * 3, 0, 7); g.fill(); } }, rep);
 export const words = (t, c = "#fff", bg = "#333", o = {}) => draw(o.w || 1024, o.h || 256, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = c; g.textAlign = "center"; g.textBaseline = "middle"; const ls = t.split("\n"); ls.forEach((l, i) => { g.font = `${o.weight || 900} ${o.size || 130}px Inter, Nunito, Arial, sans-serif`; g.fillText(l, w / 2, h * ((i + 0.5) / ls.length) + 6, w * 0.94); }); });
+export const cobbles = (c, rep = [3, 3], n = 9) => draw(1024, 1024, (g, w, h) => { g.fillStyle = tint(c, -0.26); g.fillRect(0, 0, w, h); const rh = h / n; for (let j = 0; j < n; j++) { let x = j % 2 ? -50 : 0; const x0 = x; const ws = []; while (x < w + x0) { const a = Math.min(rh * (0.95 + rnd() * 0.7), w + x0 - x); ws.push([x, a < 40 ? 0 : a]); x += a; } ws.forEach(([x1, a]) => { if (!a) return; [0, w, -w].forEach((dx) => { const k = g.createRadialGradient(x1 + dx + a * 0.42, j * rh + rh * 0.34, 4, x1 + dx + a / 2, j * rh + rh / 2, a * 0.68), l = (((x1 * 7 + j * 131) % 100) / 100 - 0.5) * 0.1; k.addColorStop(0, tint(c, 0.09 + l)); k.addColorStop(0.65, tint(c, l)); k.addColorStop(1, tint(c, -0.17 + l)); g.fillStyle = k; g.beginPath(); g.roundRect(x1 + dx + 5, j * rh + 5, a - 10, rh - 10, 24); g.fill(); }); }); } }, rep);
+export const rooftiles = (c, rep = [1, 1], n = 10) => draw(1024, 1024, (g, w, h) => { g.fillStyle = tint(c, -0.25); g.fillRect(0, 0, w, h); const s = w / n; for (let j = n; j >= -1; j--) for (let i = -1; i <= n; i++) { const x = i * s + (j % 2 ? s / 2 : 0), y = j * s, k = g.createLinearGradient(0, y, 0, y + s * 1.25), l = (rnd() - 0.5) * 0.09; k.addColorStop(0, tint(c, -0.16 + l)); k.addColorStop(0.55, tint(c, 0.02 + l)); k.addColorStop(1, tint(c, 0.1 + l)); g.fillStyle = k; g.strokeStyle = tint(c, -0.3); g.lineWidth = 5; g.beginPath(); g.moveTo(x + 2, y); g.lineTo(x + s - 2, y); g.lineTo(x + s - 2, y + s * 0.8); g.quadraticCurveTo(x + s / 2, y + s * 1.4, x + 2, y + s * 0.8); g.closePath(); g.fill(); g.stroke(); } }, rep);
 export const paint = (fn, w = 512, h = 512) => draw(w, h, fn);
 export const grad = (cs, w = 64, h = 512) => draw(w, h, (g) => { const k = g.createLinearGradient(0, 0, 0, h); cs.forEach((c, i) => (Array.isArray(c) ? k.addColorStop(c[0], c[1]) : k.addColorStop(i / (cs.length - 1), c))); g.fillStyle = k; g.fillRect(0, 0, w, h); });
 
@@ -173,22 +221,36 @@ export const water = (z, d, c, o = {}) => { const t = draw(1024, 1024, (g, w, h)
 
 /* ================= light and camera ================= */
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; document.body.append(renderer.domElement);
+const pm = new THREE.PMREMGenerator(renderer), envTex = pm.fromScene(new RoomEnvironment(), 0.04).texture;
 export const render = (o) => {
-  const k0 = o.k || 1, W = Math.round((o.W || 840) * k0), H = Math.round((o.H || 1050) * k0), N = o.N || 72, scene = S.scene; renderer.setSize(W, H); renderer.setClearColor(0x000000, 0);
+  const k0 = o.k || 1, W = Math.round((o.W || 840) * k0), H = Math.round((o.H || 1050) * k0), N = o.N || 36, scene = S.scene; renderer.setSize(W, H); renderer.setClearColor(0x000000, 0);
   const cam = o.ortho ? new THREE.OrthographicCamera(-o.ortho / 2, o.ortho / 2, (o.ortho * H) / W / 2, (-o.ortho * H) / W / 2, 0.1, 120) : new THREE.PerspectiveCamera(o.fov || 45, W / H, o.near || 0.1, o.farr || 120), p = o.cam || [0.5, 2.3, 6.3], t = o.look || [0, 1.36, 0]; cam.position.set(...p); cam.lookAt(...t);
   const sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); const e = o.ext || 5.2; Object.assign(sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e, near: 0.5, far: 40 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.018; scene.add(sun, sun.target); sun.target.position.set(0, 1, o.outdoor ? -1 : 1);
   if (o.outdoor && S.haze && o.haze !== 0) scene.fog = new THREE.Fog(C(S.haze), o.fogNear ?? 9.5, o.fogFar ?? 34);
-  const amb = new THREE.AmbientLight(C(o.ambient || "#ffffff"), o.amb ?? 0.75); scene.add(amb); (o.points || []).forEach(([x, y, z, c, i, d]) => { const l = new THREE.PointLight(C(c), i, d || 5, 1.6); l.position.set(x, y, z); scene.add(l); });
+  scene.environment = envTex; scene.environmentIntensity = o.env ?? 0.55; const amb = new THREE.AmbientLight(C(o.ambient || "#ffffff"), o.amb ?? 0.75); scene.add(amb); (o.points || []).forEach(([x, y, z, c, i, d]) => { const l = new THREE.PointLight(C(c), i, d || 5, 1.6); l.position.set(x, y, z); scene.add(l); });
   const opt = { type: THREE.FloatType, format: THREE.RGBAFormat, samples: 4 }, one = new THREE.WebGLRenderTarget(W, H, opt), acc = new THREE.WebGLRenderTarget(W, H, { ...opt, samples: 0 }), q = new THREE.Scene(), qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sum = new THREE.ShaderMaterial({ uniforms: { m: { value: one.texture }, k: { value: 1 / N } }, vertexShader: "varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }", fragmentShader: "uniform sampler2D m; uniform float k; varying vec2 u; void main(){ gl_FragColor = texture2D(m,u)*k; }", blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, depthTest: false, depthWrite: false }), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), sum); q.add(quad); renderer.autoClear = false;
   renderer.setRenderTarget(acc); renderer.clear(); const key = new THREE.Vector3(...(o.key || [-3.4, 6.2, 5.4])).normalize(), kc = C(o.keyc || "#fff3df"), dc = C(o.domec || "#dfe9ff"), kI = o.keyI ?? 2.1, dI = o.domeI ?? 2.1, half = Math.floor(N * 0.45), up = new THREE.Vector3(0, o.outdoor ? 0.85 : 0.62, o.outdoor ? 0.45 : 0.78).normalize(), ph = Math.PI * (3 - Math.sqrt(5));
   const aim = (axis, spread, i, n) => { const y = 1 - ((i + 0.5) / n) * spread, r = Math.sqrt(1 - y * y), a = i * ph, v = new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r); return v.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis)); };
   for (let i = 0; i < N; i++) { const k = i < half, d = k ? aim(key, o.soft ?? 0.035, i, half) : aim(up, 0.98, i - half, N - half); if (d.y < 0.04) d.y = 0.04; sun.position.copy(sun.target.position).addScaledVector(d, 16); sun.color = k ? kc : dc; sun.intensity = k ? (kI * N) / half : (dI * N) / (N - half); renderer.setRenderTarget(one); renderer.clear(); renderer.render(scene, cam); sum.uniforms.m.value = one.texture; renderer.setRenderTarget(acc); renderer.render(q, qc); }
+  /* how far away everything is, and which way it faces: for deep corners, worn edges, haze and a soft far away */
+  const nd = new THREE.WebGLRenderTarget(W, H, { ...opt, samples: 0 }), was = scene.background; { const fog = scene.fog; scene.fog = null; scene.overrideMaterial = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: "varying vec3 n; varying float d; void main(){ n=normalMatrix*normal; vec4 p=modelViewMatrix*vec4(position,1.); d=-p.z; gl_Position=projectionMatrix*p; }", fragmentShader: "varying vec3 n; varying float d; void main(){ vec3 q=normalize(n); gl_FragColor=vec4(gl_FrontFacing?q:-q,d); }" }); renderer.setRenderTarget(nd); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, cam); renderer.setClearColor(0x000000, 0); scene.overrideMaterial = null; scene.fog = fog; scene.background = was; }
   /* halos, a soft vignette, and gentle contrast */
   const gs = S.glow.map((g) => { const v = new THREE.Vector3(g.x, g.y, g.z); if (g.g) { g.g.updateWorldMatrix(true, false); v.applyMatrix4(g.g.matrixWorld); } const dist = v.distanceTo(cam.position), sc = H / (2 * Math.tan(((o.fov || 45) * Math.PI) / 360)); v.project(cam); return { x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * H, r: o.ortho ? (g.r * W) / o.ortho : (g.r * sc) / dist, c: g.c, a: g.a }; });
   window.lastPins = (S.pins || []).map(([id, x, y, z]) => { const v = new THREE.Vector3(x, y, z).project(cam); return [id, +((v.x + 1) * 50).toFixed(2), +((1 - v.y) * 50).toFixed(2)]; });
-  const fin = new THREE.ShaderMaterial({ uniforms: { m: { value: acc.texture }, ex: { value: o.ex ?? 1.1 }, vi: { value: o.alpha ? 0 : o.vig ?? 0.2 }, sat: { value: o.sat ?? 1.08 } }, vertexShader: sum.vertexShader, fragmentShader: "uniform sampler2D m; uniform float ex, vi, sat; varying vec2 u; void main(){ vec4 t = texture2D(m,u); vec3 c = t.rgb*ex; c = c/(1.+max(vec3(0.),c-.82)*.55); float l = dot(c,vec3(.3,.59,.11)); c = mix(vec3(l),c,sat); c = mix(12.92*c, 1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055, step(.0031308,c)); float d = distance(u,vec2(.5,.52)); c *= 1.-vi*smoothstep(.38,.86,d); gl_FragColor = vec4(c,t.a); }", depthTest: false }); quad.material = fin; renderer.setRenderTarget(null); renderer.clear(); renderer.render(q, qc);
+  const camz = cam.position.distanceTo(new THREE.Vector3(...t)), fin = new THREE.ShaderMaterial({ uniforms: { m: { value: acc.texture }, nd: { value: nd.texture }, px: { value: new THREE.Vector2(1 / W, 1 / H) }, sc: { value: H / (2 * Math.tan(((o.fov || 45) * Math.PI) / 360)) }, ex: { value: (o.ex ?? 1.1) * (o.bloom == null && !o.alpha && !o.ortho ? 0.84 : 1) }, vi: { value: o.alpha ? 0 : o.vig ?? 0.2 }, sat: { value: o.sat ?? 1.08 }, foc: { value: o.focus ?? camz + 1.2 }, dof: { value: o.alpha || o.ortho ? 0 : (o.dof ?? 1) * (W / 840) }, hz: { value: o.alpha || o.ortho ? 0 : o.hazeA ?? 0.03 }, hc: { value: C(o.hazec || "#cfd8ea") }, ao: { value: o.ortho ? 0.4 : 0.85 } }, vertexShader: sum.vertexShader, fragmentShader: `
+uniform sampler2D m, nd; uniform vec2 px; uniform float sc, ex, vi, sat, foc, dof, hz, ao; uniform vec3 hc; varying vec2 u;
+float r1(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+vec4 look(vec2 v){ vec4 t=texture2D(m,v); vec4 g=texture2D(nd,v); float d=g.a; if(d>.001&&d<60.){ 
+  float R=clamp(.34*sc/d,4.,70.), occ=0., rot=r1(v)*6.283; for(int i=0;i<14;i++){ float f=float(i)+.5, a=f*2.4+rot, r=R*sqrt(f/14.); vec2 q=v+vec2(cos(a),sin(a))*r*px; vec4 s=texture2D(nd,q); float dd=d-s.a; occ+=smoothstep(.012,.09,dd)*smoothstep(1.,.25,dd)*step(.001,s.a); } t.rgb*=1.-ao*.62*occ/14.*1.7;
+  float w=max(1.,min(2.2,9./d)); vec3 l=texture2D(nd,v-vec2(px.x*w,0.)).xyz, r=texture2D(nd,v+vec2(px.x*w,0.)).xyz, b=texture2D(nd,v-vec2(0.,px.y*w)).xyz, tt=texture2D(nd,v+vec2(0.,px.y*w)).xyz; float cv=clamp((r.x-l.x)+(tt.y-b.y),-1.,1.); t.rgb*=1.+max(cv,0.)*.2+min(cv,0.)*.22;
+  t.rgb=mix(t.rgb,hc*t.a,(1.-exp(-max(0.,d-foc)*hz))); } return t; }
+void main(){ float d0=texture2D(nd,u).a; if(d0<.001) d0=60.; vec4 t=look(u); float c0=dof*clamp((d0-foc-1.4)*.62,0.,5.5); float cn=dof*clamp((foc-4.4-d0)*2.2,0.,3.5); float cr=max(c0,cn);
+  if(cr>.4){ vec4 s=t; float w=1.; for(int i=0;i<22;i++){ float f=float(i)+.5, a=f*2.39996, r=cr*sqrt(f/22.); vec2 q=u+vec2(cos(a),sin(a))*r*px; float d=texture2D(nd,q).a; if(d<.001) d=60.; float k=(d>d0-1.2)?1.:.0; s+=look(q)*k; w+=k; } t=s/w; }
+  vec3 c=t.rgb*ex; c=c/(1.+max(vec3(0.),c-.82)*.55); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,sat); c=mix(c*vec3(.94,.97,1.1),c*vec3(1.05,1.,.93),smoothstep(.05,.55,l));
+  c=mix(12.92*c,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); c=mix(c,c*c*(3.-2.*c),.22); float d=distance(u,vec2(.5,.52)); c*=1.-vi*smoothstep(.38,.86,d); gl_FragColor=vec4(c,t.a); }`, depthTest: false }); quad.material = fin; renderer.setRenderTarget(null); renderer.clear(); renderer.render(q, qc);
   const out = document.createElement("canvas"); out.width = W; out.height = H; const g = out.getContext("2d"); g.drawImage(renderer.domElement, 0, 0); g.globalCompositeOperation = o.alpha ? "source-atop" : "screen"; if (!o.alpha) gs.forEach((s) => { const k = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r), c = C(s.c), rgb = [c.r, c.g, c.b].map((v) => Math.round(255 * Math.pow(v, 1 / 2.2))); k.addColorStop(0, `rgba(${rgb},${s.a})`); k.addColorStop(0.35, `rgba(${rgb},${s.a * 0.34})`); k.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = k; g.fillRect(s.x - s.r, s.y - s.r, s.r * 2, s.r * 2); });
-  one.dispose(); acc.dispose(); return out.toDataURL("image/webp", o.q || 0.86);
+  if (!o.alpha && !o.ortho) { const c2 = document.createElement("canvas"); c2.width = W; c2.height = H; const z = c2.getContext("2d"); z.filter = `brightness(.86) contrast(1.9) blur(${Math.round(13 * (W / 840))}px)`; z.drawImage(out, 0, 0); g.globalCompositeOperation = "screen"; g.globalAlpha = o.bloom ?? 0.12; g.drawImage(c2, 0, 0); g.globalAlpha = 1; }
+  one.dispose(); acc.dispose(); nd.dispose(); return out.toDataURL("image/webp", o.q || 0.86);
 };
 export const begin = (n) => { S.scene = new THREE.Scene(); S.glow = []; S.pins = []; S.haze = null; into = null; reseed(n || 7); };
 export { THREE };

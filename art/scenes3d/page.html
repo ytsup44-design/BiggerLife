@@ -2,6 +2,7 @@
 <script type="module">
 import * as K from "./kit.js"; const all = {};
 for (const f of (new URLSearchParams(location.search).get("f") || "").split(",")) Object.assign(all, (await import(`./${f}.js`)).scenes);
+const ml = await (await fetch("/models.json")).json(); await K.loadModels(ml);
 window.names = Object.keys(all);
 window.shoot = (n, extra) => { K.begin([...n].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 99991); return K.render({ ...all[n](), ...extra }); };
 window.ready = 1;
