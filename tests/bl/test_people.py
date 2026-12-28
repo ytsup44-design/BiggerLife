@@ -53,7 +53,7 @@ def test_buttons(page):
     for a in ("friends", "memories", "spend"):
         page.click(f"[data-act={a}]"); page.wait_for_timeout(700)
         assert page.evaluate("!!document.querySelector('#screen.open,#evWrap.open,#jmWrap.open')") or page.locator("#blHistory, #blTown").count() > 0, a
-        page.evaluate("['screen','evWrap','jmWrap'].forEach(i=>document.getElementById(i).classList.remove('open'));BL.history.close();BL.town.close&&BL.town.close()")
+        page.evaluate("['screen','evWrap','jmWrap'].forEach(i=>document.getElementById(i).classList.remove('open'));BL.history.close();BL.town.close&&BL.town.close();BL.tab('people')")
     page.click(".bl-tree"); page.wait_for_timeout(900)
     assert page.evaluate("document.getElementById('ftWrap').getBoundingClientRect().top") < 100
 
