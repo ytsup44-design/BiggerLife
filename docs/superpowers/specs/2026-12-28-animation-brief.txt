@@ -1,0 +1,186 @@
+ANIMATION POLISH AND LIFELIKE MOVEMENT SYSTEM
+
+I want you to significantly improve the animation quality throughout the game.
+
+The current animations are acceptable, but they feel somewhat mechanical, static and lacking personality. I want to elevate them to a much more polished, fluid and expressive level.
+
+The objective is NOT to introduce exaggerated animations or unnecessary movement.
+
+I want animations that feel natural, responsive, smooth and intentionally designed, similar to a premium animated mobile game.
+
+Maintain the existing BitLife-inspired 2.5D art direction.
+
+1. MOVEMENT QUALITY AND FLUIDITY
+
+Every animation must feel smooth and continuous.
+
+Requirements:
+
+* Eliminate robotic, mechanical and abrupt movements.
+* Avoid sudden positional jumps.
+* Use appropriate easing curves instead of relying entirely on linear interpolation.
+* Introduce natural acceleration and deceleration.
+* Make movements transition smoothly between different animation states.
+* Avoid animations that start or stop unnaturally.
+* Ensure body parts move together rather than independently.
+
+Animations should have a natural sense of weight, momentum and timing.
+
+Use anticipation, follow-through and settling movements where appropriate.
+
+2. CHARACTER IDLE ANIMATIONS
+
+Characters should never feel like completely static mannequins.
+
+Introduce subtle idle behaviors:
+
+* Gentle breathing through subtle chest and shoulder movement.
+* Natural blinking at varied intervals.
+* Very subtle head movement.
+* Occasional small posture adjustments.
+* Slight weight shifting between legs.
+* Subtle facial expression variations.
+* Natural eye movement where appropriate.
+
+IMPORTANT:
+Idle animations must remain subtle. Do not make characters constantly move, bounce or shake.
+
+The objective is to create the impression that the character is naturally standing there.
+
+3. WALKING AND BODY MOVEMENT
+
+Walking animations should feel believable and fluid.
+
+Implement:
+
+* Natural alternating leg movement.
+* Appropriate arm swinging.
+* Subtle torso movement.
+* Natural head stabilization.
+* Proper foot placement.
+* Smooth transitions into and out of walking.
+* Appropriate weight transfer between steps.
+
+Avoid sliding feet, floating characters, stiff arms and unnatural leg movement.
+
+4. FACIAL EXPRESSIONS AND EMOTIONS
+
+Characters need more personality.
+
+Improve facial animation through:
+
+* Natural blinking.
+* Subtle eyebrow movement.
+* Appropriate mouth movement.
+* Small head tilts.
+* Emotion-specific facial expressions.
+
+Different situations should produce different reactions.
+
+For example:
+
+* Happiness: relaxed expression and natural smile.
+* Sadness: subtle downward facial movement.
+* Surprise: slightly raised eyebrows and widened eyes.
+* Anger: tightened expression and lowered eyebrows.
+* Nervousness: subtle eye movement and hesitant posture.
+
+Do not exaggerate expressions into caricatures.
+
+5. ANIMATION TRANSITIONS
+
+This is extremely important.
+
+Animations must blend naturally between states.
+
+Examples:
+
+* Idle to walking.
+* Walking to idle.
+* Standing to sitting.
+* Sitting to standing.
+* Neutral expression to emotional expression.
+* Character appearing and disappearing.
+* Entering and leaving a location.
+
+Never abruptly replace one animation with another if a smooth transition is possible.
+
+Use appropriate blending, transition durations and animation timing.
+
+6. ENVIRONMENTAL ANIMATIONS
+
+The world should also feel alive.
+
+Introduce subtle environmental movement where appropriate:
+
+* Trees and leaves gently moving in the wind.
+* Clouds drifting slowly.
+* Water with subtle movement.
+* Lights with gentle illumination changes.
+* Background objects with subtle ambient motion.
+* Environmental elements reacting naturally to their surroundings.
+
+Avoid excessive movement or distracting animations.
+
+Environmental animations should complement the characters rather than compete with them.
+
+7. UI AND INTERACTION ANIMATIONS
+
+Polish the user interface as well.
+
+Implement:
+
+* Smooth button press feedback.
+* Subtle scaling and movement on interaction.
+* Natural panel transitions.
+* Smooth modal appearances and dismissals.
+* Fluid scrolling and transitions between screens.
+* Subtle visual feedback when selecting options.
+* Smooth transitions when updating character information.
+
+The UI should feel responsive and premium, never sluggish.
+
+8. ANIMATION PRINCIPLES
+
+Apply professional animation principles:
+
+* Anticipation.
+* Follow-through.
+* Overlapping action.
+* Ease-in and ease-out.
+* Secondary motion.
+* Natural timing.
+* Weight and momentum.
+* Squash and stretch only where stylistically appropriate.
+
+Do not apply these principles mechanically to every animation. Use artistic judgment.
+
+9. TECHNICAL REQUIREMENTS
+
+* Maintain consistent frame pacing.
+* Avoid animation stuttering.
+* Avoid unnecessary per-frame calculations.
+* Use delta time for frame-rate-independent movement.
+* Ensure animations work correctly at different refresh rates.
+* Optimize animation performance for mobile devices.
+* Avoid unnecessary animation loops when elements are not visible.
+* Ensure animations can be interrupted and blended correctly.
+
+Preserve the existing animation architecture where possible. Improve it rather than unnecessarily rewriting working systems.
+
+10. FINAL QUALITY STANDARD
+
+Every animation should pass this test:
+
+Does it feel natural?
+Does it have appropriate timing?
+Does it have weight?
+Does it transition smoothly?
+Does it add personality?
+Does it complement the game’s visual identity?
+
+If an animation looks robotic, abrupt, stiff or lifeless, refine it.
+
+I want the game to feel like a living animated world, not a collection of static character illustrations with basic movement added afterward.
+
+IMPORTANT: Preserve the existing character designs, proportions, environments, UI and overall art direction. This task is specifically about improving animation quality and life-like movement, not redesigning the game.

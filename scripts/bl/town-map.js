@@ -134,7 +134,7 @@
     const ev = M.event();
     (D.PINS[pic] || []).forEach(([id, x, y]) => {
       if (!P[id]) return;
-      const lock = M.locked(id), b = BL.el("button", `bl-pin${lock ? " off" : ""}`), people = lock ? [] : M.around(id); b.type = "button"; b.dataset.place = id; b.style.left = `${Math.max(13, Math.min(87, x))}%`; b.style.top = `${y}%`;
+      const lock = M.locked(id), b = BL.el("button", `bl-pin${lock ? " off" : ""}`), people = lock ? [] : M.around(id); b.type = "button"; b.dataset.place = id; b.style.left = `${Math.max(14.5, Math.min(85.5, x))}%`; b.style.top = `${y}%`;
       const crew = BL.el("span", "bl-tfaces"); people.slice(0, 3).forEach((p) => crew.append(face(p))); if (people.length > 3) crew.append(BL.el("small", "", `+${people.length - 3}`)); if (people.length) b.append(crew);
       b.append(BL.el("b", "", M.name(id))); if (lock) b.append(BL.el("small", "", `${BL.text("From age")} ${lock}`));
       if (ev && ev[1] === id) { b.classList.add("event"); b.append(BL.el("small", "", BL.text(ev[2]))); }

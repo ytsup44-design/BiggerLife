@@ -8,8 +8,10 @@
   E.NOW = [[1800, 1899, "y1800"], [1900, 1934, "y1920"], [1935, 1949, "y1940"], [1950, 1964, "y1950"], [1965, 1979, "y1970"], [1980, 1989, "y1980"], [1990, 1999, "y1990"], [2085, 9999, "future"]];
   E.trip = () => (on() && state.blEra && state.blEra.key ? state.blEra : null);
   E.off = () => { try { return localStorage.getItem("biggerlife-era-off") === "1"; } catch { return false; } };
-  E.year = () => (E.trip() ? E.trip().year : state.birthYear + state.age);
-  E.key = () => { if (!on()) return null; const t = E.trip(); if (t) return t.key; if (E.off() || !state.birthYear) return null; const y = state.birthYear + state.age, h = E.NOW.find(([a, b]) => y >= a && y <= b); return h ? h[2] : null; };
+  /* a whole life in Egypt runs on the old rules, with the years counted differently */
+  E.then = () => (on() && !E.trip() && state.blThen && state.blThen.key ? state.blThen : null);
+  E.year = () => (E.trip() ? E.trip().year : state.birthYear + state.age + (E.then() ? E.then().off : 0));
+  E.key = () => { if (!on()) return null; const t = E.trip(); if (t) return t.key; if (E.then()) return E.then().key; if (E.off() || !state.birthYear) return null; const y = state.birthYear + state.age, h = E.NOW.find(([a, b]) => y >= a && y <= b); return h ? h[2] : null; };
   E.been = () => on() && !!(state.blLift && state.blLift.n);
   /* on a trip you look like yourself until you've changed your clothes */
   E.blended = () => { const t = E.trip(); return t ? !!t.blend : !!E.key(); };

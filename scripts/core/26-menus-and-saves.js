@@ -1733,9 +1733,10 @@
           pick.sexuality && (state.sexuality = pick.sexuality);
           state.era = null;
           state.birthYear =
-            pick.birthYear >= 1980 && pick.birthYear <= 2026
+            pick.birthYear >= 1900 && pick.birthYear <= 2300
               ? pick.birthYear
               : 1990 + Math.floor(37 * Math.random());
+          state.blThen = pick.then || null;
           // country and city
           state.country = pick.country && COUNTRIES[pick.country] ? pick.country : Object.keys(COUNTRIES)[0];
           const [countryName, capital] = COUNTRIES[state.country] || ["", ""];
@@ -2769,6 +2770,7 @@
                 sexuality: t ? sexualityOf(t.Sexuality) : null,
                 royal: ROYAL_LANDS.includes(d.country) ? d.royal : null,
                 era: d.era || null,
+                then: d.then || null,
                 height: d.height || null,
                 ...e,
               };
@@ -2867,7 +2869,7 @@
                       ]),
                     )),
                     (d.talent = null),
-                    (d.year = d.era = null),
+                    (d.year = d.era = d.then = null),
                     (d.royal = null);
                 })(),
                   x();
@@ -2875,16 +2877,17 @@
           },
           C = (e = 0) => {
             const t = v(
-              `${f()}<div class="nl-panel">${g("Birth Year", "Pick the year you're born (1800-1899 or 1980-2026)!", "emoji/1f4c5.png")}\n        <div class="nl-form"><label>Birth Year</label><input id="nlYear" type="number" inputmode="numeric" min="1800" max="2026" placeholder="Random" value="${d.year || ""}"></div></div>\n        ${y('data-y="save"', "green nl-save", "Save")}${y('data-y="random"', "yellow", `${p("emoji/1f3b2.png")}Random year`)}`,
+              `${f()}<div class="nl-panel">${g("Birth Year", "Pick a time, or type the year you're born!", "emoji/1f4c5.png")}\n        <div class="nl-form"><label>Birth Year</label><input id="nlYear" type="number" inputmode="numeric" min="1800" max="2300" placeholder="Random" value="${(!d.then && d.year) || ""}"></div></div>${window.BL && BL.era && BL.era.tiles ? BL.era.tiles(d) : ""}\n        ${y('data-y="save"', "green nl-save", "Save")}${y('data-y="random"', "yellow", `${p("emoji/1f3b2.png")}Random year`)}`,
               x,
               e,
             );
             w("[data-y]", (e) => {
-              if ("random" === e.dataset.y) return (d.year = d.era = null), x(-1);
+              if ("random" === e.dataset.y) return (d.year = d.era = d.then = null), x(-1);
+              if (e.dataset.time) return window.BL.era.choose(d, e.dataset.time), x(-1);
               let a = parseInt(t.querySelector("#nlYear").value, 10);
               Number.isFinite(a) &&
-                ((a = Math.max(1800, Math.min(2026, a))),
-                a >= 1900 && a < 1980 && (a = a < 1940 ? 1899 : 1980)),
+                (a = Math.max(1800, Math.min(2300, a))),
+                (d.then = null),
                 (d.year = Number.isFinite(a) ? a : null),
                 (d.era = d.year && d.year < 1900 ? "1800s" : null),
                 x(-1);

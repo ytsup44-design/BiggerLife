@@ -1,0 +1,186 @@
+HAIR DESIGN AND MODELING – PREMIUM 2.5D CARTOON STYLE
+
+I want you to completely improve the hair design and rendering system for the characters.
+
+The current hair looks cheap, low-poly, geometric and poorly constructed. It resembles primitive 3D shapes placed on top of a character’s head rather than professionally designed cartoon hairstyles.
+
+I want a sophisticated, polished hair system that fits our BitLife-inspired 2.5D character art direction.
+
+1. CORE HAIR DESIGN PHILOSOPHY
+
+Hair must look like professionally illustrated cartoon hair translated into dimensional 2.5D geometry.
+
+The goal is to achieve:
+
+* Smooth, rounded hair silhouettes.
+* Natural-looking hair volume.
+* Carefully sculpted hair shapes.
+* Soft, flowing curves.
+* Beautifully integrated hair strands and locks.
+* Consistent volume and proportions.
+* Clean, polished cartoon shading.
+
+Hair should have the visual quality of a premium mobile game’s character customization system.
+
+It must NOT look like:
+
+* Minecraft hair.
+* Roblox hair.
+* Low-poly triangular hair.
+* Spiky geometric clumps.
+* Primitive polygon meshes.
+* Plastic helmets.
+* Randomly attached cylinders or cones.
+* Separate floating hair pieces.
+
+2. HAIR GEOMETRY
+
+This is one of the most important requirements.
+
+Do not construct hairstyles using a handful of large triangular polygons.
+
+Instead:
+
+* Use smooth, carefully sculpted geometry.
+* Create rounded, connected hair masses.
+* Use curved silhouettes rather than angular edges.
+* Give hair believable thickness and volume.
+* Ensure the hair follows the shape of the skull.
+* Create natural transitions between the hairline, scalp and hairstyle.
+* Avoid visible gaps between hair sections.
+* Maintain clean geometry without unnatural intersections.
+
+Hair must have enough geometric resolution to maintain smooth silhouettes when viewed at the game’s normal camera distance.
+
+Do not sacrifice smoothness for unnecessarily low polygon counts.
+
+3. HAIR STRANDS AND TEXTURE
+
+Hair should have subtle internal definition.
+
+Introduce:
+
+* Carefully shaped locks.
+* Subtle strand groupings.
+* Soft directional highlights.
+* Gentle variations in hair color.
+* Natural-looking partings.
+* Subtle layering and overlapping.
+
+IMPORTANT: Do not draw hundreds of individual strands.
+
+This is stylized cartoon hair, not realistic hair simulation.
+
+Use larger, thoughtfully designed hair sections with smaller details that complement the overall silhouette.
+
+4. DIFFERENT HAIRSTYLE CATEGORIES
+
+Every hairstyle must have its own recognizable silhouette and construction.
+
+Include properly designed variations such as:
+
+Short hairstyles
+
+* Classic short hair.
+* Side-parted hair.
+* Textured crop.
+* Slicked-back hair.
+* Short wavy hair.
+* Crew cut.
+
+Medium hairstyles
+
+* Layered hairstyles.
+* Side-swept hair.
+* Curtains hairstyle.
+* Bob cuts.
+* Wavy medium-length hair.
+
+Long hairstyles
+
+* Straight long hair.
+* Layered long hair.
+* Wavy long hair.
+* Curly long hair.
+* Ponytails.
+* Braids.
+
+Special hairstyles
+
+* Afros.
+* Tight curls.
+* Dreadlocks.
+* Buns.
+* Undercuts.
+* Mohawks.
+
+Each hairstyle must be modeled according to its actual structure. Do not simply change the shape or color of the same generic hair mesh.
+
+5. FITTING AND CHARACTER INTEGRATION
+
+Hair must be designed specifically for the existing character proportions.
+
+Requirements:
+
+* Follow the character’s head shape.
+* Maintain a consistent hairline.
+* Avoid oversized or undersized hairstyles.
+* Ensure hair does not float above the scalp.
+* Prevent hair from clipping through the forehead, ears and neck.
+* Make hairstyles look correct from the game’s intended viewing angle.
+* Ensure male and female characters can have appropriate variations without artificially restricting hairstyle choices.
+
+Hair must remain visually consistent across different character ages.
+
+6. MATERIALS AND LIGHTING
+
+Hair should have a soft, polished cartoon material.
+
+Use:
+
+* Subtle directional highlights.
+* Gentle color gradients where appropriate.
+* Soft shadows between overlapping locks.
+* Smooth shading.
+* Controlled glossiness.
+
+Avoid:
+
+* Excessive shine.
+* Metallic-looking hair.
+* Plastic-looking surfaces.
+* Flat, single-color shading.
+* Harsh specular reflections.
+
+7. TECHNICAL QUALITY
+
+Maintain sufficient mesh resolution for smooth curves.
+
+Use appropriate topology and subdivision where supported.
+
+Avoid:
+
+* Visible triangulation.
+* Flat-shaded polygon surfaces.
+* Jagged silhouettes.
+* Unnecessary disconnected meshes.
+* Mesh intersections.
+* Extremely low-resolution geometry.
+
+Optimize the geometry only after achieving the desired visual quality.
+
+8. NON-NEGOTIABLE STYLE REFERENCE
+
+The final hairstyles must look like they belong to a premium BitLife-inspired 2.5D cartoon character system.
+
+Remember:
+
+The hair should look designed and sculpted, not assembled from geometric primitives.
+
+A hairstyle must be recognizable from its silhouette alone.
+
+Prioritize beautiful shapes, natural volume, smooth curves and cohesive styling over geometric simplicity.
+
+Do not redesign the character’s face, head proportions, body, clothing or existing visual identity.
+
+ONLY improve the hair system.

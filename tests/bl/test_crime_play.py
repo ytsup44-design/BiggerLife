@@ -6,34 +6,32 @@ from test_love_updates import SET
 def cp(page, i, n=0): page.wait_for_selector(f"[data-cp={i}]", state="attached", timeout=5000); page.evaluate("([i,n])=>document.querySelectorAll(`[data-cp=${i}]`)[n].click()", [i, n]); page.wait_for_timeout(30)
 
 def murder(page, good=True, steady=True, tidy=True, honest=True, who="v0"):
-    go(page); page.evaluate("()=>{window.__a=0;window.arrest=x=>{__a=x};BL.alley.press('murder')}"); cp(page, who); cp(page, "c1"); facts = []
-    for k in range(3):
-        cp(page, f"look{k}"); facts.append(page.evaluate("k=>{const D=[BL.PLAY.NIGHT,BL.PLAY.WAY,BL.PLAY.ALIBI][k],l=[...document.querySelectorAll('.cp-note p')].map(e=>e.textContent);return l.findIndex((t,i)=>D[2][i].includes(t))}", k)); assert facts[-1] >= 0; cp(page, "c0")
-    cp(page, "calm"); cp(page, "c0"); cp(page, "c0")
-    for f in facts: cp(page, f"c{f if good else (f + 1) % 3}")
-    tale = page.evaluate("[...document.querySelectorAll('.cp-note p')].map(e=>e.textContent)"); assert len(tale) == 4; cp(page, "c0"); cp(page, "c0"); cp(page, "skip")
-    for _ in range(5): page.evaluate("s=>BL.play.beat(s)", steady)
+    """who, why, one evening (the notes are on the buttons), how, three heartbeats, four things, one question"""
+    go(page); page.evaluate("()=>{window.__a=0;window.arrest=x=>{__a=x};BL.alley.press('murder')}"); cp(page, who); cp(page, "c1")
+    l = page.evaluate("[...document.querySelectorAll('.cp-pick')].map(e=>e.textContent)"); right = page.evaluate("l=>l.findIndex((t,i)=>BL.PLAY.NIGHT[2][i].some(x=>t.includes(x)))", l); assert right >= 0
+    cp(page, f"c{right if good else (right + 1) % 3}"); cp(page, "c0"); cp(page, "skip")
+    for _ in range(3): page.evaluate("s=>BL.play.beat(s)", steady)
     page.wait_for_timeout(650); cp(page, "skip"); cp(page, "c0")
     if tidy:
         while page.locator("[data-cp=mine]:not(.gone)").count(): cp(page, "mine", page.evaluate("[...document.querySelectorAll('[data-cp=mine]')].findIndex(e=>!e.classList.contains('gone'))"))
     else: page.evaluate("BL.play.bellEnd()")
-    cp(page, "c0")
-    for _ in range(3):
-        opts = page.evaluate("[...document.querySelectorAll('.cp-pick')].map(e=>e.textContent.slice(1,-1))"); i = next(i for i, o in enumerate(opts) if (o in tale) == honest); cp(page, f"c{i}"); cp(page, "c0")
+    cp(page, "c0"); tale = page.evaluate("BL.PLAY.FILM.c[1].find((w,i)=>document.querySelector('.cp-card').innerText.includes([\"damp\",\"umbrella\",\"scarf\"][i]))"); assert tale
+    opts = page.evaluate("[...document.querySelectorAll('.cp-pick')].map(e=>e.textContent.slice(1,-1))"); cp(page, f"c{next(i for i, o in enumerate(opts) if (o == tale) == honest)}"); cp(page, "c0")
     return page.inner_text(".cp-card h3")
 
 def test_a_perfect_plan_is_never_found_out(page):
     page.evaluate(SET); alive = page.evaluate("BL.play.victims().length"); assert murder(page) == "Nobody Knows"; assert page.evaluate("[state.blCrime.open.length,state.blCrime.best.murder,__a,BL.play.victims().length]") == [0, 1, 0, alive - 1]
-    assert page.evaluate("()=>{state.age+=9;return BL.story.EVENTS.find(e=>e.id==='cp-quill').when()}") is None; cp(page, "c0"); cp(page, "c1"); cp(page, "c0"); assert page.locator("#cpPage").count() == 0 and page.errors == []
+    cp(page, "c0"); cp(page, "c1"); cp(page, "c0"); assert page.locator("#cpPage").count() == 0 and page.errors == []
 
 def test_a_bad_plan_ends_in_handcuffs(page):
     page.evaluate(SET); assert murder(page, good=False, steady=False, tidy=False, honest=False, who="stranger") == "She's Not Alone This Time"; cp(page, "c0"); assert page.evaluate("__a") == "murder" and page.errors == []
 
-@pytest.mark.parametrize("again", [True, False])
-def test_one_mistake_and_she_comes_back(page, again):
-    page.evaluate(SET); assert murder(page, steady=False) == "Not Closed Yet"; tale = page.evaluate("Object.values(state.blCrime.open[0].tale)"); page.evaluate("()=>{BL.alley.leave();state.age++;const e=BL.story.EVENTS.find(e=>e.id==='cp-quill');e.run(state.blCrime.open[0])}"); cp(page, "c0")
-    for _ in range(2): opts = page.evaluate("[...document.querySelectorAll('.cp-pick')].map(e=>e.textContent.slice(1,-1))"); cp(page, f"c{next(i for i, o in enumerate(opts) if (o in tale) == again)}"); cp(page, "c0")
-    assert page.inner_text(".cp-card h3") == ("Case Closed" if again else "She Closes the Notebook"); cp(page, "c0"); assert page.evaluate("state.blCrime.open.length") == 0 and page.evaluate("__a") == (0 if again else "murder") and page.errors == []
+@pytest.mark.parametrize("bad", [dict(steady=False), dict(good=False), dict(honest=False), dict(tidy=False)])
+def test_one_mistake_is_forgiven(page, bad):
+    page.evaluate(SET); assert murder(page, **bad) == "Nobody Knows" and page.errors == []
+
+def test_two_mistakes_leave_a_file(page):
+    page.evaluate(SET); assert murder(page, good=False, steady=False) == "Not Closed Yet" and page.evaluate("__a") == 0; cp(page, "c0"); assert page.errors == []
 
 def test_walking_away_and_grown_ups_only(page):
     page.evaluate(SET); page.evaluate("()=>{state.family.push({kind:'child',g:'f',first:'Mia',last:'X',ageOffset:-22,look:randomLook('f',8),rel:80})}"); go(page); n = page.evaluate("victims().length"); assert page.evaluate("BL.play.victims().some(v=>v.name==='Mia X')") is False

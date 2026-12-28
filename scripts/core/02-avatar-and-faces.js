@@ -1085,7 +1085,8 @@ function zodiacSign() {
           [1990, "internet|online|websites?|e-?mails?|laptops?|dvds?|pokemon|playstation|suvs?"],
         ].map(([e, t]) => [e, new RegExp(`\\b(?:${t})\\b`, "gi")]),
         isModernText = (e) => {
-          if (!isOldEra()) return !1;
+          /* a life in 1950 has no phones either */
+          if (!isOldEra() && !(state && null != state.birthYear && state.birthYear + state.age < 1996)) return !1;
           let t = String(e || "").replace(/<[^>]+>/g, " ");
           const a = state && null != state.birthYear ? state.birthYear + state.age : 0;
           for (const [e, o] of ERA_OK) a >= e && (t = t.replace(o, " "));
@@ -2054,9 +2055,10 @@ function zodiacSign() {
           ? PICK.birthYear >= 1800 && PICK.birthYear <= 1899
             ? PICK.birthYear
             : 1800 + Math.floor(81 * Math.random())
-          : PICK && PICK.birthYear >= 1980 && PICK.birthYear <= 2026
+          : PICK && PICK.birthYear >= 1900 && PICK.birthYear <= 2300
             ? PICK.birthYear
-            : 1990 + Math.floor(37 * Math.random()));
+            : 1990 + Math.floor(37 * Math.random())),
+        (state.blThen = PICK && PICK.then ? PICK.then : null);
       const newsFor = (e) =>
           [...(window.WORLD_EVENTS?.[e] || [])]
             .sort(() => Math.random() - 0.5)

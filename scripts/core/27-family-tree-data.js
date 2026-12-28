@@ -516,6 +516,7 @@
                   )
                   .join(""),
             ),
+              window.BL && BL.era && BL.era.strip && BL.era.strip(e.querySelector(".pk-box")),
               e.querySelectorAll("[data-i]").forEach((t) => {
                 const n = o[+t.dataset.i];
                 t.querySelector(".pk-face").replaceWith(npcFace(n.look, a, 25, "happy", "pk-face")),
@@ -534,6 +535,7 @@
                           hair: t.look.hair,
                           seed: t.look.seed,
                         },
+                        ...(window.BL && BL.era && BL.era.chosen ? BL.era.chosen() : {}),
                       };
                       // [fix] if the browser drops the order we stay here instead of reloading
                       lifeLoading(() => {

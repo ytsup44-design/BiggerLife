@@ -844,7 +844,10 @@
         localPrice = (e) =>
           "1800s" === state.era
             ? eraPrice(e)
-            : Math.max(5, 5 * Math.round((e * (PRICE_LVL[state.country] || 1)) / 5)),
+            : /* old years, old prices: wages were small then, and so was the bread */
+              null != state.birthYear && state.birthYear + (state.age || 0) < 2000 && !state.blEra
+              ? Math.max(1, Math.round(e * (PRICE_LVL[state.country] || 1) * inflFx()))
+              : Math.max(5, 5 * Math.round((e * (PRICE_LVL[state.country] || 1)) / 5)),
         WAGE_LVL = {
           us: 1,
           ad: 0.75,
@@ -951,7 +954,7 @@
         },
         inflFx = (r) => {
           if ("1800s" === state.era || null == state.birthYear) return 1;
-          return Math.pow(r || 1.03, state.birthYear + (state.age || 0) - 2026);
+          return Math.max(0.06, Math.min(3, Math.pow(r || 1.03, state.birthYear + (state.age || 0) - 2026)));
         },
         wageLvl = () => WAGE_LVL[state.country] ?? (PRICE_LVL[state.country] || 1) ** 2.2,
         wage = (e) => {
