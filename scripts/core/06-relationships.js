@@ -27,6 +27,7 @@
               [["auntuncle"], "Aunts & Uncles"],
               [["cousin", "cousinkid"], "Cousins"],
               [["child"], "Children"],
+              [["grandchild"], "Grandchildren"],
             ]
               .map(([e, t]) => {
                 const a = state.family.filter((t) => e.includes(t.kind) && relAge(t) >= 0 && famOn(t));

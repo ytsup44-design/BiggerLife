@@ -1107,6 +1107,7 @@
             cousin: "cousin",
             cousinkid: "cousin",
             nibling: "m" === e.g ? "nephew" : "niece",
+            grandchild: "m" === e.g ? "grandson" : "granddaughter",
             child: "m" === e.g ? "son" : "daughter",
             stepparent: "m" === e.g ? "stepfather" : "stepmother",
             exstepparent: "m" === e.g ? "ex-stepfather" : "ex-stepmother",

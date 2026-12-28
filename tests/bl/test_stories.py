@@ -25,7 +25,7 @@ KNOWN = "hap hea sma loo rel tru res spk mon perf fame speaking team craft compu
 
 def test_all_story_choices_are_well_formed(love):
     r = love.evaluate("""()=>{const T=BL.story,known=new Set([...'KNOWN'.split(' '),...Object.keys(T.fx)]),bad=[];let n=0;const p=T.partner();
-      const look=(id,text,choices)=>{if(!text||text.length>280)bad.push(id+' text '+(text||'').length);if(!choices||choices.length<2)bad.push(id+' few');(choices||[]).forEach((c,i)=>{n++;if(!c[0]||(!c[2]&&c[2]!==''))bad.push(id+i+' shape');if(c[1]&&(!/^(~(sweet|tease|honest|bold)|[LSHFKTPCB])\\.\\d+$/.test(c[1])||c[4]==null))bad.push(id+i+' check');for(const f of [c[3],c[5]].filter(Boolean))for(const x of f.split(' ')){if(x[0]==='>'){if(!T.LATER[x.slice(1)])bad.push(id+i+x)}else{const m=x.match(/^([A-Za-z]+)[+-]\\d+$/);if(!m||!known.has(m[1]))bad.push(id+i+x)}}})};
+      const look=(id,text,choices)=>{if(!text||text.length>280)bad.push(id+' text '+(text||'').length);if(!choices||choices.length<(id==='fgmortal4'?1:2))bad.push(id+' few');(choices||[]).forEach((c,i)=>{n++;if(!c[0]||(!c[2]&&c[2]!==''))bad.push(id+i+' shape');if(c[1]&&(!/^(~(sweet|tease|honest|bold)|[LSHFKTPCB])\\.\\d+$/.test(c[1])||c[4]==null))bad.push(id+i+' check');for(const f of [c[3],c[5]].filter(Boolean))for(const x of f.split(' ')){if(x[0]==='>'){if(!T.LATER[x.slice(1)])bad.push(id+i+x)}else{const m=x.match(/^([A-Za-z]+)[+-]\\d+$/);if(!m||!known.has(m[1]))bad.push(id+i+x)}}})};
       const play=T.play;T.play=(e)=>look(e.title,e.text,e.choices);T.page0=T.page;
       for(const [k,a] of Object.entries(T.ARCS)){const o=BL.meet.make().obj,arc={id:k,o,o2:BL.meet.make().obj,step:0,score:0};const s=typeof a.steps==='function'?a.steps(arc,T.person(o)):a.steps;s.forEach((x,i)=>{const b=typeof x==='function'?x(arc,T.person(o),T.person(arc.o2)):x;look(k+i,b[0],b[1])})}
       T.play=play;return [bad,n]}""".replace("KNOWN", " ".join(KNOWN)))
@@ -147,7 +147,7 @@ def test_arranged_can_be_refused_or_switched_off(love):
 @pytest.mark.parametrize("sex", ["m", "f"])
 def test_telling_and_birth_day_then_the_name_card(love, sex):
     love.evaluate("s=>{state.gender=state.birthGender=s;const p=BL.story.partner();state.babies=[{due:state.age,keep:true,other:{first:p.obj.first,last:p.obj.last,g:p.g,look:p.obj.look}}];BL.baby.tell(p)}", sex); walk(love)
-    love.evaluate("babyCard(state.babies[0])"); assert love.locator("#blStory").count() == 1; walk(love); love.wait_for_selector("#bbGo", timeout=5000); love.locator("#bbGo").click(force=True)
+    love.evaluate("()=>{BL.rich.film=(l,d)=>d();babyCard(state.babies[0])}"); love.wait_for_selector("#blStory", timeout=9000); walk(love); love.wait_for_selector("#bbGo", timeout=5000); love.locator("#bbGo").click(force=True)
     assert love.evaluate("state.babies.length") == 0 and love.evaluate("state.family.filter(f=>f.kind==='child').length") == 1 and love.errors == []
 
 

@@ -58,7 +58,7 @@ def test_events_run(big):
         if(/^pg-/.test(e.id)) state.babies=[{due:31,keep:true,blTold:true,blHush:e.id==='pg-oops'?1:0,other:{first:w.first,last:w.last,g:w.g,look:w.look}}];
         if(/^af-/.test(e.id)){const t={'af-stay':'love','af-other':'taken','af-door':'wild','af-friends':'wild','af-baby':'wild','af-fun':'fun'}[e.id]; if(t||e.id==='af-buzz'){BL.social.cheat(p[0],true);Object.assign(BL.affair.start(p[0]),{t:t||'fun',heat:90,msg:4})} else {state.blSecrets={v:1,list:[]};delete p[0].obj.blAf} if(e.id==='af-heal')w.blHeal=2; if(e.id==='af-revenge'){w.blCheated=20;delete w.blPaid}}
         if(/^tr-(marry|kids|ask|mum|two)/.test(e.id)){const q=BL.story.person(p[1].obj);if(!state.lovers.includes(p[1].obj))BL.story.together(p[1]);state.bl3={n:1,trio:{a:w.first+' '+w.last,b:p[1].name,at:20}}}
-        if(/^tr-(couple|two$)/.test(e.id)&&e.id!=='tr-two') state.lovers=[];
+        if(/^tr-(couple|pair$)/.test(e.id)) state.lovers=[];
         try{a=e.when()}catch(x){res.push(['when',e.id,String(x)]);break}
         if(!a){res.push(['no',e.id]);} else {try{e.run(a)}catch(x){res.push(['run',e.id,String(x.stack).slice(0,300)]);break} const s=await W(10); res.push(['ok',e.id,s.join('|')]);}
         BL.story.close(); (%s)(); p.splice(0,9,...BL.people.list().filter(p=>p.kind==='friend'&&p.g===g0)); state.bl3={n:0};

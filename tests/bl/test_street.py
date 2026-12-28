@@ -22,7 +22,7 @@ def test_the_street(page):
             b = page.locator(f"#blStory [data-story={act}]")
             if b.count() and b.is_enabled(): b.click(); page.wait_for_timeout(80); choose(page, 0); end(page) if act == "movein" else None
     assert page.evaluate("state.blStreet.list[1].o.blNbx.f") == 3 and page.evaluate("(state.blSecrets.list||[]).length") >= 0
-    page.evaluate("()=>{const d=BL.street.data();d.left=8;BL.street.open()}"); page.click("#blStory [data-story=bbq]"); choose(page, 0); choose(page, 0); assert page.locator("#blStory [data-story^=door-]").count() == 4
+    page.evaluate("()=>{const d=BL.street.data();d.left=8;BL.street.open()}"); page.click("#blStory [data-story=bbq]"); choose(page, 0); choose(page, 0); assert page.locator("#blStory [data-story^=door-]").count() == 6
     assert page.errors == []
 
 @pytest.mark.parametrize("c", [0, 1, 2])
