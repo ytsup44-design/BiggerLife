@@ -39,8 +39,9 @@ def test_the_wedding_and_far_away(life):
     assert life.errors == []
 
 def test_two_hearts_and_a_weak_spot(life):
-    r = life.evaluate("()=>{const p=BL.people.list().find(p=>p.kind==='friend'),F=BL.flirt;Math.random=()=>.99;BL.romance.model(p).weak='wink';BL.closeup.open(p);F.open(p);const a=BL.loveSmall.beat().them,x=F.play(p,'tease'),b=BL.loveSmall.beat().them,y=F.play(p,'wink'),c=BL.loveSmall.beat().them;return [a,b,c,x.points,y.points,y.weak,BL.romance.model(p).weakKnown]}"); assert r[1] < r[0] and r[2] > r[1] + 30 and r[4] == 3 and r[5] and r[6]
-    life.wait_for_selector("#blClose .hb"); b = life.evaluate("()=>{const r=document.querySelector('#blClose .hb').getBoundingClientRect(),p=document.querySelector('.phone').getBoundingClientRect();return r.left>=p.left&&r.right<=p.right}"); assert b; assert life.errors == []
+    life.evaluate("()=>{const p=BL.people.list().find(p=>p.kind==='friend');p.obj.rel=70;BL.romance.model(p).spark=60;BL.romance.model(p).weak='hand';window.W=p;BL.flirt.open(p,{place:BL.FLIRT.PLACE.friend[0]});Math.random=()=>.5}"); life.wait_for_selector("#blStory .hb")
+    n = lambda: int(life.inner_text(".hb-them b")); a = n(); life.click("[data-story=mv-touch]"); life.locator("#blStory [data-story^=do-]", has_text="Brush Their Hand").click(); life.wait_for_timeout(200)
+    assert n() > a + 15 and life.evaluate("BL.romance.model(W).weakKnown"); assert life.evaluate("()=>{const r=document.querySelector('.hb').getBoundingClientRect(),p=document.querySelector('.phone').getBoundingClientRect();return r.left>=p.left&&r.right<=p.right}"); assert life.errors == []
 
 def test_letters(life):
     life.evaluate("()=>{const o=makeLover({g:'f',ages:[29,30]});o.rel=80;o.main=true;o.since=25;state.lovers.push(o);BL.loveSmall.write(BL.people.find(o))}")

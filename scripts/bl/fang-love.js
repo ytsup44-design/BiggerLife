@@ -5,7 +5,6 @@
   const BL = window.BL, T = BL && BL.story, F = BL && BL.fang, S = BL && BL.social; if (!F || !T.arc) return;
   const D = BL.FANG, tx = BL.text, el = BL.el, { roll, cl, mix } = T, P = Math.random, db = F.data, acts = BL.estate.acts, single = () => !T.partner();
   /* natural charm: people notice you */
-  if (BL.flirt) { const c0 = BL.flirt.chance; BL.flirt.chance = (...a) => Math.min(0.96, c0(...a) + (F.on() ? 0.12 : 0)); }
   /* the neck. Only somebody who's with you, who knows, and who asks */
   const knows = (p) => !!p.obj.blKnows, warm = (p) => p.kind === "lover" && p.age >= 18 && !p.obj.blFang;
   BL.closeup.extend((p, tab) => (tab === "love" && F.on() && warm(p) ? [knows(p) ? { id: "neck", label: "Tilt their chin. Wait", cls: "pink", off: p.obj.blNeck === state.age, fn: () => { BL.closeup.close(); F.neck(p); } } : { id: "telltruth", label: "Tell them what you are", cls: "pink", fn: () => { BL.closeup.close(); F.tell(p); } }] : []));

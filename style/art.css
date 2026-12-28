@@ -201,7 +201,7 @@
 .tl-door span { padding: 0 11px; font-size: 12.5px; line-height: 1.3; color: #e7bfd2; }
 .tl-door.shut { opacity: .62; } .tl-door.shut i { filter: grayscale(.9) brightness(.6); }
 .tl-door:active { transform: scale(.98); }
-#blClose .hb { display: flex; gap: 8px; margin: 8px 0; pointer-events: none; }
+.hb { display: flex; gap: 8px; margin: 6px 2px 0; pointer-events: none; }
 .hb > div { flex: 1; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 2px 5px; padding: 6px 10px 8px; border-radius: 12px; background: rgba(24,6,18,.84); color: #fff; font-size: 12.5px; }
 .hb span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hb b { min-width: 25px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; }
 .hb i { font-style: normal; color: #ff5b8f; animation: hbbeat .9s infinite; } .hb u { grid-column: 1/-1; height: 5px; border-radius: 5px; background: #4a1d35; overflow: hidden; text-decoration: none; } .hb s { display: block; height: 100%; width: 0; border-radius: 5px; background: linear-gradient(90deg, #ff8fb2, #ff2f6d); transition: width .6s; }

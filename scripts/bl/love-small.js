@@ -9,20 +9,11 @@
   const WEAK = ["compliment", "tease", "collar", "hair", "massage", "whisper", "hand", "feet", "forehead", "cheek", "eyes", "lip", "waist", "neck", "wink", "jacket"];
   G.weak = (p) => { const m = R.model(p); if (!m.weak) m.weak = WEAK[T.hash ? T.hash(p.name) % WEAK.length : [...p.name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % WEAK.length]; return m.weak; };
   D.HIT = ["Oh. ...OH. Shit. Nobody's ever found that.", "Wait. Do that again. How did you KNOW that?", "My knees just went. That's never... damn. My KNEES.", "Don't. No. Don't stop. Fuck, that's not fair.", "I had a whole sentence ready. It's gone. They're all gone.", "Okay. That's my thing. You've found my thing. Now you're dangerous."];
-  let beat = null;
-  const rest = (p) => Math.round(64 + R.model(p).spark * 0.22), mineRest = (p) => Math.round(66 + R.model(p).spark * 0.26);
-  const drawBeat = () => { const host = document.querySelector("#blClose"); if (!beat || !host) return; let b = host.querySelector(".hb"); if (!b) { b = el("div", "hb"); [["you", tx("You")], ["them", beat.p.obj.first]].forEach(([k, n]) => { const r = el("div", `hb-${k}`), h = el("i", "", "♥"), bar = el("u"); r.append(el("span", "", n), h, bar, el("b")); bar.append(el("s")); b.append(r); }); const n = host.querySelector(".bl-notes, .bl-memlist"); n ? n.before(b) : host.append(b); } [["you", beat.me], ["them", beat.them]].forEach(([k, n]) => { const r = b.querySelector(`.hb-${k}`); r.querySelector("b").textContent = Math.round(n); r.querySelector("i").style.animationDuration = `${(60 / n).toFixed(2)}s`; r.querySelector("s").style.width = `${Math.min(100, ((n - 55) / 125) * 100)}%`; r.classList.toggle("hot", n >= 130); }); };
-  G.beat = () => beat;
-  const open0 = F.open; F.open = (p) => { beat = { p, me: mineRest(p), them: rest(p), top: 0 }; const r = open0(p); drawBeat(); return r; };
-  const play0 = F.play; F.play = (p, way, score = 0) => {
-    let r = play0(p, way, score); const w = G.weak(p), m = R.model(p);
-    if (way === w && !r.stop) { const first = !m.weakKnown; m.weakKnown = true; r = { ...r, k: "good", them: first || P() < 0.5 ? R.pick("flirt.weak", D.HIT) : r.k === "good" ? r.them : R.pick("flirt.weak", D.HIT), points: 3, weak: true }; if (first) { BL.remember(p, `You found the weak spot: ${F.WAYS[w][0].toLowerCase()}`); T.db().weak = (T.db().weak || 0) + 1; } }
-    if (beat && beat.p.obj === p.obj) { beat.them = Math.max(60, Math.min(178, beat.them + (r.weak ? 42 : { good: 19, fine: 8, laugh: 4, silence: -14 }[r.k]))); beat.me = Math.max(60, Math.min(174, beat.me + (r.k === "good" ? 15 : r.k === "silence" ? 11 : 6))); setTimeout(drawBeat, 60); }
-    return r;
+  /* two hearts under the picture. set(0-100) makes them run; from 130 up it's felt all evening */
+  G.hearts = (host, p) => {
+    const rest = 64 + R.model(p).spark * 0.22, b = el("div", "hb"), out = { el: b, them: 0, me: 0 }, row = (k, n) => { const r = el("div", `hb-${k}`), h = el("i", "", "♥"), bar = el("u"), s = el("s"), c = el("b"); bar.append(s); r.append(el("span", "", n), h, bar, c); b.append(r); return (v) => { out[k] = v; c.textContent = Math.round(v); h.style.animationDuration = `${(60 / v).toFixed(2)}s`; s.style.width = `${Math.min(100, ((v - 55) / 125) * 100)}%`; r.classList.toggle("hot", v >= 130); }; };
+    const me = row("me", tx("You")), them = row("them", p.obj.first); host.append(b); out.set = (heat, jump = 0) => { me(Math.min(174, rest + 4 + heat * 0.8)); them(Math.min(178, rest + heat * 0.88 + jump)); }; return out;
   };
-  const fin0 = F.finish; F.finish = (p, score) => { if (beat && beat.p.obj === p.obj && beat.them >= 130) R.add(p, 3); const b = document.querySelector("#blClose .hb"); beat = null; if (b) setTimeout(() => b.remove(), 1200); return fin0(p, score); };
-  /* once you know it, it's marked */
-  const ask0 = BL.closeup.ask; BL.closeup.ask = (q, list, ...r) => { if (beat && Array.isArray(list)) { const w = R.model(beat.p).weakKnown && G.weak(beat.p); list = list.map((o) => (o.id === `flirt-${w}` ? { ...o, label: `${tx(o.label)} ♥` } : o)); } const x = ask0(q, list, ...r); setTimeout(drawBeat, 0); return x; };
 
   /* ============ the morning after ============ */
   const gain = (p, rel, spk = 0, tru = 0) => () => { p.obj.rel = cl((Number(p.obj.rel) || 0) + rel); if (spk) R.add(p, spk); if (tru) S.mind(p).trust = cl(S.mind(p).trust + tru); renderStats(); };

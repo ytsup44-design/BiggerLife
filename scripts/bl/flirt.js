@@ -41,38 +41,9 @@
     carry: ["Sweep Them Off Their Feet", "Looks", "much", ["You lift them into your arms and carry them exactly four steps.", "You sweep them off their feet. Your back makes a sound."], "cuddle", 1],
     rose: ["Dance With a Rose in Your Teeth", "Looks", "much", ["It's a real rose. It has real thorns. You carry on.", "You tango alone, rose in your teeth, never breaking eye contact."], "jump"],
   });
-  /* first the tone, then what you do */
-  const T = (F.TONES = {
-    tender: ["Tender", "Soft and sweet", "compliment hair cuddle hand head massage forehead cheek eyes jacket collar"],
-    flirty: ["Flirty", "Playful, a bit cheeky", "tease wink feet tickle steal lip pickup"],
-    bold: ["Bold", "Sure of yourself", "wall waist neck whisper lap dip"],
-    much: ["Too Much", "Way over the top", "serenade poem shirt faint wedding carry rose"],
-  });
-  const SAY = {
-    stop: ["Hey. Slow down a little.", "Whoa. A bit of space, please.", "Not so close. Talk to me first."],
-    much: ["Everyone is looking at us. EVERYONE.", "I can't breathe. Do it again. No, don't. Do.", "You're ridiculous. Stay exactly like this.", "I have never been so embarrassed or so happy.", "Get up! Get UP! ...Okay, one more.", "I'm telling our grandchildren. And a doctor."],
-    good: { shy: ["Oh. Um. Hi. Wow.", "Stop it. No, don't stop.", "I'm not blushing. It's warm in here.", "You can't just say things like that!", "I had an answer. It ran away.", "My ears are red, aren't they?", "I'm going to think about that all week.", "Say it again? For no reason."], confident: ["Oh, is that how we're playing it?", "Careful. I flirt back.", "Is that your best? I'm still standing.", "Keep going. I'm keeping score.", "Cute. My turn next.", "You're lucky you're funny.", "Bold. I like bold.", "Step closer and say that."] },
-    fine: { shy: ["Heh. Okay.", "That was sweet. I think.", "You're silly."], confident: ["Mm. Not bad.", "I've heard worse.", "Points for trying."] },
-    laugh: ["Ha! Sorry. Sorry! Do it again?", "Oh no. Did you practice that?", "I'm laughing with you. Mostly.", "That was awful. I loved it."],
-    silence: ["...", "...So. How about that weather.", "...Okay then."],
-  };
   F.can = (p) => S.romantic(p) && S.attracted(p) && !BL.confined() && !(p.obj.jail && p.obj.jail.until > state.age);
   const close = (p) => p.kind === "lover" || R.stage(p) >= 1 || (p.kind !== "work" && p.obj.rel >= 45);
   F.ways = (p) => Object.keys(W).filter((k) => !W[k][5] || (close(p) && (p.kind !== "work" || p.obj.intimate)));
-  F.chance = (p, way, score) => {
-    const w = W[way], rel = Number(p.obj.rel) || 0, stat = state.stats[w[1]] || 50;
-    return Math.max(0.06, Math.min(0.96, 0.32 + (w[2] === "much" ? (R.model(p).style === "casual" ? 0.2 : 0.04) : R.fits(p, w[2]) * 0.16) + (rel - 50) / 170 + (stat - 50) / 220 + (R.model(p).spark - 30) / 300 + score * 0.04 - S.mind(p).resentment / 140 - (p.kind === "work" ? (w[2] === "much" ? 0.2 : 0.1) : 0) - (T.bold[2].split(" ").includes(way) && p.kind !== "lover" && !p.obj.intimate ? 0.08 : 0)));
-  };
-  /* one exchange */
-  F.play = (p, way, score = 0) => {
-    const c = F.chance(p, way, score), x = Math.random(), m = R.model(p);
-    const k = x < c ? "good" : x < c + (1 - c) * 0.35 ? "fine" : Math.random() < 0.6 ? "laugh" : "silence";
-    /* a touch they don't want is a no, and it stays a no */
-    if (W[way][5] && k === "silence") return { k, stop: true, you: R.pick(`flirt.way.${way}`, W[way][3]), them: R.pick("flirt.stop", SAY.stop), points: -1 };
-    if (W[way][2] === "much" && k !== "silence") return { k, you: R.pick(`flirt.way.${way}`, W[way][3]), them: R.pick("flirt.much", SAY.much), points: { good: 2, fine: 1, laugh: 1 }[k] };
-    const own = k === "good" && BL.voices ? BL.voices.flirt(p) : "", them = own || (k === "good" || k === "fine") ? own || R.pick(`flirt.${k}.${m.conf}`, SAY[k][m.conf]) : R.pick(`flirt.${k}`, SAY[k]);
-    return { k, you: R.pick(`flirt.way.${way}`, W[way][3]), them, points: { good: 2, fine: 1, laugh: 0, silence: -1 }[k] };
-  };
   F.finish = (p, score) => {
     const o = p.obj, m = R.model(p), used = o.blFlirt && o.blFlirt.age === state.age ? o.blFlirt.n : 0;
     o.blFlirt = { age: state.age, n: used + 1 };

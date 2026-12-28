@@ -25,10 +25,10 @@ def test_rooms(page):
 @pytest.mark.parametrize("c", [0, 1, 2])
 def test_people_at_home(page, c):
     page.evaluate(SET); page.evaluate("()=>{state.lovers=[];BL.house.data().type='villa';BL.house.staff()}")
-    for k in ("maid", "cook", "butler", "mate"): page.click(f"[data-story=hire-{k}]"); clean(page)
+    for k in ("maid", "cook", "butler", "mate"): page.click(f"[data-story=hire-{k}]"); clean(page); assert page.locator("[data-story^=pick-]").count() == 3; page.click("[data-story=pick-0]"); clean(page)
     for i in range(3):
         for k in ("cook", "butler", "mate"): page.evaluate("k=>{const p=BL.house.folk().find(p=>p.role===k);if(!p)return;p.obj.blHome2={...(p.obj.blHome2||{}),a:0};BL.house.talk(p,()=>BL.story.close())}", k); choose(page, c) if page.locator("#blStory [data-story^=choice-]").count() else None
-        page.evaluate("()=>{const p=BL.house.folk().find(p=>p.role==='maid');p.obj.blHome2={...(p.obj.blHome2||{}),a:0};BL.romance.model(p).spark=40;BL.house.talk(p,()=>BL.story.close())}"); choose(page, c)
+        page.evaluate("()=>{const p=BL.house.folk().find(p=>p.role==='maid');if(!p)return BL.story.close();p.obj.blHome2={...(p.obj.blHome2||{}),a:0};BL.romance.model(p).spark=40;BL.house.talk(p,()=>BL.story.close())}"); choose(page, c)
     assert page.evaluate("state.lovers.length") == (1 if c < 2 else 0)
     for id in page.evaluate("Object.keys(BL.HOUSE.EV)"):
         page.evaluate("id=>{const f=BL.people.list().find(p=>['friend','parent','fam'].includes(p.kind));BL.story.EVENTS.find(e=>e.id==='h-'+id).run({x:f})}", id); choose(page, c)
@@ -38,3 +38,21 @@ def test_people_at_home(page, c):
 
 def test_child_at_home(page):
     page.evaluate("()=>{state.age=9;notice=()=>{};popupQueue.length=0;BL.house.open()}"); clean(page); assert page.locator("[data-story=staff]").count() == 0; page.evaluate("BL.house.room('living')"); clean(page); page.evaluate("BL.story.close();BL.tab('home')"); page.wait_for_timeout(1000); page.click("#blRoom .bl-art", position={"x": 20, "y": 60}); assert page.locator("#blStory").count() == 1 and page.errors == []
+
+@pytest.mark.parametrize("role", ["cook", "maid", "mate"])
+def test_love_under_your_own_roof(page, role):
+    page.evaluate(SET); page.evaluate("""r=>{state.lovers=[];BL.house.data().type='villa';const o=BL.story.make({g:PG()==='f'?'m':'f',ages:[state.age,state.age+3]}).obj;o.rel=70;BL.house.data().with.push({o,role:r});window.O=o;const p=BL.house.folk().find(p=>p.role===r);BL.romance.model(p).spark=60;BL.house.with(p,()=>BL.house.open())}""", role); clean(page)
+    assert page.locator("[data-story=flirt]").count() and page.locator("[data-story=bed]").count()
+    page.click("[data-story=flirt]"); own = page.evaluate("r=>BL.FLIRT.ROLE[r].flat().map(x=>x[0])", role); said = set()
+    page.evaluate("Math.random=()=>0.3")
+    for _ in range(8):
+        if page.locator("[data-story^=end-]").count(): break
+        said.add(page.inner_text(".fl-bub")); page.locator("[data-story^=say-]").first.click(); page.wait_for_timeout(120)
+    assert said & set(own); page.locator("[data-story=end-tease]").click(); page.click("[data-story=next]"); assert page.locator("[data-story=talk]").count()
+    for i in range(3):
+        page.evaluate("()=>{O.blHome2={...(O.blHome2||{}),a:-1};BL.house.talk({...BL.story.person(O),role:O.blRole},()=>BL.story.close())}"); assert page.inner_text("#blStory h2") == page.evaluate("([r,i])=>BL.HOUSE.LOVETITLE[r][i]", [role, i]); choose(page, 0)
+    assert page.evaluate("state.lovers.includes(O)&&!BL.house.data().with.length&&BL.romance.model(BL.people.find(O)).home") and page.errors == []
+
+
+def test_nobody_young_or_unwilling_is_flirted_with_at_home(page):
+    page.evaluate(SET); assert page.evaluate("()=>{const mk=(g,a)=>{const o=BL.story.make({g,ages:[30,31]}).obj;return {...BL.story.person(o),age:a}},x=PG()==='f'?'m':'f';const a=state.age;const r=[BL.house.canFlirt(mk(x,17)),BL.house.canFlirt(mk(PG(),30))];state.age=16;r.push(BL.house.canFlirt(mk(x,30)));state.age=a;return r}") == [False, False, False]

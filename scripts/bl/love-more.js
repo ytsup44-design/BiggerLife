@@ -85,7 +85,7 @@
       if (!r.ok) { BL.closeup.reply({ ok: false, line: plan.extra === "surprise" ? "This is so sweet. I'm just so tired. Hold me instead?" : r.line || "Not tonight.", act: "nod", mood: "sad" }); return BL.closeup.ask("They said no.", [{ id: "respect", label: "That's okay", cls: "", fn: () => { S.mind(p).trust = T.cl(S.mind(p).trust + 4); p.obj.rel = T.cl(p.obj.rel + 1); BL.closeup.reply({ ok: true, line: "Thank you for not making it weird.", act: "nod", duo: "hug", mood: "happy" }); } }]); }
       const life = state.lifeId; BL.closeup.hide(); const morning = plan.interrupted || plan.left || !plan.morning ? null : V.morning(p); V.after(p, plan);
       if (BL.cinema.enabled()) await BL.cinema.play({ ...r.scene, choice: morning });
-      if (state.lifeId !== life || state.dead) return; const now = BL.people.find(p.obj); now ? BL.closeup.open(now) : BL.closeup.close();
+      if (state.lifeId !== life || state.dead) return; const now = BL.people.find(p.obj); const nx = BL.love.then; BL.love.then = null; if (nx && nx.obj === p.obj) { BL.closeup.close(); return nx.fn(); } now ? BL.closeup.open(now) : BL.closeup.close();
     };
     if (!V.babyPossible(p)) return go(true);
     BL.closeup.ask("Use protection?", [{ id: "safe", label: "Use protection", cls: "pink", fn: () => go(true) }, { id: "unsafe", label: p.kind === "lover" && p.obj.married ? "No, let's try for a baby" : "Don't use protection", cls: "pink", fn: () => go(false) }, { id: "back", label: "Back", cls: "", fn: () => BL.closeup.redraw() }]);

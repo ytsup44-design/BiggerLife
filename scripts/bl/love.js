@@ -303,7 +303,7 @@
       if (BL.cinema.enabled()) await BL.cinema.play({ ...r.scene, choice: morning });
       if (state.lifeId !== life || state.dead) return;
       const now = BL.people.find(p.obj);
-      now ? BL.closeup.open(now) : BL.closeup.close();
+      const nx = BL.love.then; BL.love.then = null; if (nx && nx.obj === p.obj) { BL.closeup.close(); return nx.fn(); } now ? BL.closeup.open(now) : BL.closeup.close();
     };
     where();
   };
