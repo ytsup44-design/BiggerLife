@@ -1,4 +1,6 @@
 /* BiggerLife stage 1. Everything is scoped to .phone.bl. */
+/* inside the scaled frame (scripts/tools/fit.js) the frame decides how wide the game is */
+html.bl-fit .phone.bl { max-width: none !important; }
 .phone.bl { max-width: 430px !important; margin-inline: auto; --bl-navy: #16294f; }
 .phone.bl > .nv-story, .phone.bl .dock .nav, .phone.bl > .home { display: none !important; }
 .phone.bl > .profile { background: linear-gradient(#3a5688, var(--bl-navy)); border-radius: 14px; margin: 4px 8px; }
@@ -713,3 +715,6 @@
 
 /* one phone call */
 :not(#screen) > #cpPage { z-index: 60; } #cpPage.law .cp-pic { min-height: 34%; } #cpPage .law-row { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; text-align: left; padding: 8px 11px; min-height: 66px; background: #fff; border: 2px solid #c9a564; border-radius: 13px; box-shadow: 0 3px 6px #0003; } .law-row .cp-face { width: 54px !important; height: 54px !important; } .law-row b { display: block; font: 700 19px/1.1 var(--sign, "BL Sign"), cursive; color: #6b1f45; } .law-row small { font: 600 13.5px/1.25 system-ui; color: #4b3a50; } .law-row em { font: normal 800 14px system-ui; color: #1f6b3f; } .cp-trust.law i { background: linear-gradient(90deg, #e39a2b, #5aab6b); } .quill .cp-trust.law { color: #f0e6ff; } .quill .cp-trust.law u { background: #fff3; } #cpPage .cp-card p.law-tip { font: 700 15.5px/1.3 system-ui; color: #ffe1a0; } #cpPage .cp-note.law { background: #fff6e0; padding: 14px 10px 10px; box-shadow: 0 5px 9px #0006; min-height: 64px; } #cpPage .cp-note.law.n0 { left: 6%; top: 10%; width: 42%; } #cpPage .cp-note.law.n1 { right: 6%; top: 14%; left: auto; width: 42%; } #cpPage .cp-note.law.n2 { left: 7%; top: 54%; width: 42%; } #cpPage .cp-note.law.n3 { position: absolute; right: 6%; top: 58%; width: 42%; transform: rotate(1.2deg); }
+
+/* a tablet held upright is wider: more room above the heads for what they say */
+@media (min-width: 480px) { html.bl-fit .phone.bl #blStory .fl .fl-stage { height: 37vh; } }

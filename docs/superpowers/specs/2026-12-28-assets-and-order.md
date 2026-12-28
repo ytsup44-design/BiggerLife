@@ -36,3 +36,14 @@ Order: Make Love + swearing first, then the love stories (enemies to lovers firs
 - Letters: build line by line, dirty too, they keep and find them again (NOT wrong person).
 - Reputation: new people heard of you, heartbreaker/romantic/player/mystery, exes warn others (NOT changes who wants you).
 - Big stories start now and then, and you can look for them.
+## Countries answers (28 Dec, 20:50)
+Full treatment: UAE, Saudi, Lebanon, Egypt, Philippines, India, Pakistan, Japan, Korea, USA, UK, Canada, Australia, Mexico, Brazil, Spain, Italy, France, Germany. Rest: style of their region.
+Different: streets/homes/town look; food, holidays, family life; school and work; laws, police, prison.
+Moving: visas and papers (can be refused); being new (no friends, wrong words, funny mistakes); language word by word (people really speak it, you understand more each year; partner/friends teach; NOT mini word games); missing home, family who call. Reasons: job offer, study, love, running from the police.
+Second passport: years + test, marriage, buying it, a fake one with risk.
+Laws REALISTIC with fines and trouble: alcohol where banned, drugs with very long sentences (NOT kissing/living together, NOT swearing/posts). Caught: fine or talk your way out; court and prison like there (NOT deportation, NOT family hearing).
+Holidays: Ramadan/Eid, Christmas, Diwali, Lunar New Year, Carnival, Day of the Dead, Songkran, local festivals (no mini games, no family trouble).
+Childhood: uniforms, exams, strict teachers; two cultures at home; military service at 18 where real (short story: training, friends, tough sergeant; delay for university; try to get out of it).
+Family left behind: video calls, visits home, they move in with you, missing something important (NOT asking for money).
+Gulf: desert camping, camels, falcons; souks, malls, gold, supercars; majlis evenings and coffee; friends from everywhere far from home.
+PC: bigger phone in the middle, everything scaled up.
