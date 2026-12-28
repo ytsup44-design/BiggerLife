@@ -22,6 +22,7 @@ def browser():
 
 def start_life(pg, url, age=24):
     pg.goto(url)
+    pg.wait_for_selector("#picker [data-g=m]", timeout=25000); pg.evaluate("window.BL_FIRST_LAND='ad'")
     pg.locator("#picker [data-g=m]").click(timeout=25000)
     pg.locator("#picker [data-i='0']").click(timeout=10000)
     pg.wait_for_function("!document.getElementById('picker') && !document.querySelector('.phone').classList.contains('picking')", timeout=25000)

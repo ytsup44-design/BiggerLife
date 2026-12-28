@@ -6,7 +6,7 @@
 .phone.bl .topbar { background: linear-gradient(#3a2354, #2a1840) !important; }
 .phone.bl > .profile, .phone.bl #sProfile .profile { background: linear-gradient(#2a1840, #371f4c) !important; border-bottom: 3px solid #d9a441; } .phone.bl > .profile { margin: 0; border-radius: 0; }
 .phone.bl > .dock { background: linear-gradient(#3a2354, #24143a) !important; border-top: 3px solid #d9a441; }
-#blTabs { background: #713f22 url(bl/scene-art-beam.webp) center / 100% 100%; border-top: 2px solid #3a1c10; box-shadow: 0 -3px 8px #0005; }
+#blTabs { background: #713f22 url(../unsorted/bl/scene-art-beam.webp) center / 100% 100%; border-top: 2px solid #3a1c10; box-shadow: 0 -3px 8px #0005; }
 #blTabs button { color: #ffe9c4; text-shadow: 0 1px 2px #000a; }
 #blTabs button.on { color: #3a1a2c; background: var(--gold); text-shadow: none; border-radius: 12px 12px 0 0; margin: 3px 3px 0; box-shadow: inset 0 2px 0 #fff9; min-height: 49px; }
 #blTabs button.on svg { fill: #7a2340; }
@@ -15,7 +15,7 @@
 #blCard { background: radial-gradient(circle at 20% 0, #fff8e6, #f1dfb8); border: 2px solid #b98a45; } #blCard b { font: 700 17px "BL Sign", cursive; text-transform: none; letter-spacing: 0; color: #6b1f45; } #blCard span { color: #3a1a2c; }
 
 /* ---------- a beam over every page ---------- */
-.phone.bl #screen.bl-art-on .s-head, .phone.bl.dark #screen.bl-art-on .s-head, .phone.bl #blStory:not(.bl-phone):not(.bl-late) > header, .phone.bl #blPeople > header, .phone.bl #blTown > header, .phone.bl #blSchool > header, .phone.bl #blCloset > header, .phone.bl #blHistory header { background: #713f22 url(bl/scene-art-beam.webp) center / 100% 100%; box-shadow: 0 4px 9px #0007; z-index: 4; position: relative; border: 0; }
+.phone.bl #screen.bl-art-on .s-head, .phone.bl.dark #screen.bl-art-on .s-head, .phone.bl #blStory:not(.bl-phone):not(.bl-late) > header, .phone.bl #blPeople > header, .phone.bl #blTown > header, .phone.bl #blSchool > header, .phone.bl #blCloset > header, .phone.bl #blHistory header { background: #713f22 url(../unsorted/bl/scene-art-beam.webp) center / 100% 100%; box-shadow: 0 4px 9px #0007; z-index: 4; position: relative; border: 0; }
 .phone.bl #screen.bl-art-on .s-head { height: 56px; }
 .phone.bl #screen.bl-art-on .s-head h2 { font-size: 0; max-width: calc(100% - 116px); text-align: center; }
 .phone.bl #screen.bl-art-on .s-head h2::after { content: attr(data-t); font: 700 clamp(18px, 6.4vw, 27px)/1 "BL Sign", cursive; letter-spacing: 0; color: #ffe1a0; text-shadow: 0 2px 2px #000a; }
@@ -24,18 +24,35 @@
 .phone.bl #blStory:not(.bl-phone):not(.bl-late) > header h2, .phone.bl #blPeople > header h2, .phone.bl #blTown > header h2, .phone.bl #blSchool > header h2, .phone.bl #blCloset > header h2, .phone.bl #blHistory header h2 { font: 700 clamp(19px, 6.2vw, 26px)/1.1 "BL Sign", cursive; color: #ffe1a0; text-shadow: 0 2px 2px #000a; }
 .phone.bl #blStory:not(.bl-phone):not(.bl-late) > header .bl-pback, .phone.bl #blTown > header .bl-pback, .phone.bl #blSchool > header .bl-pback { color: #ffe9b8; text-shadow: 0 2px 2px #000a; }
 
-/* ---------- the picture on top of an old page ---------- */
-.bl-arttop { position: relative; flex: none; height: clamp(118px, 21vh, 172px); background-size: cover; background-position: 50% 62%; border-bottom: 4px solid #b98a45; overflow: hidden; transition: height .25s; } .bl-arttop.up { height: 74px; }
-.bl-arttop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0004, #0000 28%, #0000 70%, #2a184066); pointer-events: none; }
-.bl-arttop .bl-fig { position: absolute; bottom: -34%; height: 118%; width: auto; } .bl-arttop .me { left: 3%; } .bl-arttop .host { right: 3%; }
-.bl-arttop .says { position: absolute; z-index: 2; left: 25%; right: 25%; top: 12px; margin: 0; padding: 7px 10px 8px; background: radial-gradient(circle at 20% 0, #fff8e6, #f1dfb8); border: 2px solid #b98a45; border-radius: 12px; color: #3a1a2c; font: 600 clamp(12.5px, 3.5vw, 14.5px)/1.25 system-ui; text-align: center; box-shadow: 0 4px 8px #0006; } .bl-arttop .says b { display: block; font: 700 15px "BL Sign", cursive; color: #6b1f45; } .bl-arttop .says.mine { left: 30%; right: 5%; }
-.bl-arttop.up .says { top: 6px; padding: 4px 8px; } .bl-arttop.up .says b { display: none; }
-@media (max-height: 620px) { .bl-arttop { height: 96px; } .bl-arttop .says { top: 5px; } .bl-arttop .says b { display: none; } }
-@media (prefers-reduced-motion: reduce) { .bl-arttop { transition: none; } }
+/* ---------- the stall on top of an old page: a night picture, a neon name, somebody with an opinion ---------- */
+.bl-arttop { position: relative; flex: none; height: clamp(150px, 31vh, 290px); background-size: cover; background-position: 50% 66%; overflow: hidden; transition: height .25s; } .bl-arttop.up { height: 62px; }
+.bl-arttop::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, #2a1840aa, #5b1f4a66 55%, #1b1330bb), radial-gradient(circle at 22% 34%, #ffdf9a66, transparent 34%); }
+.bl-arttop .bl-fig { position: absolute; bottom: -9%; height: 74%; width: auto; filter: drop-shadow(0 6px 5px #0007); transition: opacity .2s; } .bl-arttop .me { left: 5%; } .bl-arttop .host { right: 8%; height: 66%; } .bl-arttop.up .bl-fig, .bl-arttop.up .says { opacity: 0; pointer-events: none; }
+.bl-arttop .says { position: absolute; z-index: 2; left: 60px; right: 48%; top: 12px; margin: 0; padding: 9px 12px; background: #fff6e0; border: 2px solid #d9b679; border-radius: 16px 16px 4px 16px; color: #2a1d35; font: 700 clamp(13px, 3.7vw, 15.5px)/1.25 system-ui; box-shadow: 0 5px 14px #0006; animation: bdPop .3s; } .bl-arttop .says b { display: block; font: 700 15px "BL Sign", cursive; color: #a3364f; } .bl-arttop .says.mine { border-radius: 16px 16px 16px 4px; }
+.phone.bl #screen.bl-hastop .s-head { position: relative; margin-bottom: -62px; z-index: 6; height: 62px; background: none; box-shadow: none; pointer-events: none; } .phone.bl #screen.bl-hastop .s-head > * { pointer-events: auto; }
+.phone.bl #screen.bl-hastop .s-head h2 { position: absolute; left: 53%; right: 3%; top: 13px; max-width: none; overflow: visible; white-space: normal; pointer-events: none; transform: rotate(-3deg); } .phone.bl #screen.bl-hastop .s-head h2::after { font-size: calc(clamp(24px, 9vw, 44px) * var(--fit, 1)); line-height: .98; color: #ffe3f1; text-shadow: 0 0 4px #fff, 0 0 11px #ff4f9a, 0 0 26px #ff2f86, 0 0 44px #ff2f86; } .phone.bl #screen.bl-hastop .s-head .s-help { top: auto; bottom: -140px; }
+.phone.bl #screen.bl-hastop .circ { background: radial-gradient(circle at 35% 30%, #7a4a9c, #3b2060); border: 3px solid #d9a441; width: 42px; height: 42px; top: 10px; left: 10px; box-sizing: border-box; } .phone.bl #screen.bl-hastop .circ svg path { stroke: #ffe9b8; }
+@media (max-height: 620px) { .bl-arttop .me { display: none; } .bl-arttop .says { left: 56px; top: 8px; } }
+@media (prefers-reduced-motion: reduce) { .bl-arttop, .bl-arttop .bl-fig { transition: none; } .bl-arttop .says { animation: none; } }
+
+/* ---------- shelves ---------- */
+.phone.bl #screen.bl-shelves .s-list { display: grid; grid-template-columns: repeat(6, 1fr); align-content: start; padding: 0 0 20px; }
+.phone.bl #screen.bl-shelves .s-list > * { grid-column: 1 / -1; }
+.phone.bl #screen.bl-shelves .s-list > .row[data-sh] { position: relative; grid-column: span 2; display: block; height: clamp(148px, 40.5vw, 180px); min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; box-sizing: border-box; background: #35203f center / 100% 100% !important; overflow: hidden; }
+.phone.bl #screen.bl-shelves .s-list > .row[data-w="3"] { grid-column: span 3; } .phone.bl #screen.bl-shelves .s-list > .row[data-w="6"] { grid-column: 1 / -1; }
+.phone.bl #screen.bl-shelves .s-list > .row[data-sh="1"] { background-image: url(../unsorted/bl/scene-art-cell1.webp) !important; } .phone.bl #screen.bl-shelves .s-list > .row[data-sh="2"] { background-image: url(../unsorted/bl/scene-art-cell2.webp) !important; } .phone.bl #screen.bl-shelves .s-list > .row[data-sh="3"] { background-image: url(../unsorted/bl/scene-art-cell3.webp) !important; } .phone.bl #screen.bl-shelves .s-list > .row[data-sh="4"] { background-image: url(../unsorted/bl/scene-art-cell4.webp) !important; }
+.phone.bl #screen.bl-shelves .row[data-sh]::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 12%, #ffe2a44d, transparent 62%); }
+.phone.bl #screen.bl-shelves .row[data-sh] > img:first-child { position: absolute; left: 50%; top: 11%; width: auto; height: 42%; max-width: 74%; margin: 0; object-fit: contain; transform: translateX(-50%); filter: drop-shadow(0 7px 5px #0008); transition: filter .2s, transform .2s; }
+.phone.bl #screen.bl-shelves .row[data-sh]:hover > img:first-child { filter: drop-shadow(0 7px 5px #0008) brightness(1.1) drop-shadow(0 0 9px #ffdf9a); } .phone.bl #screen.bl-shelves .row[data-sh]:active { transform: none; } .phone.bl #screen.bl-shelves .row[data-sh]:active > img:first-child { transform: translateX(-50%) translateY(-9px) rotate(-4deg) scale(1.05); }
+.phone.bl #screen.bl-shelves .row[data-sh] .t { position: absolute; left: 50%; bottom: 5%; width: max-content; min-width: 70%; max-width: 91%; box-sizing: border-box; padding: 5px 7px 6px; transform: translateX(-50%) rotate(-.7deg); background: #fbf0d6; border: 2px solid #c9a564; border-radius: 6px; text-align: center; box-shadow: 0 3px 5px #0006; } .phone.bl #screen.bl-shelves .row[data-sh]:nth-child(even) .t { transform: translateX(-50%) rotate(.8deg); }
+.phone.bl #screen.bl-shelves .row[data-sh] .t b { display: block; margin: 0; white-space: normal; font: 800 clamp(13px, 3.55vw, 16px)/1.08 system-ui !important; color: #35203f !important; } .phone.bl #screen.bl-shelves .row[data-sh] .t span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; font: 600 12px/1.15 system-ui !important; color: #5b4a58 !important; }
+.phone.bl #screen.bl-shelves .row[data-sh] > .chev, .phone.bl #screen.bl-shelves .row[data-sh] > .dots { display: none; } .phone.bl #screen.bl-shelves .row[data-sh].dis { opacity: 1; } .phone.bl #screen.bl-shelves .row[data-sh].dis > img:first-child { filter: brightness(.35) saturate(.4); } .phone.bl #screen.bl-shelves .row[data-sh].dis .t { background: #cbbd9f; }
+.phone.bl #screen.bl-shelves .row[data-sh] .free-badge { position: absolute; right: 8%; top: 8%; height: 26px; }
+.phone.bl #screen.bl-art-on .sec { min-height: 46px; margin: 0; padding: 0 12% 3px; display: flex; align-items: center; justify-content: center; background: url(../unsorted/bl/scene-art-beam.webp) center / 100% 100% !important; color: #ffe1a0 !important; text-shadow: 0 2px 2px #0008; position: relative; z-index: 2; filter: drop-shadow(0 4px 5px #0007); font: 700 clamp(17px, 5.2vw, 23px)/1.05 "BL Sign", cursive !important; height: auto; box-sizing: border-box; padding-block: 5px 8px; }
+@media (min-width: 700px) { .phone.bl #screen.bl-shelves .s-list > .row[data-sh] { height: 172px; } }
 
 /* ---------- old lists: paper cards on paper ---------- */
-.phone.bl:not(.dark) #screen.bl-art-on { background: #f3e2bd url(bl/scene-art-paper.webp) center / 420px; }
-.phone.bl.dark #screen.bl-art-on { background: #251a47 url(bl/scene-art-wall.webp) center / 420px; }
+.phone.bl #screen.bl-art-on { background: #251a47 url(../unsorted/bl/scene-art-wall.webp) center / 420px; }
 .phone.bl #screen.bl-art-on .s-list { background: none; padding-bottom: 14px; }
 .phone.bl #screen.bl-art-on .row { margin: 9px 11px 0; padding: 0 12px; border: 2px solid var(--edge); border-left: 9px solid #a3364f; border-radius: 13px; box-shadow: 0 3px 6px #0003; }
 .phone.bl #screen.bl-art-on .row:nth-child(3n+2) { border-left-color: #3c8f7c; } .phone.bl #screen.bl-art-on .row:nth-child(3n) { border-left-color: #4b57a8; }
@@ -45,9 +62,10 @@
 .phone.bl.dark #screen.bl-art-on .row:not(.ft-famous):not(.vamp-prem) .t b { color: #ffe1a0; } .phone.bl.dark #screen.bl-art-on .row:not(.ft-famous):not(.vamp-prem) .t span { color: #e6d8f0; }
 .phone.bl #screen.bl-art-on .row:active { transform: translateY(2px); box-shadow: 0 1px 2px #0004; }
 .phone.bl #screen.bl-art-on .row .chev svg path { stroke: #b0762c; }
-.phone.bl #screen.bl-art-on .sec, .phone.bl #screen.bl-art-on .s-sub:not(:empty) { height: auto; min-height: 26px; line-height: 1.15; padding: 13px 14px 2px; background: none !important; font: 700 21px/1.15 "BL Sign", cursive !important; color: #6b1f45; text-shadow: none; border: 0; }
-.phone.bl #screen.bl-art-on .s-sub:empty { height: 0; } .phone.bl.dark #screen.bl-art-on .sec, .phone.bl.dark #screen.bl-art-on .s-sub:not(:empty) { color: #ffd98f; }
+.phone.bl #screen.bl-art-on .s-sub:not(:empty) { height: auto; min-height: 26px; padding: 8px 14px; background: none; font: 700 18px/1.15 "BL Sign", cursive; color: #ffd98f; }
+.phone.bl #screen.bl-art-on .s-sub:empty { height: 0; } 
 
+.phone.bl #screen.bl-art-on .s-list > *:not(.row):not(.sec):not([class*="chip"]):not([class*="tab"]):not([class*="cat"]):not(.act-surrender):not(.shopbtn):not(.fl-hall):not(script):not(style):empty { display: none; }
 /* ---------- pop-ups: a note with a ribbon ---------- */
 .phone.bl .jm { border: 3px solid #b98a45; border-radius: 18px; box-shadow: 0 12px 30px #000a, inset 0 0 0 4px #fff6, inset 0 0 0 5px #c9a56466; }
 .phone.bl:not(.dark) .jm:not(.ill):not(.ghostly) { background: radial-gradient(circle at 20% 5%, #fffaf0, #f3e2bd); }
@@ -63,18 +81,18 @@
 .phone.bl .notice { border: 3px solid #b98a45; border-radius: 18px; } .phone.bl:not(.dark) .notice { background: radial-gradient(circle at 20% 5%, #fffaf0, #f3e2bd); } .phone.bl.dark .notice { background: radial-gradient(circle at 20% 5%, #48316d, #291a40); }
 .phone.bl .notice h4 { font: 700 25px/1.1 "BL Sign", cursive; } .phone.bl:not(.dark) .notice h4 { color: #6b1f45; } .phone.bl.dark .notice h4 { color: #ffe1a0; } .phone.bl:not(.dark) .notice p { color: #3a1a2c; }
 
-/* ---------- story pages and school: paper, notes and gold ---------- */
-.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god), .phone.bl #blSchool { background: #f3e2bd url(bl/scene-art-paper.webp) center / 420px; color: #3a1a2c; }
-#blStory:not(.bl-phone):not(.bl-late):not(.bl-god) h3, #blSchool h3 { font: 700 23px/1.15 "BL Sign", cursive; color: #6b1f45; }
-.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-hint, .phone.bl #blSchool .bl-hint { color: #5b3f4e; }
-#blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolcard, #blSchool .bl-schoolcard { background: radial-gradient(circle at 20% 5%, #fffaf0, #f6e6c4); border: 2px solid #b98a45; box-shadow: 0 5px 12px #0003; color: #3a1a2c; }
-#blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-roomview, #blSchool .bl-roomview { border: 3px solid #b98a45; box-shadow: 0 6px 14px #0005; }
-.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolacts button:not(.bl-go), .phone.bl #blSchool .bl-schoolacts button:not(.bl-go) { background: linear-gradient(#fffdf6, #fdf3dc); color: #3a1a2c; border: 2px solid var(--edge); border-left: 9px solid #a3364f; border-radius: 12px; box-shadow: 0 3px 6px #0003; text-shadow: none; }
+/* ---------- story pages and school: the plum wall, paper notes, wooden beams, gold ---------- */
+.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god), .phone.bl #blSchool { background: #251a47 url(../unsorted/bl/scene-art-wall.webp) center / 420px; color: #fff3dc; }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolbody > h3, .phone.bl #blSchool .bl-schoolbody > h3 { min-height: 44px; display: flex; align-items: center; justify-content: center; margin: 12px -12px 8px; padding: 4px 12% 8px; background: url(../unsorted/bl/scene-art-beam.webp) center / 100% 100%; font: 700 clamp(17px, 5.2vw, 23px)/1.05 "BL Sign", cursive; color: #ffe1a0; text-shadow: 0 2px 2px #0008; text-align: center; filter: drop-shadow(0 4px 5px #0007); }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-hint, .phone.bl #blSchool .bl-hint { color: #ffe9c4; } .phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-hint b, .phone.bl #blSchool .bl-hint b { color: #ffd873; }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolcard, .phone.bl #blSchool .bl-schoolcard { background: radial-gradient(circle at 20% 5%, #fff8e6, #f1dfb8); border: 3px solid #b98a45; box-shadow: 0 7px 16px #0008; color: #3a1a2c; } .phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolcard h3, .phone.bl #blSchool .bl-schoolcard h3 { font: 700 25px/1.1 "BL Sign", cursive; color: #6b1f45; } .phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolcard .bl-hint, .phone.bl #blSchool .bl-schoolcard .bl-hint { color: #5b3f4e; }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-roomview, .phone.bl #blSchool .bl-roomview { border: 3px solid #b98a45; box-shadow: 0 8px 18px #0008; }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolacts button:not(.bl-go), .phone.bl #blSchool .bl-schoolacts button:not(.bl-go) { background: linear-gradient(#fffdf6, #f8e9c6); color: #3a1a2c; border: 2px solid var(--edge); border-left: 9px solid #a3364f; border-radius: 12px; box-shadow: 0 4px 8px #0006; text-shadow: none; }
 .phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolacts button:not(.bl-go):nth-of-type(3n+2), .phone.bl #blSchool .bl-schoolacts button:not(.bl-go):nth-of-type(3n+2) { border-left-color: #3c8f7c; } .phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolacts button:not(.bl-go):nth-of-type(3n), .phone.bl #blSchool .bl-schoolacts button:not(.bl-go):nth-of-type(3n) { border-left-color: #4b57a8; }
-.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolacts button small, .phone.bl #blSchool .bl-schoolacts button small { color: #5b3f4e; opacity: 1; } .phone.bl #blStory .bl-schoolacts button > i { color: #b0762c; }
-.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-go, .phone.bl #blSchool .bl-go, .phone.bl #blTown .bl-go { background: var(--gold); color: #3a1a2c; border: 0; border-bottom: 5px solid #a45f1a; border-radius: 13px; font: 700 21px/1.1 "BL Sign", cursive; text-shadow: none; box-shadow: 0 4px 9px #0004; } .phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-go small, .phone.bl #blSchool .bl-go small { font: 700 13px system-ui; color: #4a2a1c; opacity: 1; }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolacts button small, .phone.bl #blSchool .bl-schoolacts button small { color: #5b3f4e; opacity: 1; } .phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolacts button > i, .phone.bl #blSchool .bl-schoolacts button > i { color: #b0762c; }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-go, .phone.bl #blSchool .bl-go, .phone.bl #blTown .bl-go { background: var(--gold); color: #3a1a2c; border: 0; border-bottom: 5px solid #a45f1a; border-radius: 13px; font: 700 21px/1.1 "BL Sign", cursive; text-shadow: none; box-shadow: 0 5px 11px #0007; } .phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-go small, .phone.bl #blSchool .bl-go small { font: 700 13px system-ui; color: #4a2a1c; opacity: 1; }
 .phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-plain, .phone.bl #blSchool .bl-plain { background: #fffdf6; color: #6b1f45; border-color: var(--edge); }
-.phone.bl #blStory:not(.bl-phone) button:disabled, .phone.bl #blSchool button:disabled { opacity: .6; }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) button:disabled, .phone.bl #blSchool button:disabled { opacity: .62; }
 
 /* ---------- people ---------- */
 .phone.bl .bl-filters button, .phone.bl .bl-acts button { background: linear-gradient(#fffdf6, #f6e6c4); color: #6b1f45; border: 2px solid var(--edge); border-radius: 12px; box-shadow: 0 2px 4px #0004; } .phone.bl .bl-filters button.on { background: var(--gold); color: #3a1a2c; border-color: #a45f1a; }
@@ -89,10 +107,31 @@
 #blPhoneBtn { position: absolute; right: 8px; top: 62px; border: 0; padding: 0; z-index: 2; cursor: pointer; background: radial-gradient(circle at 34% 26%, #ffe2a8, #d9943a 48%, #8a5414); box-shadow: 0 3px 0 #5e380c, 0 7px 10px #0006; } #blPhoneBtn svg { width: 26px; height: 26px; fill: #fff; display: block; margin: auto; } #blPhoneBtn[hidden] { display: none; } #blRoom #blMail { top: 118px; }
 #blPhoneBtn[hidden] ~ #blMail { top: 62px; }
 #blRoom .bl-art { cursor: pointer; } #blRoom .bl-roomtip { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); width: min(62%, 250px); padding: 9px 12px; background: radial-gradient(#fff8e6, #f1dfb8); border: 2px solid #b98a45; border-radius: 12px; color: #3a1a2c; font: 600 14px/1.3 system-ui; text-align: center; z-index: 3; box-shadow: 0 4px 9px #0006; }
-.phone.bl #screen.bl-art-on .row { height: auto; min-height: 66px; padding-top: 7px; padding-bottom: 7px; } .phone.bl #screen.bl-art-on .row .dots i { background: #b0762c; }
+.phone.bl #screen.bl-art-on .row { height: max-content; min-height: 66px; box-sizing: border-box; padding-top: 7px; padding-bottom: 7px; } .phone.bl #screen.bl-art-on .row .dots i { background: #b0762c; }
 .phone.bl:not(.dark) #screen.bl-art-on .act-surrender { color: #8f2f48; }
 
 /* ---------- the big menus (menu, new life, emigrate): paper buttons on a plum wall ---------- */
-.phone.bl #nlm .nl-page, .bl #nlm { background-color: #251a47; } .bl #nlm { background: #251a47f5 url(bl/scene-art-wall.webp) center / 420px !important; } .bl #nlm .nl-page { background: none; }
+.phone.bl #nlm .nl-page, .bl #nlm { background-color: #251a47; } .bl #nlm { background: #251a47f5 url(../unsorted/bl/scene-art-wall.webp) center / 420px !important; } .bl #nlm .nl-page { background: none; }
 .bl #nlm .nl-head h2 { font: 700 34px/1.1 "BL Sign", cursive; color: #ffd98f; text-shadow: 0 2px 3px #000a; } .bl #nlm .sec, .bl #nlm .nl-sec { background: none; height: auto; font: 700 21px/1.2 "BL Sign", cursive; color: #ffd98f; }
 .bl #nlm .nl-btn { background: linear-gradient(#fffdf6, #f8e6c0) !important; color: #3a1a2c !important; border: 2px solid #c9a564 !important; border-left: 10px solid #a3364f !important; border-radius: 13px; box-shadow: 0 4px 8px #0006; text-shadow: none; } .bl #nlm .nl-btn:nth-of-type(3n+2) { border-left-color: #3c8f7c !important; } .bl #nlm .nl-btn:nth-of-type(3n) { border-left-color: #4b57a8 !important; } .bl #nlm .nl-btn.sel, .bl #nlm .nl-btn.on { background: linear-gradient(#ffdc82, #e8a236) !important; } .bl #nlm .nl-btn * { color: inherit; }
+.phone.bl #screen.bl-shelves .row[data-sh] > img:not(:first-child) { position: absolute; right: 9%; top: 9%; width: 34px; height: auto; margin: 0; filter: drop-shadow(0 2px 3px #0008); }
+.phone.bl #screen.bl-shelves .row[data-sh] .t { padding-right: 7px; }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late) > header, .phone.bl #blSchool > header, .phone.bl #blPeople > header, .phone.bl #blCloset > header, .phone.bl #blTown > header { padding-left: 24px; padding-right: 24px; min-height: 56px; } .phone.bl #blStory > header:has(.bl-pback), .phone.bl #blSchool > header:has(.bl-pback) { padding-left: 18px; }
+.phone.bl #blCloset { background: #251a47 url(../unsorted/bl/scene-art-wall.webp) center / 420px; } .phone.bl #blCloset .bl-go { background: var(--gold); color: #3a1a2c; border: 0; border-bottom: 5px solid #a45f1a; font: 700 21px "BL Sign", cursive; text-shadow: none; }
+.phone.bl .bl-townbar { background: #2a1840 !important; min-height: 60px; box-sizing: border-box; align-items: center; z-index: 5; } .phone.bl .bl-townbar button { background: linear-gradient(#fffdf6, #f6e6c4) !important; color: #6b1f45 !important; border: 2px solid var(--edge) !important; } .phone.bl .bl-townbar button.on { background: var(--gold) !important; color: #3a1a2c !important; border-color: #a45f1a !important; }
+.phone.bl #blPeople { background-color: #2a1840; } .phone.bl .bl-filters, .phone.bl .bl-acts { background: none; }
+/* ---------- town ---------- */
+.phone.bl #blTown { background: #251a47 url(../unsorted/bl/scene-art-wall.webp) center / 420px; } .phone.bl #blTown .bl-hint, .phone.bl #blTown .bl-more { color: #ffe9c4; } .phone.bl #blTown .bl-townlist { border-color: #ffe1a0; color: #ffe1a0; }
+.phone.bl .bl-needs { background: radial-gradient(circle at 20% 5%, #fff8e6, #f1dfb8); border: 2px solid #b98a45; box-shadow: 0 5px 12px #0007; color: #3a1a2c; } .phone.bl .bl-needs h3 { font: 700 20px "BL Sign", cursive; color: #6b1f45; } .phone.bl .bl-herelist h3 { font: 700 20px "BL Sign", cursive; color: #ffe1a0; } .phone.bl #blTown .bl-needs .bl-more, .phone.bl #blTown .bl-needs p { color: #6b1f45; }
+.phone.bl .bl-need { background: linear-gradient(#fffdf6, #f8e9c6); border: 2px solid var(--edge); color: #3a1a2c; } .phone.bl .bl-need.act small { color: #5b3f4e; }
+.phone.bl .bl-pin b { background: #fbf0d6; color: #35203f; border: 2px solid #c9a564; border-radius: 6px; font-weight: 800; transform: rotate(-1deg); } .phone.bl .bl-pin.event b { background: #a3364f; color: #fff3dc; border-color: #ffe1a0; } .phone.bl .bl-pin.off b { background: #cbbd9f; color: #5d5148; }
+/* ---------- the very first screen ---------- */
+#picker .pk-btn { background: linear-gradient(#fffdf6, #f8e6c0) !important; color: #3a1a2c !important; border: 2px solid #c9a564 !important; border-left: 10px solid #a3364f !important; border-radius: 13px; } #picker .pk-c1, #picker .pk-f { border-left-color: #3c8f7c !important; } #picker .pk-c2 { border-left-color: #4b57a8 !important; } #picker .pk-q { font: 700 27px/1.15 "BL Sign", cursive; color: #ffd98f; }
+.phone.bl #screen.bl-shelves .row[data-sh] > img[data-ico]:first-child { top: 3%; height: 56%; }
+/* ---------- the keepers ---------- */
+.bl-keepcard { display: flex; align-items: center; gap: 10px; margin: 8px 0 12px; position: relative; z-index: 2; padding: 11px 12px; background: radial-gradient(circle at 20% 5%, #fff8e6, #f1dfb8); border: 3px solid #b98a45; border-radius: 15px; box-shadow: 0 6px 14px #0007; color: #3a1a2c; } .bl-keepcard > div { flex: 1; min-width: 0; } .bl-keepcard b { display: block; font: 700 21px/1.05 "BL Sign", cursive; color: #6b1f45; } .bl-keepcard small { display: block; font: 600 13.5px/1.25 system-ui; color: #4f3b48; } .bl-keepcard em { display: block; margin-top: 3px; font: 700 13px system-ui; color: #a3364f; }
+.phone.bl .bl-keeptalk { flex: none; min-height: 48px; min-width: 84px; padding: 8px 14px; border: 0; border-bottom: 4px solid #a45f1a; border-radius: 13px; background: var(--gold); color: #3a1a2c; font: 700 19px "BL Sign", cursive; } .phone.bl .bl-keeptalk:disabled { font: 700 13px system-ui; filter: saturate(.3); max-width: 96px; }
+.bl-roomview .bl-keeper { cursor: default; }
+.phone.bl #blTown .bl-plain { background: linear-gradient(#fffdf6, #f8e9c6); color: #6b1f45; border-color: var(--edge); } .bl-need.act > img[src*="ico-"] { width: 46px; height: 46px; margin: -4px 0; filter: drop-shadow(0 3px 3px #0005); }
+.phone.bl #blStory .bl-schoolcard + .bl-schoolacts { margin-top: 12px; }
+#blRoom .bl-player { pointer-events: none; } #blRoom .bl-player > * { pointer-events: auto; }

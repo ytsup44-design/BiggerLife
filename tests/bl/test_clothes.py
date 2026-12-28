@@ -14,7 +14,7 @@ def test_same_person_same_clothes_and_place_matters(page):
     assert page.evaluate("""()=>{const C=BL.clothes,j=JSON.stringify;return [j(C.pick('club','f','Ann',25))===j(C.pick('club','f','Ann',25)),j(C.pick('club','f','Ann',25))!==j(C.pick('beach','f','Ann',25)),C.forScene('gala'),C.forScene('street')]}""") == [True, True, "formal", "street"]
 
 def test_closet_keeps_your_choice(make_page):
-    pg = make_page(320, 568); pg.evaluate(SET); pg.click("#blHanger")
+    pg = make_page(320, 568); pg.evaluate(SET); pg.click("#blRoom .bl-player .bl-fig"); pg.wait_for_timeout(500)
     pg.click("[data-item=top-leather]"); pg.get_by_text("Night out").click(); pg.click("[data-item=top-satin]"); pg.locator(".bl-swatches button").nth(3).click()
     assert pg.evaluate("[state.blCloset.street.top.type,state.blCloset.club.top.type,BL.clothes.mine('club').top.type]") == ["leather", "satin", "satin"]
     assert pg.evaluate("document.getElementById('blCloset').scrollWidth<=innerWidth"); pg.get_by_text("Surprise me").click(); assert pg.errors == []

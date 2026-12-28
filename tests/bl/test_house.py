@@ -37,4 +37,4 @@ def test_people_at_home(page, c):
     assert page.errors == []
 
 def test_child_at_home(page):
-    page.evaluate("()=>{state.age=9;notice=()=>{};popupQueue.length=0;BL.house.open()}"); clean(page); assert page.locator("[data-story=staff]").count() == 0; page.evaluate("BL.house.room('living')"); clean(page); page.evaluate("BL.story.close();BL.tab('home')"); page.wait_for_timeout(1000); page.click("#blHouseBtn"); assert page.locator("#blStory").count() == 1 and page.errors == []
+    page.evaluate("()=>{state.age=9;notice=()=>{};popupQueue.length=0;BL.house.open()}"); clean(page); assert page.locator("[data-story=staff]").count() == 0; page.evaluate("BL.house.room('living')"); clean(page); page.evaluate("BL.story.close();BL.tab('home')"); page.wait_for_timeout(1000); page.click("#blRoom .bl-art", position={"x": 20, "y": 60}); assert page.locator("#blStory").count() == 1 and page.errors == []

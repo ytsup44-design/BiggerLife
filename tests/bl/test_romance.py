@@ -127,7 +127,7 @@ def test_messages_send_receive_and_text_only(life):
     life.click(".bl-pback")
     life.evaluate("()=>{Math.random=()=>0.01;state.lovers[0].seenAt=10;BL.messages.incoming()}")
     assert life.evaluate("BL.messages.unread()") >= 1
-    life.evaluate("BL.tab('home')"); life.wait_for_timeout(300); life.click("#blMail"); life.click("[data-story=app-msg]"); life.locator(".bl-threads button").first.click()
+    life.evaluate("BL.tab('home')"); life.wait_for_timeout(300); life.click("#blMail"); life.locator(".bl-threads button").first.click()
     life.locator("[data-msg=answer-0]").click(); assert life.locator("[data-msg=answer-0]").count() == 0
     assert life.evaluate("BL.messages.unread()") <= 1 and life.errors == []
 

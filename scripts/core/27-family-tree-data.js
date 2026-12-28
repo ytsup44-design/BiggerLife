@@ -492,13 +492,19 @@
             const o = ((e) => {
               const t = new Set();
               return [0, 1, 2].map(() => {
-                let a;
-                do {
-                  a = uname(e);
-                } while (t.has(a));
-                t.add(a);
-                const o = randomLook(e, 25);
-                return (o.beard = 0), (o.accRoll = o.hatRoll = 1), { g: e, first: a, last: ulast(), look: o };
+                /* three people from three places, each with the name and the face of theirs */
+                const lands = Object.keys(COUNTRIES).filter((c) => !t.has(c)),
+                  c = window.BL_FIRST_LAND || lands[Math.floor(Math.random() * lands.length)],
+                  towns = (window.CITIES && CITIES[c]) || [COUNTRIES[c][1]],
+                  city = towns[Math.floor(Math.random() * towns.length)],
+                  own = window.BL && BL.names && BL.names.born ? BL.names.born(e, c, city) : null;
+                t.add(c);
+                const o = window.FL_GET_LOCAL_LOOK ? window.FL_GET_LOCAL_LOOK(e, 25, c, own && own.face) : randomLook(e, 25);
+                return (
+                  (o.beard = 0),
+                  (o.accRoll = o.hatRoll = 1),
+                  { g: e, first: own ? own.first : uname(e, c), last: own ? own.last : ulast(c), look: o, country: c, city }
+                );
               });
             })(a);
             t(
@@ -506,7 +512,7 @@
                 o
                   .map(
                     (e, t) =>
-                      `<button class="pk-btn pk-c${t}" data-i="${t}"><i class="pk-face"></i>${e.first} ${e.last}</button>`,
+                      `<button class="pk-btn pk-c${t}" data-i="${t}"><i class="pk-face"></i><span>${e.first} ${e.last}<small style="display:block;font-size:.72em;opacity:.9">${e.city}, ${COUNTRIES[e.country][0]}</small></span></button>`,
                   )
                   .join(""),
             ),
@@ -520,6 +526,8 @@
                         g: t.g,
                         first: t.first,
                         last: t.last,
+                        country: t.country,
+                        city: t.city,
                         look: {
                           skin: t.look.skin,
                           eyes: t.look.eyes,
