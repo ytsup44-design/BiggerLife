@@ -695,6 +695,8 @@ function zodiacSign() {
       };
       async function composeFace(e, t, a = state.look, o = "m", n = null, s = {}) {
         noAccLife() && (n = eraAcc(n));
+        /* a feeling these faces weren't drawn with becomes the nearest one */
+        ("f" === o ? FACE_LAYERS_F : FACE_LAYERS)[e]["eyebrows-" + t] || (t = /ang|mad|fur/.test(t) ? "angry" : /sad|cry|hurt|scared|worr/.test(t) ? "sad" : "happy");
         const r = ("f" === o ? FACE_LAYERS_F : FACE_LAYERS)[e],
           i = (e) => e[a.seed % e.length],
           l = "f" === o ? "f-" : "",

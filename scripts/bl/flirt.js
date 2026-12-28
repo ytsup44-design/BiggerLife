@@ -1,5 +1,4 @@
-/* BiggerLife flirting: set the tone (tender, flirty, bold, too much), choose what you do, three rounds of back and forth. You read their face and choose; their character, how close you are,
-   your Looks and your Smarts decide how it lands. */
+/* BiggerLife flirting: everything you can do, how it lands, and what it leaves behind. flirt-live.js plays it. */
 (() => {
   "use strict";
   const BL = window.BL;
@@ -98,48 +97,6 @@
     if (hot && ["friend", "work", "new", "ex"].includes(p.kind) && !state.lovers.length && o.rel >= 55 && Math.random() < 0.45) return "askout";
     if (hot && close(p) && Math.random() < 0.4) return "kiss";
     return score >= 4 ? "great" : score >= 2 ? "nice" : score >= 0 ? "meh" : "bad";
-  };
-  const END = { great: ["I should go. I don't want to. But I should.", "Same time tomorrow?", "You're dangerous, you know that?"], nice: ["You're fun.", "This was nice. We should do it again."], meh: ["Well. That happened.", "You're sweet. A bit odd, but sweet."], bad: ["I think I'll go stand over there.", "Let's try being normal for a while."] };
-
-  F.open = (p) => {
-    let score = 0, round = 0, tone = "", stop = false;
-    const used = [];
-    const say2 = (you, next) => { const note = document.querySelector("#blClose .bl-notes, #blClose .bl-memlist"); note && note.replaceChildren(BL.el("p", "bl-you", R.fill(you, p)), BL.el("p", "", BL.text(next))); };
-    const moves = (t) => T[t][2].split(" ").filter((k) => F.ways(p).includes(k) && !used.includes(k) && !(stop && W[k][5]));
-    const show = () => {
-      tone = "";
-      BL.closeup.ask(round ? "Your move. What's the mood?" : "How do you flirt?", [
-        ...Object.keys(T).filter((t) => moves(t).length).map((t) => ({ id: `tone-${t}`, label: `${BL.text(T[t][0])}: ${BL.text(T[t][1])}`, cls: `pink tone-${t}`, fn: () => pickMove(t) })),
-        { id: "back", label: round ? "Leave it there" : "Back", cls: "", fn: () => (round ? end() : BL.closeup.redraw()) }]);
-    };
-    const pickMove = (t) => {
-      tone = t;
-      BL.closeup.ask(`${T[t][0]}. What do you do?`, [...moves(t).map((k) => ({ id: `flirt-${k}`, label: W[k][0], cls: `pink tone-${t}`, half: true, fn: () => turn(k) })), { id: "tone", label: "Change the mood", cls: "", fn: show }]);
-    };
-    const turn = (k) => {
-      const r = F.play(p, k, score), m = R.model(p);
-      score += r.points;
-      round++;
-      used.push(k);
-      if (r.stop) stop = true;
-      const act = W[k][4], duo = r.k === "good" && ["hands", "hug", "play", "cuddle", "wall", "hair", "kiss", "dance"].includes(act) ? act : "";
-      BL.closeup.reply({ ok: r.points > 0, line: r.them, duo, act: r.k === "good" ? (m.conf === "shy" ? "shy" : "cheer") : r.k === "silence" ? "no" : "nod", face: r.k === "good" ? (m.conf === "shy" ? "blush" : "laugh") : r.k === "laugh" ? "laugh" : "", mood: r.k === "silence" ? "" : "happy" });
-      if (round >= 3) { BL.closeup.ask("", []); say2(r.you, ""); return void setTimeout(() => BL.closeup.current() && BL.closeup.current().obj === p.obj && end(), 2200); }
-      moves(tone).length && !r.stop ? pickMove(tone) : show();
-      say2(r.you, r.stop ? "They need some space. No touching for now." : round === 2 ? "One more. Make it count." : "Your move.");
-    };
-    const end = () => {
-      const now = BL.people.find(p.obj) || p, how = F.finish(now, score);
-      if (how === "kiss") { R.model(now).kissed = true; S.cheat(now); BL.remember(now, "A sudden kiss"); R.add(now, 8); now.obj.rel = cl(now.obj.rel + 4); return BL.closeup.reply({ ok: true, line: "...I couldn't wait any longer.", duo: "kiss", face: "blush", mood: "happy" }); }
-      if (how === "askout") {
-        BL.closeup.reply({ ok: true, line: "Okay, I'll just say it. Go out with me?", act: "shy", face: "blush", mood: "happy" });
-        return BL.closeup.ask(`${now.obj.first} asks you out!`, [
-          { id: "yes", label: "Yes!", cls: "pink", fn: () => { const o = now.obj; o.ageOffset ??= now.age - state.age; const i = state.friends.indexOf(o); if (i >= 0) state.friends.splice(i, 1); const e = state.exes.indexOf(o); if (e >= 0) { state.exes.splice(e, 1); delete o.exAt; o.married = o.bride = false; } o.rel = Math.max(65, o.rel); o.since = state.age; addLover(o); say(`${esc(now.name)} asked me out, and I said yes!`); const l = BL.people.list().find((x) => x.obj === o); if (l) BL.closeup.open(l); else BL.closeup.close(); } },
-          { id: "no", label: "I like us as we are", cls: "", fn: () => { now.obj.rel = cl(now.obj.rel - 3); BL.closeup.reply({ ok: true, line: "Okay. Glad I asked, though.", act: "nod" }); } }]);
-      }
-      BL.closeup.reply({ ok: score >= 2, line: R.pick(`flirt.end.${how}`, END[how]), act: score >= 4 ? "wave" : "nod", face: score >= 4 ? "blush" : "", mood: score < 0 ? "" : "happy" });
-    };
-    show();
   };
   BL.closeup.extend((p, tab) => (tab === "love" && F.can(p) ? [{ id: "flirt", label: "Flirt", cls: "pink", fn: () => F.open(p) }] : []));
 })();

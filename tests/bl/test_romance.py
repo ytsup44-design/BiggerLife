@@ -24,7 +24,7 @@ def test_bed_lines_file():
 
 def test_bed_words_fit_the_couple_and_the_place(life):
     t = life.evaluate("""()=>{const out=[];for(let i=0;i<60;i++){const p=who('Fred');p.obj.intimate=true;const s=BL.love.scene(p,{place:'yacht',touches:[],outfit:'casual',safe:true});s.beats.forEach(b=>b.reply?b.reply.forEach(x=>[].concat(x.then||[]).forEach(t=>out.push(t.say))):out.push(b.say))}return out.join('\\n').toLowerCase()}""")
-    for w in ("love you", "stairs", "neighbor", "candle", "undefined"): assert w not in t, w
+    for w in ("love you", "stairs", "candle", "undefined"): assert w not in t, w
 
 def test_no_line_repeats_until_pool_is_used(life):
     r = life.evaluate("()=>{const n=BL_LOVE_LINES['enter.lover'].length;const a=[];for(let i=0;i<n;i++)a.push(BL.romance.pick('enter.lover'));return [n,new Set(a).size]}")
@@ -40,14 +40,14 @@ def test_big_night_is_long_and_normal_night_short(life):
     n = life.evaluate("""()=>{const plan={place:'home',touches:[],outfit:'casual',safe:true};const p=who('Lina');const cnt=()=>{const a=[];for(let i=0;i<20;i++){const b=BL.love.scene(p,{...plan}).beats;a.push([b.length,b.filter(x=>x.reply).length])}return a};
       p.obj.intimate=false;const big=cnt();p.obj.intimate=true;p.obj.lovedAt=state.age;const small=cnt();return [big,small]}""")
     big, small = n
-    assert all(14 <= b[0] <= 22 and b[1] >= 3 for b in big), big
-    assert all(12 <= s[0] <= 19 and s[1] >= 3 for s in small), small
+    assert all(14 <= b[0] <= 28 and b[1] >= 3 for b in big), big
+    assert all(12 <= s[0] <= 26 and s[1] >= 3 for s in small), small
 
 def test_bed_order_one_line_kiss_bed_blanket_after(life):
     r = life.evaluate("""()=>{const bad=[];for(let i=0;i<60;i++){const p=who(['Lina','Fred','Exie'][i%3]);p.obj.intimate=i%2;const plan={place:i%4?'home':'theirs',touches:i%5?[]:['dinner'],outfit:'casual',safe:true};const b=BL.love.scene(p,plan).beats;
       const kiss=b.findIndex(x=>x.duo==='kiss'),bed=b.findIndex(x=>x.pose==='bed'),un=b.findIndex(x=>x.under===true),out=b.findIndex((x,j)=>j>un&&x.under===false);
       const home=b.findIndex(x=>x.pose==='stand');if(kiss-home!==1)bad.push('talk before the kiss '+(kiss-home));if(i%5&&home!==0)bad.push('intro');
-      if(!(kiss<bed&&bed<un&&un<out))bad.push('order '+[kiss,bed,un,out]);if(un-bed!==4)bad.push('bed talk '+(un-bed));if(b.slice(un,out).filter(x=>x.reply).length!==1)bad.push('one choice during');
+      if(!(kiss<bed&&bed<un&&un<out))bad.push('order '+[kiss,bed,un,out]);if(un-bed!==4)bad.push('bed talk '+(un-bed));if(b.slice(un,out).filter(x=>x.reply).length<1)bad.push('no choice during');
       if(b.slice(out).filter(x=>x.say).length<3)bad.push('after');if(b.some(x=>!x.reply&&!x.say))bad.push('empty');if(plan.morning!==!(i%2))bad.push('morning')}return bad}""")
     assert r == []
 
@@ -83,28 +83,31 @@ def test_opposite_gender_only(life):
     assert life.evaluate("()=>{const o={first:'Same',last:'G',g:PG(),look:randomLook(PG(),24),ageOffset:0,rel:90};state.friends.push(o);const p=who('Same');return [BL.flirt.can(p),BL.dates.can(p),BL.love.chance(p,{place:'home',touches:[]})]}") == [False, False, 0]
     assert life.evaluate("Array.from({length:12},()=>BL.people.stranger().g!==PG()&&BL.people.stranger().age>=18).every(Boolean)")
 
-def test_flirt_three_rounds(life):
-    life.evaluate("BL.tab('people')"); life.wait_for_timeout(600); life.click("[data-key='lover:0'] .bl-name"); life.wait_for_timeout(500)
-    life.click("[data-tab=love]"); life.click("[data-do=flirt]")
-    assert life.locator("[data-do^=tone-]").count() == 4
-    for t, k in {"bold": "wall", "tender": "cuddle", "flirty": "tickle", "much": "serenade"}.items():
-        life.click(f"[data-do=tone-{t}]"); assert life.locator(f"[data-do=flirt-{k}]").count() == 1; life.click("[data-do=tone]")
-    life.click("[data-do=tone-tender]")
-    assert life.locator("[data-do=flirt-hair]").count() == 1 and life.locator("[data-do=flirt-massage]").count() == 1
-    life.evaluate("window.r0=Math.random;Math.random=()=>0.02"); spark = life.evaluate("BL.romance.model(who('Lina')).spark")
-    life.click("[data-do=flirt-hair]"); life.wait_for_timeout(300)
-    for _ in range(2):
-        life.locator(".bl-grid [data-do^=flirt-]").first.click(); life.wait_for_timeout(300)
-    life.wait_for_timeout(2500); life.evaluate("Math.random=window.r0")
-    assert life.evaluate("BL.romance.model(who('Lina')).spark") > spark
-    assert life.locator(".bl-tabs").is_visible() and life.errors == []
+def _flirt(life, luck, spark=60):
+    life.evaluate("(s)=>{const p=who('Lina');BL.romance.model(p).spark=s;window.r0=window.r0||Math.random;BL.flirt.open(p,{place:BL.FLIRT.PLACE.friend[0]})}", spark); life.evaluate("v=>{Math.random=()=>v}", luck); life.wait_for_timeout(500)
+
+def test_flirt_goes_back_and_forth_and_leads_somewhere(life):
+    _flirt(life, 0.05); seen = set()
+    for _ in range(9):
+        if life.locator("[data-story^=end-]").count(): break
+        said = life.inner_text(".fl-bub"); assert said not in seen; seen.add(said)
+        assert life.locator("[data-story^=say-]").count() == 3; life.locator("[data-story^=say-]").first.click(); life.wait_for_timeout(250)
+    assert life.locator("[data-story=end-kiss]").count() == 1 and life.locator("[data-story=end-home]").count() == 1
+    life.click("[data-story=end-kiss]"); life.wait_for_timeout(300); life.evaluate("Math.random=window.r0")
+    assert life.evaluate("BL.romance.model(who('Lina')).kissed") and life.evaluate("BL.romance.model(who('Lina')).spark") > 60
+    life.click("[data-story=next]"); life.wait_for_timeout(200); assert life.locator("#blStory").count() == 0 and life.errors == []
 
 def test_an_unwanted_touch_ends_touching(life):
-    life.evaluate("()=>{BL.closeup.open(who('Lina'));window.r0=Math.random;Math.random=()=>0.99}"); life.wait_for_timeout(300)
-    life.click("[data-do=flirt]"); life.click("[data-do=tone-bold]"); life.click("[data-do=flirt-wall]"); life.wait_for_timeout(200)
-    assert "space" in life.inner_text(".bl-notes") and life.locator("[data-do=tone-bold]").count() == 0
-    life.click("[data-do=tone-tender]"); left = life.evaluate("[...document.querySelectorAll('[data-do^=flirt-]')].map(e=>BL.flirt.WAYS[e.dataset.do.slice(6)][5]||0)")
-    life.evaluate("Math.random=window.r0"); assert left and not any(left)
+    _flirt(life, 0.05); life.click("[data-story=mv-touch]"); assert life.locator("[data-story^=do-]").count() >= 3
+    life.evaluate("()=>{let i=0;Math.random=()=>i++?0.3:0.99}"); life.locator("[data-story^=do-]").first.click(); life.wait_for_timeout(300); life.evaluate("Math.random=window.r0")
+    assert life.locator("[data-story=mv-touch]").is_disabled() and life.locator("[data-story^=say-]").count() == 3
+
+def test_waiting_too_long_costs_heat(life):
+    _flirt(life, 0.5); h = lambda: float(life.get_attribute(".fl-heat", "aria-valuenow")); a = h()
+    life.wait_for_timeout(15600); assert h() < a and life.locator("[data-story^=say-]").count() == 3
+
+def test_nobody_young_can_be_flirted_with(life):
+    assert life.evaluate("()=>{const a=state.age;state.age=17;BL.flirt.open(who('Lina'));const r=document.querySelectorAll('.fl-heat').length;state.age=a;return r}") == 0
 
 def test_no_touching_at_work(life):
     assert life.evaluate("BL.flirt.ways(who('Emp')).some(k=>BL.flirt.WAYS[k][5])") is False

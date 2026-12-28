@@ -65,8 +65,8 @@
       spot.append(f);
       cast.append(spot);
       if (p.enter !== false && p.age >= 1) {
-        f.act("walk", 900);
-        spot.animate([{ transform: `translateX(${x < 50 ? "-60vw" : "60vw"})` }, { transform: "none" }], { duration: 900, easing: "ease-out" });
+        f.act("walk", 980);
+        spot.animate([{ transform: `translateX(${x < 50 ? "-60vw" : "60vw"})` }, { transform: "none" }], { duration: 1100, easing: "cubic-bezier(.3,.55,.45,1)" });
       }
       return { f, x, name: p.name, p, spot, seed: p.seed || p.name || i };
     };

@@ -41,7 +41,7 @@ def make_page(browser, url):
             ctx.add_init_script("try{localStorage.setItem('biggerlife-scenes-off','1')}catch{}")
         pg = ctx.new_page(); pg.errors = []
         pg.on("console", lambda m: pg.errors.append(m.text) if "[bl]" in m.text else None)
-        pg.on("pageerror", lambda e: pg.errors.append(str(e)))
+        pg.on("pageerror", lambda e: pg.errors.append(str(e) + " @ " + (e.stack or "")[:400]))
         start_life(pg, url, age); made.append(ctx); return pg
     yield make
     for c in made: c.close()

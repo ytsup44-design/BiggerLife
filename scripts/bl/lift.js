@@ -53,7 +53,7 @@
     const arrive = () => { const y = X.y[0] + Math.floor(P() * (X.y[1] - X.y[0] + 1)); state.blEra = { v: 1, key: k, year: y, from: y, at: state.age, left: 8, coin: 20, seen: {}, did: {}, with: w ? w.name : null }; d.been[k] = 1; E.refresh(); T.log(`I took the old elevator to ${YEAR(y)}.`); L.arrive(w); };
     const me2 = D.OLDME[d.old]; L.ride(() => { if (me2 && (d.n === 2 || d.n === 5 || d.n === 9)) { d.old++; const old = { obj: { first: state.first, last: "", look: state.look, rel: 90 }, g: PG(), age: 84, name: `old${state.lifeId}` }; return T.play({ title: "Somebody You Know", bg: "tm-lift", other: old, text: me2[0], choices: me2[1] }, arrive); } arrive(); });
   };
-  const styleName = () => { const s = LK.of(trip().key, PG(), state.lifeId); return tx(LK.HAIRNAME[s.hair] || "something nobody at home would believe"); };
+  const styleName = () => tx(LK.HAIRNAME[trip().key] || "something nobody at home would believe");
   L.arrive = (w) => { const X = O(), t = trip(); T.play({ title: X.n, bg: E.scene("street"), other: w || null, text: X.say, choices: [["Blend in. Clothes, hair, everything", "", `Twenty minutes later you've got ${styleName()}. You look at yourself in a window. You look like a photo of somebody's relative.`, "hap+8 loo+1"], ["Stay as you are", "", "A child points at your shoes. A priest points at your shoes. By evening there's a small crowd, and a theory.", "hap+6"], ["Look for the toilet first", "", "You'll never talk about it. You'll only say that you'll never complain about a toilet again.", "hap+3"]], pick: (i) => { if (i === 0) t.blend = 1; } }, L.hub); };
 
   /* ================= living there ================= */

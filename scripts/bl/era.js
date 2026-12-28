@@ -15,7 +15,7 @@
   E.been = () => on() && !!(state.blLift && state.blLift.n);
   /* on a trip you look like yourself until you've changed your clothes */
   E.blended = () => { const t = E.trip(); return t ? !!t.blend : !!E.key(); };
-  E.wear = (setting) => { const k = E.key(), w = k && LK.WEAR[k]; if (!w || setting === "sleep") return null; return w[{ rave: "club", formal: "club", smart: "club", sparkle: "club", leather: "club", kitchen: "work", site: "work", clinic: "work", work: "work", gym: "gym", club: "club" }[setting]] || w.street; };
+  E.wear = (setting) => { const k = E.key(), w = k && LK.WEAR[k]; if (!w || setting === "sleep") return null; return w[{ rave: "club", formal: w.formal ? "formal" : "club", smart: w.formal ? "formal" : "club", sparkle: "club", leather: "club", kitchen: "work", site: "work", clinic: "work", work: "work", gym: "gym", club: "club" }[setting]] || w.street; };
   E.mine = (setting, kept) => { const k = E.key(); if (!k || setting === "sleep") return false; if (E.trip()) return E.blended(); return !kept; };
 
   /* ---- backgrounds: the shop is that year's shop, the gym is that year's gym ---- */
