@@ -102,3 +102,13 @@ def test_rich_side_opens(big):
             if r is None: break
             check(big, [r[0]] + big.evaluate(WALK, 8)); k += 1
             if k >= r[1]: break
+
+def test_moves_are_different_every_time(big):
+    r = big.evaluate("""()=>{const JOBS={Chef:'chef',Doctor:'doctor','Police Officer':'cop',Lawyer:'lawyer'};const out={};let bad=[];
+      for(const [j,k] of Object.entries(JOBS)){const o=state.lovers[0];o.job=j;if(o.prof)o.prof.job=j;delete o.blBed;const p=BL.story.partner();const seen=[];
+        for(let i=0;i<6;i++){const sc=BL.love.scene(p,{place:['home','car','suite'][i%3],outfit:'casual',touches:[]});const asks=sc.beats.filter(b=>b.reply&&b.reply.length===4&&Object.values(BL.moves.all).some(m=>BL.romance.fill(m[0],p)===b.reply[0].label));if(asks.length<2)bad.push('few '+asks.length);asks.forEach(b=>{seen.push(b.reply.map(x=>x.label).sort().join('/'));if(new Set(b.reply.map(x=>x.label)).size!==4)bad.push('same');b.reply[0].run()});if(sc.beats.some(b=>b.ask==='Do you...'||b.ask==='You...'&&b.reply.some(x=>x.label==='Kiss their neck')))bad.push('old')}
+        out[k]=[new Set(seen).size,seen.length,seen.some(s=>BL.MOVES.JOB[k].some(m=>s.includes(BL.romance.fill(m[0],p))))]}
+      const ids=Object.values(BL.moves.all),t=ids.map(m=>m[0]);return [bad,out,ids.length,t.length-new Set(t).size,ids.filter(m=>!m[2]||!m[3]).length]}""")
+    assert r[0] == [] and r[3] == 0 and r[4] == 0 and r[2] > 110, r
+    for k, v in r[1].items(): assert v[0] == v[1] and v[2], (k, v)
+    assert big.errors == []

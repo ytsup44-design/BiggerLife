@@ -54,8 +54,16 @@ def test_reputation_and_doors(life):
     for k in ("heart", "romantic", "player", "mystery"):
         fine([life.evaluate("k=>{BL.story.EVENTS.find(e=>e.id==='rep-heard').run(k);const t=document.querySelector('#blStory').textContent;BL.story.close();return t}", k)])
     life.evaluate("()=>{BL.story.db().letters=6;BL.tales.open()}"); assert "The Last Romantic" in life.evaluate("document.querySelector('#blStory').textContent"); assert life.locator("#blStory .tl-door:not(.shut)").count() >= 5
-    life.evaluate("document.querySelector('#blStory [data-tale=enemies]').click()"); assert life.evaluate("BL.story.running('enemies')!=null"); life.evaluate("()=>{BL.story.close();BL.tales.open()}"); assert life.locator("#blStory .tl-door:not(.shut)").count() == 0; life.evaluate("()=>{BL.story.close();state.age=16}"); assert life.evaluate("BL.townRows.find(r=>r[0]==='trouble')[5]()") is False; assert life.errors == []
+    life.evaluate("document.querySelector('#blStory [data-tale=enemies]').click()"); assert life.evaluate("BL.story.running('enemies')!=null"); life.evaluate("()=>{BL.story.close();BL.tales.open()}"); assert life.locator("#blStory .tl-door:not(.shut)").count() >= 4; life.evaluate("()=>{BL.story.close();state.age=16}"); assert life.evaluate("BL.townRows.find(r=>r[0]==='trouble')[5]()") is False; assert life.errors == []
 
 def test_mornings(life):
     life.evaluate("()=>{const o=makeLover({g:'f',ages:[29,30]});o.rel=80;o.main=true;o.since=20;state.lovers.push(o)}"); s = life.evaluate("()=>{const s=new Set();for(let i=0;i<30;i++){const m=BL.love.morning(BL.people.list().find(p=>p.kind==='lover'));if(m.options.length<3)return[];s.add(m.ask)}return [...s]}"); assert len(s) >= 5
     assert life.evaluate("()=>{const s=new Set();for(let i=0;i<30;i++)s.add(BL.love.morning(BL.people.list().find(p=>p.kind==='friend')).ask);return s.size}") >= 5; assert life.errors == []
+
+def test_trouble_is_open_when_you_are_with_somebody(life):
+    life.evaluate("()=>{state.lovers.length=0;const w=makeLover({g:'f',ages:[30,30]});w.main=true;w.married=true;state.spouse=w;w.since=20;addLover(w);window.w1=w;state.exes.push(Object.assign(makeLover({g:'f',ages:[29,29]}),{rel:60}));BL.tales.open()}")
+    assert life.locator("#blStory .tl-door:not(.shut)").count() == 6
+    for k in ("enemies", "bet", "fake", "both", "notthat"):
+        life.evaluate("()=>BL.tales.open()"); life.evaluate("k=>document.querySelector(`#blStory [data-tale=${k}]`).click()", k); assert life.evaluate("k=>!!BL.story.running(k)&&BL.story.running(k).sly===1&&!!document.querySelector('#blStory [data-story^=choice-]')", k), k; life.evaluate("BL.story.close()")
+    life.evaluate("()=>{const p=BL.story.make({ages:[29,29]});window.p1=p;BL.tales.sly2=1;BL.story.cur=null;BL.tales.win(p)}"); life.wait_for_selector("#blStory [data-story=choice-1]"); life.click("#blStory [data-story=choice-1]"); life.click("#blStory [data-story=next]")
+    assert life.evaluate("[state.lovers.length,!!p1.obj.blAf]") == [1, True] and life.errors == []

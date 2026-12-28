@@ -74,3 +74,13 @@ def test_an_ordinary_life_in_the_nineties(life):
 def test_every_line_is_filled_and_every_choice_works(life):
     bad = life.evaluate("""()=>{const D=BL.LIFT,out=[];for(const [k,X] of Object.entries(D.TIME)){for(const f of ['say','letter'])if(!(X[f]||X.love.letter))out.push(k+f);if(X.goods.length<6||X.jobs.length<3||D.FLIRT[k].length<3||!D.KINAGE[k])out.push(k);const L=[...X.ev.map(e=>e[3]),X.kin[2],...X.love.steps.map(s=>s[1])];for(const l of L)for(const c of l){if(c.length!==4&&c.length!==6)out.push(k+': '+c[0]);if((c[1]!=='')!==(c.length===6))out.push(k+' odds: '+c[0])}}return out}""")
     assert bad == []
+
+def test_visit_loved_ones_without_limits(life):
+    arrive(life, "y1980"); life.evaluate("()=>{BL.lift.kin()}"); take(life)
+    for i in range(4): life.evaluate("BL.lift.kinAgain()"); fine(txt(life)); take(life, i % 2)
+    life.evaluate("()=>{const p=BL.story.make({ages:[30,30]});p.obj.rel=70;BL.lift.data().loves.push({o:p.obj,k:'y1980',y:1984,a:state.age-3});BL.lift.hub()}")
+    life.click("[data-era=again-0]"); fine(txt(life)); take(life)
+    for i in range(6): life.evaluate("BL.lift.day()"); fine(txt(life)); take(life, i % 2)
+    for i in range(4): life.evaluate("BL.lift.flirt()"); take(life, i % 3)
+    assert life.evaluate("BL.lift.data().loves.length") == 0
+    life.evaluate("BL.lift.leave()"); life.click("[data-story=home]"); life.wait_for_timeout(300); assert life.evaluate("BL.lift.data().loves.length") == 1 and life.errors == []

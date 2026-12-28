@@ -26,7 +26,7 @@
     used.push(i);
     return all[i];
   };
-  R.fill = (text, p) => String(text).split("{them}").join(p.obj.first).split("{you}").join(state.first || "you");
+  R.fill = (text, p) => String(text).split("{them}").join(p.obj.first).split("{n}").join(p.obj.first).split("{you}").join(state.first || "you");
 
   const TASTE = { place: ["home", "theirs", "suite", "cabin", "beachhouse"], touch: ["candles", "music", "flowers", "talk", "toast"], outfit: ["casual", "dressy", "cozy"], date: ["classic", "active", "luxury"] };
   R.NAMES = { home: "nights at your place", theirs: "nights at their place", suite: "nice hotels", cabin: "cabins", beachhouse: "the beach", candles: "candles", music: "their favorite song", flowers: "flowers", talk: "long talks", toast: "a good toast", casual: "you in casual clothes", dressy: "you dressed up", cozy: "you in cozy clothes", classic: "classic dates", active: "active dates", luxury: "fancy dates" };
