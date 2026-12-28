@@ -141,7 +141,7 @@
       bar.style.setProperty("--rel", `${p.rel}%`);
       label.append(bar);
     }
-    if (!self && p.tag) label.append(BL.el("em", "", BL.text(p.tag)));
+    if (!self && p.tag) label.append(BL.el("em", "", BL.text(p.tag))); const tie = !self && P.tie(p); if (tie) label.append(BL.el("em", `tie ${tie[1]}`, BL.text(tie[0])));
     const g = self ? (/^f/i.test(state.gender || "") ? "f" : "m") : p.g;
     const fig = BL.figure(self
       ? { look: state.look, g, age: state.age, outfit: BL.plainOutfit(state.wardrobe), seed: state.lifeId }
@@ -154,6 +154,18 @@
   };
 
   /* Two front rows of three fill the first view, closest first. Exes go in a third row at the back. */
+  /* what somebody is to you, in two words. [short name, kind] */
+  P.tie = (p) => {
+    const o = p.obj, f = p.g === "f"; if (!o || p.kind === "ex") return null;
+    if (o.blSugar) return o.blSugar.side === "me" ? ["Sugar baby", "client"] : [f ? "Sugar mommy" : "Sugar daddy", "sugar"];
+    const main = state.lovers.find((l) => l.main) || state.lovers[0], taken = !!main && main !== o, open = main && main.blLove && main.blLove.agree === "open";
+    if (p.kind === "lover") { if (o === main || o.married) return [loverTitle(o), "main"]; return [open ? "Also yours" : f ? "Side chick" : "Side guy", "side"]; }
+    const secret = state.blSecrets && state.blSecrets.list && state.blSecrets.list.some((s) => s.with === p.name && state.age - s.a <= 3), affair = o.blNbx && o.blNbx.affair != null && state.age - o.blNbx.affair <= 3;
+    if (taken && !open && (secret || affair)) return [f ? "Side chick" : "Side guy", "side"];
+    if (o.blLove && o.blLove.fwb) return ["Friends with benefits", "fwb"];
+    return null;
+  };
+  const LOVE = { main: 0, sugar: 1, fwb: 2, side: 3, client: 4 }, clients = (l) => l.filter((p) => (P.tie(p) || [])[1] === "client");
   const PITCH = 118;
   const place = (node, x, row) => {
     node.style.left = `${x}px`;
@@ -167,8 +179,10 @@
     if (root.hidden || typeof state === "undefined") return;
     const all = P.list();
     if (filter === "school" && !state.school) filter = "all";
-    const shown = filter === "work" ? P.work() : filter === "school" ? P.school() : all.filter((p) => filter === "all" || GROUP[filter].includes(p.kind));
-    const near = shown.filter((p) => p.kind !== "ex").sort((a, b) => b.rel - a.rel);
+    const shown = filter === "work" ? P.work() : filter === "school" ? P.school() : all.filter((p) => filter === "all" || GROUP[filter].includes(p.kind) || (filter === "love" && P.tie(p)));
+    /* love: your partner first, then the others. The ones you spoil stand on their own, to the side */
+    const side = filter === "love" ? clients(shown) : [], rank = (p) => (filter === "love" ? LOVE[(P.tie(p) || [])[1]] ?? 2 : 0);
+    const near = shown.filter((p) => p.kind !== "ex" && !side.includes(p)).sort((a, b) => rank(a) - rank(b) || b.rel - a.rel);
     const exes = shown.filter((p) => p.kind === "ex");
     root.style.setProperty("--fh", `${Math.max(96, Math.min(196, Math.round(yard.clientHeight * 0.5)))}px`);
     const left = Math.max(0, (yard.clientWidth - 3 * PITCH) / 2);
@@ -181,6 +195,10 @@
       const [row, col] = [slot[0], slot[1]];
       width = Math.max(width, place(person(p), left + col * PITCH, row) + left);
     });
+    if (side.length) {
+      const from = Math.max(left + 3 * PITCH, near.length > 5 ? width : 0) + 18, sign = BL.el("div", "bl-sidesign", BL.text("The ones you spoil")); sign.style.left = `${from}px`; sign.style.width = `${Math.max(150, Math.ceil(side.length / 2) * PITCH + 24)}px`; ground.append(sign);
+      side.forEach((p, n) => (width = Math.max(width, place(person(p), from + 12 + Math.floor(n / 2) * PITCH + (n % 2) * PITCH * 0.5, n % 2) + 30)));
+    }
     exes.forEach((p, n) => (width = Math.max(width, place(person(p), left + (n + 0.25) * PITCH, 2))));
     ground.style.width = `${width}px`;
 
@@ -204,6 +222,7 @@
     if (shut) status.textContent = BL.text("You can't reach anyone from in here. Visits and letters are in Work.");
     if (filter === "work" && !shut) status.textContent = shown.length ? `${shown.length} ${shown.length === 1 ? "person" : "people"} at work.` : BL.text("Nobody at work yet. Get a job or start a business.");
     if (filter === "school" && !shut) status.textContent = `${shown.length} people at your school.`;
+    if (filter === "love" && !shut) { const n = side.length; status.textContent = near.length || n ? `${near.length} ${BL.text(near.length === 1 ? "person" : "people")}${n ? ` · ${n} ${BL.text(n === 1 ? "you spoil, on the right" : "you spoil, on the right")} →` : ""}` : BL.text("Nobody yet. Your phone knows some people."); }
     spend.hidden = state.age < 13 || filter === "work" || filter === "school";
     meet.hidden = filter !== "love" || state.age < 18;
   }

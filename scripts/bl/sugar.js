@@ -26,7 +26,7 @@
 
   G.open = () => state.age >= 18 && !BL.confined();
   G.deals = () => BL.people.list().filter((p) => p.obj.blSugar && p.kind !== "ex" && p.age >= 18);
-  G.title = (p) => (p.obj.blSugar.side === "me" ? "The one you spoil" : p.g === "f" ? "Sugar mom" : "Sugar dad");
+  G.title = (p) => (p.obj.blSugar.side === "me" ? "Sugar baby" : p.g === "f" ? "Sugar mommy" : "Sugar daddy");
   /* any adult who can pay for it */
   G.canSpoil = () => G.open() && state.money >= cost(LEVEL[0][1]);
   const old = (p) => `${p.obj.first}`;

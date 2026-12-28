@@ -71,7 +71,7 @@
     /* a touch they don't want is a no, and it stays a no */
     if (W[way][5] && k === "silence") return { k, stop: true, you: R.pick(`flirt.way.${way}`, W[way][3]), them: R.pick("flirt.stop", SAY.stop), points: -1 };
     if (W[way][2] === "much" && k !== "silence") return { k, you: R.pick(`flirt.way.${way}`, W[way][3]), them: R.pick("flirt.much", SAY.much), points: { good: 2, fine: 1, laugh: 1 }[k] };
-    const them = k === "good" || k === "fine" ? R.pick(`flirt.${k}.${m.conf}`, SAY[k][m.conf]) : R.pick(`flirt.${k}`, SAY[k]);
+    const own = k === "good" && BL.voices ? BL.voices.flirt(p) : "", them = own || (k === "good" || k === "fine") ? own || R.pick(`flirt.${k}.${m.conf}`, SAY[k][m.conf]) : R.pick(`flirt.${k}`, SAY[k]);
     return { k, you: R.pick(`flirt.way.${way}`, W[way][3]), them, points: { good: 2, fine: 1, laugh: 0, silence: -1 }[k] };
   };
   F.finish = (p, score) => {

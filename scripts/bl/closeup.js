@@ -37,7 +37,7 @@
   phone.append(root);
   let cur = null, fig = null, stage, card, last = 0, poll = 0, tucked = false, action = "", waiting = 0;
 
-  const role = (p) => (p.kind === "parent" ? p.obj.role : p.kind === "fam" ? relTitle(p.obj) : p.kind === "lover" ? loverTitle(p.obj) : p.kind === "ex" ? "Ex" : p.kind === "new" ? "Someone new" : p.kind === "mate" ? "Classmate" : p.kind === "staff" ? p.obj.role || "Teacher" : p.kind === "work" ? { boss: "Your boss", coworker: "Coworker", employee: "Your employee" }[p.post] : p.obj.blSugar && BL.sugar ? BL.sugar.title(p) : p.obj.blLove && p.obj.blLove.fwb ? "Something casual" : p.obj.best ? "Best Friend" : "Friend");
+  const role = (p) => (p.kind === "parent" ? p.obj.role : p.kind === "fam" ? relTitle(p.obj) : p.kind === "lover" ? (BL.people.tie && BL.people.tie(p) || [loverTitle(p.obj)])[0] : p.kind === "ex" ? "Ex" : p.kind === "new" ? "Someone new" : p.kind === "mate" ? "Classmate" : p.kind === "staff" ? p.obj.role || "Teacher" : p.kind === "work" ? { boss: "Your boss", coworker: "Coworker", employee: "Your employee" }[p.post] : p.obj.blSugar && BL.sugar ? BL.sugar.title(p) : p.obj.blLove && p.obj.blLove.fwb ? "Friends with benefits" : p.obj.best ? "Best Friend" : "Friend");
   const ownMenu = (p) => p.kind !== "new";
   const keyOf = (r) => r.dataset.a || r.dataset.mg || r.dataset.exAct || (r.dataset.prof ? "prof" : (r.querySelector("b") || r).textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-"));
   const rows = () => (ownMenu(cur) ? [...sList.querySelectorAll(".row")].filter((r) => !r.classList.contains("dis") && (r.classList.contains("sm") || r.dataset.a)) : []);

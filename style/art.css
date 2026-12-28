@@ -135,3 +135,7 @@
 .phone.bl #blTown .bl-plain { background: linear-gradient(#fffdf6, #f8e9c6); color: #6b1f45; border-color: var(--edge); } .bl-need.act > img[src*="ico-"] { width: 46px; height: 46px; margin: -4px 0; filter: drop-shadow(0 3px 3px #0005); }
 .phone.bl #blStory .bl-schoolcard + .bl-schoolacts { margin-top: 12px; }
 #blRoom .bl-player { pointer-events: none; } #blRoom .bl-player > * { pointer-events: auto; }
+/* ---------- who somebody is to you ---------- */
+.bl-name em.tie { display: block; margin-top: 3px; padding: 2px 7px; border-radius: 7px; background: #a3364f; color: #fff; font: 800 11.5px/1.15 system-ui; } .bl-name em.main { background: #c2244f; } .bl-name em.sugar { background: #ffd873; color: #3a1a2c; } .bl-name em.client { background: #1f6b4a; } .bl-name em.fwb { background: #4b57a8; } .bl-name em.side { background: #5a2350; }
+.bl-sidesign { position: absolute; top: 10px; bottom: 6px; box-sizing: border-box; padding: 9px 8px; border: 3px solid #b98a45; border-radius: 16px; background: linear-gradient(#6b1f45cc, #2a184088); color: #ffe1a0; font: 700 19px/1.05 "BL Sign", cursive; text-align: center; text-shadow: 0 2px 2px #000a; }
+.phone.bl .bl-acts button { flex: 1 1 0; min-width: 0; padding: 4px 3px; font-size: clamp(11.5px, 3.1vw, 14px); overflow-wrap: anywhere; }
