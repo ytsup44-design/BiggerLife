@@ -7,7 +7,7 @@
   const BL = window.BL, T = BL && BL.story, A = BL && BL.alley;
   if (!T || !A) return;
   const X = (BL.play = {}), D = (BL.PLAY = {}), el = BL.el, tx = (s) => BL.text(s), roll = T.roll, art = (n) => `bl/scene-${n}.webp`, db = () => { const d = (state.blCrime ||= {}); d.n ||= {}; d.best ||= {}; d.open ||= []; return d; }, pick3 = (l, n = 3) => T.mix([...l]).slice(0, n), snd = (s) => typeof play === "function" && play(s);
-  const heat = (n) => { try { const c = state.crimeUpdate; if (c && c.stats) c.stats.attention = T.cl((c.stats.attention || 0) + n); } catch (e) { /* stays */ } };
+  const heat = (n) => { try { const c = (window.FL_CRIME && typeof FL_CRIME.state === "function" && FL_CRIME.state()) || state.crimeUpdate; if (c && c.stats) c.stats.attention = T.cl((c.stats.attention || 0) + n); } catch (e) { /* stays */ } };
 
   /* ================= the stage: a picture on top, a sheet of paper below ================= */
   let box = null, timer = 0; const stop = () => { clearInterval(timer); timer = 0; };
@@ -21,7 +21,7 @@
   X.film = (shots, done) => {
     stop(); const was = box; box = el("div", "cp film"); box.id = "cpPage"; const skip = btn("Skip", "film-skip", () => fin(), "skip"), me = box; let i = -1, t = 0, over = false; const fin = () => { if (over) return; over = true; clearTimeout(t); done(); };
     const next = () => { if (over || !me.isConnected) return; clearTimeout(t); if (++i >= shots.length) return fin(); const o = shots[i], s = el("div", `shot ${o.cls || ""}`); if (o.bg) { const p = el("div", "film-pic"); p.style.backgroundImage = `url(${art(o.bg)})`; if (o.top) o.top(p); if (/house|lair/.test(o.bg)) { const f = el("div", "film-fit"); f.append(p); s.append(f); } else s.append(p); } if (o.big) s.append(el("p", "film-big", tx(o.big))); if (o.say) { const b = el("p", "film-say"); b.append(el("b", "", o.who || ""), tx(o.say)); s.append(b); } if (o.text) s.append(el("p", "film-line", tx(o.text))); me.querySelectorAll(".shot").forEach((x) => (x.classList.add("old"), setTimeout(() => x.remove(), 500))); me.prepend(s); if (o.snd) snd(o.snd); t = setTimeout(next, o.ms || 3200); };
-    X.filmNext = next; me.onclick = (e) => { if (!e.target.closest(".film-skip")) next(); }; box.append(el("i", "fbar a"), el("i", "fbar b"), skip); screen.append(box); if (was) was.remove(); next();
+    X.filmNext = next; me.onclick = (e) => { if (!e.target.closest(".film-skip")) next(); }; box.append(el("i", "fbar a"), el("i", "fbar b"), skip); ((was && was.parentNode) || screen).append(box); if (was) was.remove(); next();
   };
   const figure = (p, wear, cls = "", mood) => { const f = T.actor(p, wear || "street", mood); f.classList.add(...`cp-man ${cls}`.trim().split(" ")); return f; }, meFig = (cls = "", wear) => { const f = T.me(wear || "street"); f.classList.add(...`cp-man me ${cls}`.trim().split(" ")); return f; };
   const home = () => { X.close(); if (sTitle.textContent === "CRIME" && screen.classList.contains("open")) A.draw(); };
