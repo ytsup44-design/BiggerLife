@@ -47,12 +47,12 @@
         ["\"I'm not asking\"", "~bold.6", "Click. You stand there with the phone. {n} has heard. \"You didn't have to do that,\" says {n}. You did, though.", "arc+6 spk+10 hap-3", "\"Well,\" says the phone. \"Your cousin married a banker, and look at THAT.\"", "arc+5 hap+6"],
         ["Say {n} works \"in media\"", "", "It works. It works for years. {n} never says anything about it. That's how you know.", "arc-3 tru-7"]], { bg: "evening", alone: true }],
       ["{n} is sitting on the edge of the bed with a contract. \"Three more years,\" says {n}. \"Good money. Or there's the little flower shop on the corner. It's for sale. I've walked past it forty times. Say something.\"", [
-        ["\"What do YOU want?\"", "~honest.7", "{n} thinks about it. Really thinks. \"Both,\" says {n}. \"One more year. Then flowers. And you, for all of it.\"", "arc+9 tru+12 spk+12 stay+1", "\"I want you to say you don't mind either way,\" says {n}. \"And mean it.\" You say it. You find out you mean it.", "arc+8 tru+9 spk+9 stay+1"],
-        ["\"Buy the shop. I'll carry the buckets\"", "", "It opens in April. It's a terrible business, and it smells wonderful. You've never seen {n} sleep like that.", "arc+9 spk+14 hap+8 stay+2 mon-900"],
+        ["\"What do YOU want?\"", "~honest.7", "{n} thinks about it. Really thinks. \"Both,\" says {n}. \"One more year. Then flowers. And you, for all of it.\"", "arc+9 tru+12 spk+12 gstay+1", "\"I want you to say you don't mind either way,\" says {n}. \"And mean it.\" You say it. You find out you mean it.", "arc+8 tru+9 spk+9 gstay+1"],
+        ["\"Buy the shop. I'll carry the buckets\"", "", "It opens in April. It's a terrible business, and it smells wonderful. You've never seen {n} sleep like that.", "arc+9 spk+14 hap+8 gstay+2 mon-900"],
         ["\"Quit, or I'm gone\"", "", "{n} signs the contract. Slowly. Looking at you. \"There,\" says {n}. \"Now you can be gone.\"", "arc-30 hap-9"]], { bg: "love-nice" }],
     ]; },
     end: (a, p) => { if (a.score < 14) { T.log(`${p.name} and I are over. I let what other people think get in the way.`); return T.close(); } const o = p.obj; if (a.stay === 2) { o.job = "Florist"; if (o.prof) o.prof.job = o.job; } BL.loveArcs.leaveFor(p); T.photo(p, a.stay === 2 ? "Opening day, with buckets" : "One more year, then flowers", a.stay === 2 ? "shop" : "love-nice"); BL.remember(p, "Everybody had an opinion. You had each other"); T.close(); } });
-  T.fx.stay = (n) => { if (T.cur) T.cur.stay = n; return null; };
+  T.fx.gstay = (n) => { if (T.cur) T.cur.stay = n; return null; };
 
   /* managers and bodyguards stand between you and the famous ones */
   const GATE = [

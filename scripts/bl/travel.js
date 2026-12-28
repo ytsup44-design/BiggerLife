@@ -25,7 +25,7 @@
     const cost = V.cost(trip), b = btn("Go", "bl-go", () => V.go(back), "go"); b.append(BL.el("small", "", usd(cost))); b.disabled = state.money < cost || db().n >= 2; body.append(b); if (state.money < cost) body.append(BL.el("p", "bl-hint", BL.text("You can't afford this one.")));
   };
   const fresh = (key, list) => { const d = db(), id = (i) => `${key}${i}`; let l = list.map((x, i) => i).filter((i) => !d.seen.includes(id(i))); if (!l.length) { d.seen = d.seen.filter((x) => !x.startsWith(key)); l = list.map((x, i) => i); } const i = roll(l); d.seen.push(id(i)); return list[i]; };
-  T.fx.kid = (n) => { const l = V.kids(); l.forEach((p) => (p.obj.rel = T.cl((p.obj.rel || 50) + n))); return l.length ? ["Your children", n] : null; };
+  T.fx.tkids = (n) => { const l = V.kids(); l.forEach((p) => (p.obj.rel = T.cl((p.obj.rel || 50) + n))); return l.length ? ["Your children", n] : null; };
   T.fx.famcall = () => { state.parents.filter((x) => !x.dead).forEach((x) => (x.rel = T.cl((x.rel || 50) + 5))); return ["Your parents", 5]; };
   V.go = (back) => {
     const t = trip, c = D.CITY[t.city], d = db(), cost = V.cost(t), p = V.pals().find((x) => x.name === t.with) || null, ks = t.kids ? V.kids() : []; if (state.money < cost || d.n >= 2) return; state.money -= cost; d.n++; renderStats(); T.skin = "";
