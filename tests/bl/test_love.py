@@ -54,10 +54,12 @@ def test_after_a_night(life):
     assert none
 
 def test_found_out_once_and_choices_matter(life):
-    life.evaluate("()=>{BL.social.cheat(who('Cora'),true);BL.social.discover(state.blSecrets.list[0],state.lovers[0])}"); life.wait_for_timeout(500)
+    life.evaluate("()=>{BL.rich.film=(l,d)=>d();BL.social.cheat(who('Cora'),true);BL.social.discover(state.blSecrets.list[0],state.lovers[0])}"); life.wait_for_timeout(500)
     assert life.evaluate("[state.blSecrets.list.length, state.lovers[0].rel]") == [0, 45]
-    life.evaluate("Math.random=()=>0.01"); life.get_by_text("Tell the whole truth").click(); life.wait_for_timeout(500)
-    assert life.evaluate("[state.lovers[0].rel, state.lovers[0].unresolvedArgument]") == [59, False]
+    life.evaluate("Math.random=()=>0.01")
+    for i in (0, 0, 0):
+        life.click(f"#blStory [data-story=choice-{i}]"); life.click("#blStory [data-story=next]")
+    assert life.evaluate("[state.lovers.length, state.lovers[0].unresolvedArgument, state.lovers[0].blHeal>0]") == [1, False, True]
     assert life.errors == []
 
 def test_repeats_stop_paying(life):

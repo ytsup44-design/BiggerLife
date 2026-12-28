@@ -5,6 +5,8 @@
   "use strict";
   const BL = window.BL;
   if (!BL) return;
+  /* "words ⟨meaning⟩" -> the words, and the small line under them */
+  window.BL.gloss = (s) => { const l = []; const t = String(s ?? "").replace(/\s*⟨([^⟩]*)⟩/g, (x, m) => (l.push(m), "")).trim(); return [t, l.join(" ")]; };
   const phone = document.querySelector(".phone");
   const OFF = "biggerlife-scenes-off";
   const enabled = () => { try { return localStorage.getItem(OFF) !== "1"; } catch { return true; } };
@@ -98,13 +100,13 @@
     const say = (who, text) => {
       box.replaceChildren();
       cast.querySelectorAll(".bl-bubble").forEach((b) => b.remove());
-      const line = BL.text(text);
+      const [line, meaning] = BL.gloss(BL.text(text));
       const a = who != null && actors[who];
       if (a) box.append(BL.el("b", "", a.name));
       /* short lines float over the speaker; the bar keeps them for screen readers */
-      const float = a && line.length <= 46 && !cast.hidden && !scene.pov && !world.classList.contains("under");
+      const float = a && !meaning && line.length <= 46 && !cast.hidden && !scene.pov && !world.classList.contains("under");
       if (float) a.spot.append(BL.el("span", `bl-bubble say${a.x < 40 ? " left" : a.x > 60 ? " right" : ""}`, line));
-      box.append(BL.el("p", float ? "bl-sr" : "", line), BL.el("i", "", BL.text("Tap to continue")));
+      box.append(BL.el("p", float ? "bl-sr" : "", line), ...(meaning ? [BL.el("small", "bl-gloss", meaning)] : []), BL.el("i", "", BL.text("Tap to continue")));
       if (a && BL.audio) BL.audio.blip(a.seed, line);
     };
     const set = (b) => {
@@ -148,7 +150,7 @@
       box.append(wrap);
       skip.hidden = true;
       const o = await new Promise((r) => options.forEach((opt) => {
-        const b = BL.el("button", "", BL.text(opt.label));
+        const [lab, mean] = BL.gloss(BL.text(opt.label)), b = BL.el("button", "", lab); if (mean) b.append(BL.el("small", "bl-gloss", mean));
         b.type = "button";
         if (opt.tone) b.dataset.tone = opt.tone;
         b.onclick = (e) => { e.stopPropagation(); r(opt); };

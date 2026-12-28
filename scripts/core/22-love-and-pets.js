@@ -1521,7 +1521,7 @@
       }
       function babyCard(e) {
         if (state.dead || !state.babies || state.babies.indexOf(e) < 0) return void queuedBabies.delete(e);
-        const t = chance(0.5) ? "m" : "f",
+        const t = e.blG || (chance(0.5) ? "m" : "f"),
           a = randomLook(t, 0),
           o = "f" === t ? "girl" : "boy",
           n = "f" === t ? "her" : "him",
