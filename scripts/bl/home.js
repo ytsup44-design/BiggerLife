@@ -70,6 +70,7 @@
         fig.act(mood === "sad" ? "no" : ["wave", "jump", "nod"][Math.floor(Math.random() * 3)]);
         const s = state.stats;
         const t = state.age < 3 ? "Goo!" : s.Health < 30 ? "I don't feel so good..." : mood === "sad" ? "It's been a hard year." : s.Happiness > 80 ? "Life is good!" : "What should I do next?";
+        if (BL.clothes && BL.clothes.open && state.age >= 3 && !BL.confined()) return setTimeout(BL.clothes.open, 260);
         fig.querySelector(".bl-bubble")?.remove();
         const b = BL.el("span", "bl-bubble", BL.text(t));
         fig.append(b);

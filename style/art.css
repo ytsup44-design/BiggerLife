@@ -1,0 +1,98 @@
+/* BiggerLife art style: wood, paper, gold and sign lettering for the whole game. Loaded last.
+   Paper pages keep dark text, the dark theme gets plum paper with light text. */
+.phone.bl { --wood: #713f22; --gold: linear-gradient(#ffdc82, #e8a236); --paper: #fbf0d6; --ink: #3a1a2c; --wine: #6b1f45; --edge: #c9a564; }
+
+/* ---------- the top of the phone and the tabs ---------- */
+.phone.bl .topbar { background: linear-gradient(#3a2354, #2a1840) !important; }
+.phone.bl > .profile, .phone.bl #sProfile .profile { background: linear-gradient(#2a1840, #371f4c) !important; border-bottom: 3px solid #d9a441; } .phone.bl > .profile { margin: 0; border-radius: 0; }
+.phone.bl > .dock { background: linear-gradient(#3a2354, #24143a) !important; border-top: 3px solid #d9a441; }
+#blTabs { background: #713f22 url(bl/scene-art-beam.webp) center / 100% 100%; border-top: 2px solid #3a1c10; box-shadow: 0 -3px 8px #0005; }
+#blTabs button { color: #ffe9c4; text-shadow: 0 1px 2px #000a; }
+#blTabs button.on { color: #3a1a2c; background: var(--gold); text-shadow: none; border-radius: 12px 12px 0 0; margin: 3px 3px 0; box-shadow: inset 0 2px 0 #fff9; min-height: 49px; }
+#blTabs button.on svg { fill: #7a2340; }
+.phone.bl #blActions #ageBtn { background: var(--gold); border: 0; border-bottom: 5px solid #a45f1a; color: #3a1a2c; box-shadow: 0 4px 10px #0006; }
+.phone.bl #blActions #ageBtn span { font: 700 23px "BL Sign", cursive; color: #3a1a2c; }
+#blCard { background: radial-gradient(circle at 20% 0, #fff8e6, #f1dfb8); border: 2px solid #b98a45; } #blCard b { font: 700 17px "BL Sign", cursive; text-transform: none; letter-spacing: 0; color: #6b1f45; } #blCard span { color: #3a1a2c; }
+
+/* ---------- a beam over every page ---------- */
+.phone.bl #screen.bl-art-on .s-head, .phone.bl.dark #screen.bl-art-on .s-head, .phone.bl #blStory:not(.bl-phone):not(.bl-late) > header, .phone.bl #blPeople > header, .phone.bl #blTown > header, .phone.bl #blSchool > header, .phone.bl #blCloset > header, .phone.bl #blHistory header { background: #713f22 url(bl/scene-art-beam.webp) center / 100% 100%; box-shadow: 0 4px 9px #0007; z-index: 4; position: relative; border: 0; }
+.phone.bl #screen.bl-art-on .s-head { height: 56px; }
+.phone.bl #screen.bl-art-on .s-head h2 { font-size: 0; max-width: calc(100% - 116px); text-align: center; }
+.phone.bl #screen.bl-art-on .s-head h2::after { content: attr(data-t); font: 700 clamp(18px, 6.4vw, 27px)/1 "BL Sign", cursive; letter-spacing: 0; color: #ffe1a0; text-shadow: 0 2px 2px #000a; }
+.phone.bl #screen.bl-art-on .s-head .ver { display: none; }
+.phone.bl #screen.bl-art-on .circ { background: radial-gradient(circle at 35% 28%, #ffe9a8, #d9a441 60%, #9a6419); border: 0; box-shadow: 0 2px 0 #5a3310, 0 3px 5px #0008; width: 36px; height: 36px; left: 12px; } .phone.bl #screen.bl-art-on .circ.s-help { left: auto; right: 12px; } .phone.bl #screen.bl-art-on .circ svg path { stroke: #4a2410; }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late) > header h2, .phone.bl #blPeople > header h2, .phone.bl #blTown > header h2, .phone.bl #blSchool > header h2, .phone.bl #blCloset > header h2, .phone.bl #blHistory header h2 { font: 700 clamp(19px, 6.2vw, 26px)/1.1 "BL Sign", cursive; color: #ffe1a0; text-shadow: 0 2px 2px #000a; }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late) > header .bl-pback, .phone.bl #blTown > header .bl-pback, .phone.bl #blSchool > header .bl-pback { color: #ffe9b8; text-shadow: 0 2px 2px #000a; }
+
+/* ---------- the picture on top of an old page ---------- */
+.bl-arttop { position: relative; flex: none; height: clamp(118px, 21vh, 172px); background-size: cover; background-position: 50% 62%; border-bottom: 4px solid #b98a45; overflow: hidden; transition: height .25s; } .bl-arttop.up { height: 74px; }
+.bl-arttop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0004, #0000 28%, #0000 70%, #2a184066); pointer-events: none; }
+.bl-arttop .bl-fig { position: absolute; bottom: -34%; height: 118%; width: auto; } .bl-arttop .me { left: 3%; } .bl-arttop .host { right: 3%; }
+.bl-arttop .says { position: absolute; z-index: 2; left: 25%; right: 25%; top: 12px; margin: 0; padding: 7px 10px 8px; background: radial-gradient(circle at 20% 0, #fff8e6, #f1dfb8); border: 2px solid #b98a45; border-radius: 12px; color: #3a1a2c; font: 600 clamp(12.5px, 3.5vw, 14.5px)/1.25 system-ui; text-align: center; box-shadow: 0 4px 8px #0006; } .bl-arttop .says b { display: block; font: 700 15px "BL Sign", cursive; color: #6b1f45; } .bl-arttop .says.mine { left: 30%; right: 5%; }
+.bl-arttop.up .says { top: 6px; padding: 4px 8px; } .bl-arttop.up .says b { display: none; }
+@media (max-height: 620px) { .bl-arttop { height: 96px; } .bl-arttop .says { top: 5px; } .bl-arttop .says b { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bl-arttop { transition: none; } }
+
+/* ---------- old lists: paper cards on paper ---------- */
+.phone.bl:not(.dark) #screen.bl-art-on { background: #f3e2bd url(bl/scene-art-paper.webp) center / 420px; }
+.phone.bl.dark #screen.bl-art-on { background: #251a47 url(bl/scene-art-wall.webp) center / 420px; }
+.phone.bl #screen.bl-art-on .s-list { background: none; padding-bottom: 14px; }
+.phone.bl #screen.bl-art-on .row { margin: 9px 11px 0; padding: 0 12px; border: 2px solid var(--edge); border-left: 9px solid #a3364f; border-radius: 13px; box-shadow: 0 3px 6px #0003; }
+.phone.bl #screen.bl-art-on .row:nth-child(3n+2) { border-left-color: #3c8f7c; } .phone.bl #screen.bl-art-on .row:nth-child(3n) { border-left-color: #4b57a8; }
+.phone.bl:not(.dark) #screen.bl-art-on .row:not(.ft-famous):not(.vamp-prem) { background: linear-gradient(#fffdf6, #fdf3dc); }
+.phone.bl.dark #screen.bl-art-on .row:not(.ft-famous):not(.vamp-prem) { background: linear-gradient(#46306a, #35234f); border-color: #7b5fa3; }
+.phone.bl:not(.dark) #screen.bl-art-on .row:not(.ft-famous):not(.vamp-prem) .t b { color: #6b1f45; font-size: 17px; } .phone.bl:not(.dark) #screen.bl-art-on .row:not(.ft-famous):not(.vamp-prem) .t span { color: #4f3b48; }
+.phone.bl.dark #screen.bl-art-on .row:not(.ft-famous):not(.vamp-prem) .t b { color: #ffe1a0; } .phone.bl.dark #screen.bl-art-on .row:not(.ft-famous):not(.vamp-prem) .t span { color: #e6d8f0; }
+.phone.bl #screen.bl-art-on .row:active { transform: translateY(2px); box-shadow: 0 1px 2px #0004; }
+.phone.bl #screen.bl-art-on .row .chev svg path { stroke: #b0762c; }
+.phone.bl #screen.bl-art-on .sec, .phone.bl #screen.bl-art-on .s-sub:not(:empty) { height: auto; min-height: 26px; line-height: 1.15; padding: 13px 14px 2px; background: none !important; font: 700 21px/1.15 "BL Sign", cursive !important; color: #6b1f45; text-shadow: none; border: 0; }
+.phone.bl #screen.bl-art-on .s-sub:empty { height: 0; } .phone.bl.dark #screen.bl-art-on .sec, .phone.bl.dark #screen.bl-art-on .s-sub:not(:empty) { color: #ffd98f; }
+
+/* ---------- pop-ups: a note with a ribbon ---------- */
+.phone.bl .jm { border: 3px solid #b98a45; border-radius: 18px; box-shadow: 0 12px 30px #000a, inset 0 0 0 4px #fff6, inset 0 0 0 5px #c9a56466; }
+.phone.bl:not(.dark) .jm:not(.ill):not(.ghostly) { background: radial-gradient(circle at 20% 5%, #fffaf0, #f3e2bd); }
+.phone.bl.dark .jm:not(.ill):not(.ghostly) { background: radial-gradient(circle at 20% 5%, #48316d, #291a40); }
+.phone.bl .jm .jm-tag { background: linear-gradient(90deg, #a3364f00 18%, #a3364fcc 46%, #8f2f48); font: 700 19px "BL Sign", cursive; color: #ffe9c4; text-shadow: 0 1px 2px #0008; height: 33px; }
+.phone.bl .jm h4 { font: 700 26px/1.1 "BL Sign", cursive; } .phone.bl:not(.dark) .jm h4 { color: #6b1f45; } .phone.bl.dark .jm h4 { color: #ffe1a0; }
+.phone.bl .jm h4 img[src="undefined"], .phone.bl .jm h4 img:not([src]) { display: none; }
+.phone.bl .jm .lead { font-size: 16px; line-height: 1.4; } .phone.bl:not(.dark) .jm .lead { color: #3a1a2c; }
+.phone.bl .jm .jm-apply { min-height: 50px; height: auto; padding: 9px 12px; background: #fff; color: #3a1a2c; border: 2px solid var(--edge); border-left: 9px solid #a3364f; border-radius: 11px; font: 700 16px/1.25 system-ui; box-shadow: 0 3px 6px #0003; }
+.phone.bl .jm .jm-apply:nth-of-type(3n+2) { border-left-color: #3c8f7c; } .phone.bl .jm .jm-apply:nth-of-type(3n) { border-left-color: #4b57a8; }
+.phone.bl .jm .jm-apply:only-of-type { background: var(--gold); border: 0; border-bottom: 5px solid #a45f1a; font: 700 21px "BL Sign", cursive; text-align: center; }
+.phone.bl .jm .jm-apply:active { transform: translateY(2px); } .phone.bl .jm .jm-apply:disabled { opacity: .55; }
+.phone.bl .notice { border: 3px solid #b98a45; border-radius: 18px; } .phone.bl:not(.dark) .notice { background: radial-gradient(circle at 20% 5%, #fffaf0, #f3e2bd); } .phone.bl.dark .notice { background: radial-gradient(circle at 20% 5%, #48316d, #291a40); }
+.phone.bl .notice h4 { font: 700 25px/1.1 "BL Sign", cursive; } .phone.bl:not(.dark) .notice h4 { color: #6b1f45; } .phone.bl.dark .notice h4 { color: #ffe1a0; } .phone.bl:not(.dark) .notice p { color: #3a1a2c; }
+
+/* ---------- story pages and school: paper, notes and gold ---------- */
+.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god), .phone.bl #blSchool { background: #f3e2bd url(bl/scene-art-paper.webp) center / 420px; color: #3a1a2c; }
+#blStory:not(.bl-phone):not(.bl-late):not(.bl-god) h3, #blSchool h3 { font: 700 23px/1.15 "BL Sign", cursive; color: #6b1f45; }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-hint, .phone.bl #blSchool .bl-hint { color: #5b3f4e; }
+#blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolcard, #blSchool .bl-schoolcard { background: radial-gradient(circle at 20% 5%, #fffaf0, #f6e6c4); border: 2px solid #b98a45; box-shadow: 0 5px 12px #0003; color: #3a1a2c; }
+#blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-roomview, #blSchool .bl-roomview { border: 3px solid #b98a45; box-shadow: 0 6px 14px #0005; }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolacts button:not(.bl-go), .phone.bl #blSchool .bl-schoolacts button:not(.bl-go) { background: linear-gradient(#fffdf6, #fdf3dc); color: #3a1a2c; border: 2px solid var(--edge); border-left: 9px solid #a3364f; border-radius: 12px; box-shadow: 0 3px 6px #0003; text-shadow: none; }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolacts button:not(.bl-go):nth-of-type(3n+2), .phone.bl #blSchool .bl-schoolacts button:not(.bl-go):nth-of-type(3n+2) { border-left-color: #3c8f7c; } .phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolacts button:not(.bl-go):nth-of-type(3n), .phone.bl #blSchool .bl-schoolacts button:not(.bl-go):nth-of-type(3n) { border-left-color: #4b57a8; }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-schoolacts button small, .phone.bl #blSchool .bl-schoolacts button small { color: #5b3f4e; opacity: 1; } .phone.bl #blStory .bl-schoolacts button > i { color: #b0762c; }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-go, .phone.bl #blSchool .bl-go, .phone.bl #blTown .bl-go { background: var(--gold); color: #3a1a2c; border: 0; border-bottom: 5px solid #a45f1a; border-radius: 13px; font: 700 21px/1.1 "BL Sign", cursive; text-shadow: none; box-shadow: 0 4px 9px #0004; } .phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-go small, .phone.bl #blSchool .bl-go small { font: 700 13px system-ui; color: #4a2a1c; opacity: 1; }
+.phone.bl #blStory:not(.bl-phone):not(.bl-late):not(.bl-god) .bl-plain, .phone.bl #blSchool .bl-plain { background: #fffdf6; color: #6b1f45; border-color: var(--edge); }
+.phone.bl #blStory:not(.bl-phone) button:disabled, .phone.bl #blSchool button:disabled { opacity: .6; }
+
+/* ---------- people ---------- */
+.phone.bl .bl-filters button, .phone.bl .bl-acts button { background: linear-gradient(#fffdf6, #f6e6c4); color: #6b1f45; border: 2px solid var(--edge); border-radius: 12px; box-shadow: 0 2px 4px #0004; } .phone.bl .bl-filters button.on { background: var(--gold); color: #3a1a2c; border-color: #a45f1a; }
+.phone.bl .bl-card { background: radial-gradient(circle at 20% 0, #fffaf0, #f3e2bd); border: 3px solid #b98a45; color: #3a1a2c; } .phone.bl .bl-card h3 { font: 700 28px/1.1 "BL Sign", cursive; color: #6b1f45; }
+.phone.bl .bl-tabs button { background: #ecd8ab; color: #5b2a3e; } .phone.bl .bl-tabs button.on { background: #fffdf6; color: #6b1f45; border-bottom-color: #a3364f; }
+
+.phone.bl .bl-card .bl-grid button, .phone.bl .bl-choices button, .phone.bl .bl-done { background: linear-gradient(#fffdf6, #fdf3dc); color: #3a1a2c; border: 2px solid var(--edge); border-left: 7px solid #a3364f; border-radius: 12px; text-shadow: none; box-shadow: 0 3px 6px #0003; } .phone.bl .bl-card .bl-grid button:nth-child(3n+2), .phone.bl .bl-choices button:nth-child(3n+2) { border-left-color: #3c8f7c; } .phone.bl .bl-card .bl-grid button:nth-child(3n), .phone.bl .bl-choices button:nth-child(3n) { border-left-color: #4b57a8; }
+.phone.bl .bl-card .bl-grid button:active, .phone.bl .bl-choices button:active { transform: translateY(2px); box-shadow: 0 1px 2px #0004; } .phone.bl .bl-card .bl-grid button:disabled { opacity: .55; }
+.phone.bl .bl-card .bl-grid button.pink { background: linear-gradient(#fff5f8, #ffdbe7); border-left-color: #d9487f; } .phone.bl .bl-card .bl-grid button.red { background: linear-gradient(#fff4ef, #ffd6cb); border-left-color: #c23a2c; } .phone.bl .bl-card .bl-grid button.picked { background: linear-gradient(#f4fff1, #cdeec5); border-left-color: #2f8d43; }
+/* ---------- three buttons in your room ---------- */
+.phone.bl #blRoom #modMenuFab, #blPhoneBtn, #blRoom #blMail { width: 48px !important; height: 48px !important; border-radius: 50%; }
+#blPhoneBtn { position: absolute; right: 8px; top: 62px; border: 0; padding: 0; z-index: 2; cursor: pointer; background: radial-gradient(circle at 34% 26%, #ffe2a8, #d9943a 48%, #8a5414); box-shadow: 0 3px 0 #5e380c, 0 7px 10px #0006; } #blPhoneBtn svg { width: 26px; height: 26px; fill: #fff; display: block; margin: auto; } #blPhoneBtn[hidden] { display: none; } #blRoom #blMail { top: 118px; }
+#blPhoneBtn[hidden] ~ #blMail { top: 62px; }
+#blRoom .bl-art { cursor: pointer; } #blRoom .bl-roomtip { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); width: min(62%, 250px); padding: 9px 12px; background: radial-gradient(#fff8e6, #f1dfb8); border: 2px solid #b98a45; border-radius: 12px; color: #3a1a2c; font: 600 14px/1.3 system-ui; text-align: center; z-index: 3; box-shadow: 0 4px 9px #0006; }
+.phone.bl #screen.bl-art-on .row { height: auto; min-height: 66px; padding-top: 7px; padding-bottom: 7px; } .phone.bl #screen.bl-art-on .row .dots i { background: #b0762c; }
+.phone.bl:not(.dark) #screen.bl-art-on .act-surrender { color: #8f2f48; }
+
+/* ---------- the big menus (menu, new life, emigrate): paper buttons on a plum wall ---------- */
+.phone.bl #nlm .nl-page, .bl #nlm { background-color: #251a47; } .bl #nlm { background: #251a47f5 url(bl/scene-art-wall.webp) center / 420px !important; } .bl #nlm .nl-page { background: none; }
+.bl #nlm .nl-head h2 { font: 700 34px/1.1 "BL Sign", cursive; color: #ffd98f; text-shadow: 0 2px 3px #000a; } .bl #nlm .sec, .bl #nlm .nl-sec { background: none; height: auto; font: 700 21px/1.2 "BL Sign", cursive; color: #ffd98f; }
+.bl #nlm .nl-btn { background: linear-gradient(#fffdf6, #f8e6c0) !important; color: #3a1a2c !important; border: 2px solid #c9a564 !important; border-left: 10px solid #a3364f !important; border-radius: 13px; box-shadow: 0 4px 8px #0006; text-shadow: none; } .bl #nlm .nl-btn:nth-of-type(3n+2) { border-left-color: #3c8f7c !important; } .bl #nlm .nl-btn:nth-of-type(3n) { border-left-color: #4b57a8 !important; } .bl #nlm .nl-btn.sel, .bl #nlm .nl-btn.on { background: linear-gradient(#ffdc82, #e8a236) !important; } .bl #nlm .nl-btn * { color: inherit; }

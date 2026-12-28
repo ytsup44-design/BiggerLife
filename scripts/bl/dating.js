@@ -240,7 +240,7 @@
   };
   /* always in reach: a pink heart in your room, and a button under your people */
   const heart = BL.el("button"); heart.id = "blFlutter"; heart.type = "button"; heart.setAttribute("aria-label", "Flutter"); heart.onclick = () => D.open();
-  heart.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7-10 13z"/></svg>'; document.getElementById("blRoom").append(heart);
+  heart.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7-10 13z"/></svg>';
   const chip = BL.el("button", "", BL.text("Dating App")); chip.type = "button"; chip.dataset.act = "flutter"; chip.onclick = () => D.open(); const row = document.querySelector("#blPeople .bl-acts"); row && row.prepend(chip);
   D.show = () => { const ok = typeof state !== "undefined" && !!state.lifeId && !state.dead && D.can(); heart.hidden = chip.hidden = !ok; };
   setInterval(D.show, 900); D.show();

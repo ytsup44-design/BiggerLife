@@ -86,6 +86,11 @@
   P.shop = () => { const d = db(), body = page("Shop"), box = BL.el("div", "bl-schoolacts"); D.SHOP.forEach(([i, n, c, t, fx], k) => { const p = localPrice(c), used = (d.seen[`s${k}`] || -1) === state.age, b = btn(`${i} ${BL.text(n)}`, "", () => { state.money -= p; d.seen[`s${k}`] = state.age; renderStats(); T.finish("Shop", BL.text(t || R.pick("phone.box", BOX)), T.apply(fx || "hap+12"), P.shop); }, `shop-${k}`); b.append(BL.el("small", "", used ? BL.text("You've got one") : usd(p))); b.disabled = used || state.money < p; box.append(b); }); box.append(btn("The big shops in town", "bl-plain", () => { T.close(); BL.town.enter("mall"); }, "mall")); body.append(box); };
 
   BL.yearly(() => { const d = state.blPhone; if (!d) return; d.fans = Math.max(10, Math.round(d.fans * (0.9 + Math.random() * 0.16))); });
-  /* the green button in your room is the phone now. In the 1800s it still opens the letters. */
-  const icon = document.getElementById("blMail"); if (icon) { const letters = icon.onclick; icon.onclick = () => (P.can() ? P.open() : letters()); }
+  /* in your room: the phone, with the messages under it. In the 1800s there are only letters. */
+  const mail = document.getElementById("blMail"), room = document.getElementById("blRoom");
+  if (mail && room) {
+    const b = BL.el("button"); b.id = "blPhoneBtn"; b.type = "button"; b.setAttribute("aria-label", BL.text("Phone")); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 4v13h10V5zm5 14.200a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600z"/></svg>'; b.onclick = P.open; mail.before(b);
+    const look = () => { b.hidden = !P.can(); }; setInterval(look, 900); look();
+    const tip = () => { try { if (localStorage.getItem("biggerlife-roomtip")) return; } catch { return; } if (typeof state === "undefined" || !state.lifeId || state.age < 18 || document.getElementById("blStory") || document.querySelector("#evWrap.open")) return; try { localStorage.setItem("biggerlife-roomtip", "1"); } catch {} const t = BL.el("p", "bl-roomtip", BL.text("Tap yourself for your closet, and your room to walk through your home.")); t.onclick = () => t.remove(); room.append(t); setTimeout(() => t.remove(), 9000); }; setInterval(tip, 4000);
+  }
 })();

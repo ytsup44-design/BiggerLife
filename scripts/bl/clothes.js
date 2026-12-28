@@ -218,14 +218,5 @@
     draw();
   };
   (BL.townRows ||= []).push(["closet", "self", "act/accessories.png", "Closet", "Choose your clothes for every occasion", () => state.age >= 3 && !BL.confined(), C.open]);
-  const room = document.getElementById("blRoom");
-  if (room) {
-    const b = BL.el("button");
-    b.id = "blHanger"; b.type = "button"; b.setAttribute("aria-label", BL.text("Closet"));
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a2.600 2.600 0 0 1 1 5l9 7.500c1 1 .5 2.500-1 2.500H3c-1.500 0-2-1.500-1-2.500L12 9V7.500a.9.9 0 1 0-1-1H9A3 3 0 0 1 12 4zm0 7.300L5 17h14z"/></svg>';
-    b.onclick = C.open;
-    room.append(b);
-    BL.yearly(() => (b.hidden = state.age < 3 || BL.confined()));
-  }
   BL.refreshFigures && BL.refreshFigures();
 })();
