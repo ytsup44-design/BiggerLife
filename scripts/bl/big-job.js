@@ -20,7 +20,7 @@
   /* the crew. sk: which game they make easier. Everybody's got a price and a strange habit; one of them's going to sell you */
   const SK = { pale: "#fbe3d0", tan: "#e3b088", olive: "#c98f62", dark: "#6a4028", brown: "#8a5a3a" }, lk = (s, hair, name, seed, beard) => ({ skin: SK[s], hair, hairName: name, eyes: "#4a2c17", eyeName: "brown", seed, ...(beard ? { beard } : {}) }), wr = (t, c, x) => ({ top: { type: t, color: c }, bottom: { type: "slacks", color: "#2a2540" }, shoes: { type: "sneakers", color: "#2a2540" }, ...(x ? { extra: [x] } : {}) });
   D.CREW = {
-    hinges: { n: "Old Hinges", g: "m", age: 74, look: lk("pale", "#c9c9cd", "gray", 77, 1), wear: wr("cardigan", "#6b8f7a", "scarf"), sk: "dial", job: "Opens things", cut: 20, hi: "\"I've been retired eleven times,\" says Old Hinges. He's listening to your fridge. \"She's got a loose screw.\"" },
+    hinges: { n: "Old Hinges", g: "m", age: 74, look: lk("pale", "#c9c9cd", "gray", 77, 1), wear: wr("cardigan", "#6b8f7a", "scarf"), sk: "dial", job: "Opens things", cut: 20, hi: "\"I've been retired eleven goddamn times,\" says Old Hinges. He's listening to your fridge. \"She's got a loose screw.\"" },
     gogo: { n: "Gogo", g: "f", age: 27, look: lk("olive", "#14110f", "black", 417), wear: wr("leather", "#a3364f"), sk: "run", job: "Drives", cut: 18, hi: "\"I've never been caught,\" says Gogo. \"I've never been SEEN.\" She's got four parking tickets in her hair." },
     silk: { n: "Silk", g: "m", age: 39, look: lk("brown", "#14110f", "black", 351), wear: wr("tux", "#4a2f8c"), sk: "shadow", job: "Talks people into things", cut: 22, hi: "\"You've already decided to take me,\" says Silk. \"You just haven't noticed yet.\" You're holding his coat. When did you take his coat?" },
     pixel: { n: "Pixel", g: "f", age: 22, look: lk("pale", "#e0b566", "blonde", 640), wear: wr("hoodie", "#3c8f7c"), sk: "lasers", job: "Turns off lights, cameras, traffic", cut: 18, hi: "Pixel hasn't said anything. Your phone rings. It's Pixel. She's sitting opposite you. \"Hi,\" says the phone." },
@@ -85,7 +85,7 @@
   /* ================= 5. away, and the twist ================= */
   J.away = () => {
     const w = P.pick.out === P.out; if (!w) slip("The wrong way out"); if (!P.j.games.includes("greed")) P.got = P.fake ? 0.02 : 1; const bg = ["street", "harbor", "alley"][P.pick.out], text = w ? D.OUT[2][P.out] : D.OUT[1][P.pick.out][0];
-    X.film([{ bg, cls: w ? "wide" : "jolt", text }, { bg, cls: "push", text: w ? "Nobody shouts. Nobody runs. You're four people going home." : "\"Not that way!\" It's far too late for \"not that way\"." }], P.slips >= (has("run") ? 4 : 3) ? () => { P.chased = 1; J.chase(J.twist); } : J.twist);
+    X.film([{ bg, cls: w ? "wide" : "jolt", text }, { bg, cls: "push", text: w ? "Nobody shouts. Nobody runs. You're four people going home." : "\"Not that way, SHIT, not that way!\" It's far too late for \"not that way\"." }], P.slips >= (has("run") ? 4 : 3) ? () => { P.chased = 1; J.chase(J.twist); } : J.twist);
   };
   /* the same feet, another street: used from here with what happens after */
   J.chase = (won) => { BL.cool.why = P.j.charge; BL.cool.chase(() => {}, won); };

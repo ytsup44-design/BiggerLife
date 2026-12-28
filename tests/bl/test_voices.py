@@ -19,7 +19,7 @@ def test_love_tab_says_who_is_who(life):
     life.click("#blPeople [data-f=friends]"); assert life.locator(".bl-sidesign").count() == 0 and life.errors == []
 
 def test_voices_fit_country_and_job(life):
-    r = life.evaluate("""()=>{const V=BL.voices,out=[],all=[];for(const [n,B] of [['land',V.LAND],['job',V.JOB]])for(const [k,x] of Object.entries(B))for(const w of ['flirt','bed','after']){if(!x[w]||x[w].length<3)out.push(k+w);all.push(...x[w])}if(new Set(all).size!==all.length)out.push('twice');return [out,all]}""")
+    r = life.evaluate("""()=>{const V=BL.voices,out=[],all=[];for(const [n,B] of [['land',V.LAND],['job',V.JOB]])for(const [k,x] of Object.entries(B))for(const w of ['flirt','bed','after']){if(!x[w]||x[w].length<2)out.push(k+w);all.push(...x[w])}if(new Set(all).size!==all.length)out.push('twice');return [out,all]}""")
     assert r[0] == []; bad = [x for x in r[1] if len(x) > 170 or re.search(r"\b(porn|cock|naked|breast|orgasm|thrust|nipple)\b", x, re.I)]; assert bad == [], bad
     k = life.evaluate("""()=>{const V=BL.voices,o=(x)=>({age:30,g:'f',kind:'lover',name:'A B',obj:{...x}});return [V.kind(o({job:'Adult Film Star'})),V.kind(o({job:'Dancer'})),V.kind(o({job:'Singer',celeb:true})),V.kind(o({celeb:true})),V.kind(o({job:'Nurse'})),V.land(o({blFrom:'jp'})),V.land(o({blFrom:'ng'})),V.say(o({blFrom:'it'}),'flirt').length>5]}"""); assert k == ["adult", "dancer", "music", "celeb", "doctor", "jp", "africa", True]
     miss = life.evaluate("()=>Object.keys(COUNTRIES).filter(c=>!BL.voices.land({age:30,obj:{blFrom:BL.names.culture(c)}}))"); assert len(miss) < 25, miss

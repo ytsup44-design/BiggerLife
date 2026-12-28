@@ -112,6 +112,14 @@
     }
     add(tell(`${mood} You kiss ${o.first}. The rest of the room goes away.`.trim(), { duo: "kiss", hearts: 7, sound: "a16_sndHarp.wav" }));
 
+    /* the three things you decide: who's in charge, where, and later what you whisper. They remember all of it */
+    const TK = !old && p.age >= 18 && state.age >= 18 ? BL.bed : null;
+    if (TK) {
+      const mem = TK.memory(p); if (mem) add(line(R.fill(mem, p), { act: "nod", face: glow }));
+      add({ ask: "Who's in charge tonight?", reply: TK.LEAD.map(([k, label, tone, said]) => ({ label, tone, run: () => { R.add(p, R.fits(p, tone) ? 5 : 2); TK.keep(p, { lead: k }); }, then: line(R.fill(TK.pick(`lead.${k}`, said), p), { act: "nod", face: glow, hearts: 3 }) })) });
+      if (["home", "theirs", "suite"].includes(plan.place)) { const other = ["wall", "shower", "kitchen", ...(plan.place === "suite" ? [] : ["car"])].sort(() => Math.random() - 0.5).slice(0, 2); add({ ask: "Where?", reply: ["bed", ...other].map((k) => { const [label, tell2, said] = TK.WHERE[k]; return { label, tone: k === "bed" ? "sweet" : "bold", run: () => { R.add(p, 3); TK.keep(p, { place: k }); }, then: [tell(R.fill(TK.pick(`where.${k}`, tell2), p), { hearts: 5, ...(TK.BG[k] ? { bg: TK.BG[k], pose: "stand" } : {}) }), line(R.fill(TK.pick(`wsay.${k}`, said), p), { act: "nod", face: glow, hearts: 4 }), ...(k === "bed" ? [] : [line(TK.during(p) || B(`during.${style()}`), { hearts: 7 }), tell("Much later, you do make it to the bed.", { bg: room, pose: "bed" })])] }; }) }); }
+    }
+
     /* in bed, before */
     const lie = bed ? { bg: room, pose: "bed" } : {};
     add(line((W && kind === "first" && W.room) || B(`talk.${style()}`), { ...lie, act: "nod", face: glow }));
@@ -128,7 +136,8 @@
       return list;
     };
     add(...during(big ? 2 : 1));
-    add({ ask: "Do you...", reply: [["slow", "Slow it right down", "sweet"], ["tease", "Tease them a little", "tease"], ["lead", "Take the lead", "bold"]].map(([k, label, tone]) => ({ label, tone, run: () => { const n = R.fits(p, tone); R.add(p, n ? 5 : 2); o.rel = cl(o.rel + (n ? 1 : 0)); }, then: line(B(`${k}.say`), { hearts: 6 }) })) });
+    if (TK) { const w = ["sweet", "bold", "filthy"].map((k) => [k, TK.pick(`whisper.${k}`, TK.SAY[k])]); add({ ask: "You put your mouth to their ear.", reply: w.map(([k, [label, them2]]) => ({ label, tone: k === "sweet" ? "sweet" : "bold", run: () => { R.add(p, k === "filthy" ? 6 : 4); TK.keep(p, { said: k }); }, then: line(R.fill(them2, p), { hearts: 8, face: "blush" }) })) }); }
+    add({ ask: "Do you...", reply: [["slow", "Slow it right down", "sweet"], ["tease", "Tease them. Stop. Start again", "tease"], ["lead", TK ? "Faster" : "Take the lead", "bold"]].map(([k, label, tone]) => ({ label, tone, run: () => { if (TK) TK.keep(p, { pace: k === "lead" ? "fast" : k }); const n = R.fits(p, tone); R.add(p, n ? 5 : 2); o.rel = cl(o.rel + (n ? 1 : 0)); }, then: line(B(`${k}.say`), { hearts: 6 }) })) });
     add(line(B(`during.${style()}`), { hearts: 8 }), Math.random() < 0.6 && tell(B("narrate"), { hearts: 9 }));
     if (Math.random() < 0.22) add(line(L(old ? "funny.giggles" : `funny.${R.pick("funny", ["giggles", "phone"])}`), { act: "cheer", face: "laugh" }));
 
@@ -140,6 +149,7 @@
       const r = [0, 1, 2].map(() => R.pick("bed.rate", BED("rate") || [])).filter((x, i, a) => x && a.indexOf(x) === i);
       if (r.length) add({ ask: `"So?" ${o.first} asks. You say...`, reply: r.map((x) => ({ label: R.fill(x.you, p), tone: "tease", then: line(R.fill(x.them, p), { act: "cheer", face: "laugh" }) })) });
     }
+    if (TK) TK.done(p);
     add(line(B("cuddle"), { act: "nod", face: "blush" }));
     if (big && p.kind === "lover" && !o.blSaidLove && o.rel >= 75 && kind !== "makeup") add(line(L("sweet.ily"), { act: "nod", face: "blush", hearts: 4, run: () => { o.blSaidLove = true; BL.remember(p, "They said \"I love you\""); } }), R.reply(p, "iloveyou"));
 
