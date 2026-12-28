@@ -84,3 +84,5 @@
 .phone.bl.er-on #screen.bl-hastop .s-head { background: none !important; }
 .phone.bl.er-on #screen.bl-hastop .s-head h2::after { font-size: clamp(12px, calc(6.6vw * var(--fit, 1)), 28px) !important; } .phone.bl.era-y1980 #screen.bl-hastop .s-head h2::after, .phone.bl.era-future #screen.bl-hastop .s-head h2::after { font-family: "E Orbitron", sans-serif !important; font-size: clamp(11px, calc(5.4vw * var(--fit, 1)), 24px) !important; }
 .phone.bl.era-rome #screen.bl-hastop .s-head h2::after { color: #fff6dc; text-shadow: 0 2px 3px #000; }
+/* small games sit on white, so their words are dark on every page */
+.phone.bl #blStory .bl-game, .phone.bl #blStory .bl-game p, .phone.bl #blStory .bl-game .bl-gbig, .phone.bl #blStory .bl-gsay { color: #2a1d35 !important; }
