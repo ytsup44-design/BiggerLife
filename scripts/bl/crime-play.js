@@ -6,7 +6,7 @@
   "use strict";
   const BL = window.BL, T = BL && BL.story, A = BL && BL.alley;
   if (!T || !A) return;
-  const X = (BL.play = {}), D = (BL.PLAY = {}), el = BL.el, tx = (s) => BL.text(s), roll = T.roll, art = (n) => `bl/scene-${n}.webp`, db = () => { const d = (state.blCrime ||= {}); d.n ||= {}; d.best ||= {}; d.open ||= []; return d; }, pick3 = (l, n = 3) => T.mix([...l]).slice(0, n), snd = (s) => typeof play === "function" && play(s);
+  const X = (BL.play = {}), D = (BL.PLAY = {}), el = BL.el, tx = (s) => BL.text(s), roll = T.roll, art = (n) => `bl/scene-${BL.landBg ? BL.landBg(n) : n}.webp`, db = () => { const d = (state.blCrime ||= {}); d.n ||= {}; d.best ||= {}; d.open ||= []; return d; }, pick3 = (l, n = 3) => T.mix([...l]).slice(0, n), snd = (s) => typeof play === "function" && play(s);
   const heat = (n) => { try { const c = (window.FL_CRIME && typeof FL_CRIME.state === "function" && FL_CRIME.state()) || state.crimeUpdate; if (c && c.stats) c.stats.attention = T.cl((c.stats.attention || 0) + n); } catch (e) { /* stays */ } };
 
   /* ================= the stage: a picture on top, a sheet of paper below ================= */

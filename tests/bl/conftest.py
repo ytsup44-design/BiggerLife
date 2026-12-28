@@ -28,7 +28,7 @@ def start_life(pg, url, age=24):
     pg.wait_for_function("!document.getElementById('picker') && !document.querySelector('.phone').classList.contains('picking')", timeout=25000)
     pg.wait_for_timeout(1500)
     pg.evaluate("""a=>{for(const i of ['screen','evWrap','jmWrap','hlWrap'])document.getElementById(i).classList.remove('open');
-      document.getElementById('tut')?.remove(); document.getElementById('toast').classList.remove('show'); document.querySelector('.phone').classList.remove('tut-on'); state.age=a; syncProfile(); renderStats();}""", age)
+      document.getElementById('tut')?.remove(); document.getElementById('toast').classList.remove('show'); document.querySelector('.phone').classList.remove('tut-on'); if(BL.lift)BL.lift.quiet=1; state.age=a; syncProfile(); renderStats();}""", age)
     pg.wait_for_timeout(500)
 
 @pytest.fixture

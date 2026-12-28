@@ -1,4 +1,4 @@
-/* BiggerLife nights out: pick a place, an outfit and company, then play the evening. Three big nights a year, 18 and older.
+/* BiggerLife nights out: pick a place, an outfit and company, then play the evening. As often as you like, 18 and older.
    Also the night jobs: Disk Jockey, Bartender and Bouncer get shifts to play. */
 (() => {
   "use strict";
@@ -9,7 +9,7 @@
   const cl = (v) => Math.max(0, Math.min(100, v));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const cost = (n) => (n ? localPrice(n) : 0);
-  const LIMIT = 3, SOBER = 2, STOP = 5;
+  const SOBER = 2, STOP = 5;
   const tell = (say, more = {}) => ({ who: null, say, cam: "wide", ...more });
   const fame = () => Number((state.art && state.art.fame) || 0);
   const pay = (n) => { const c = Math.min(Math.max(0, state.money), cost(n)); state.money -= c; return c; };
@@ -20,10 +20,12 @@
     karaoke: { label: "Karaoke Bar", bg: "karaoke", price: 15, wear: "casual", music: "playful", log: "a karaoke bar", tempo: 560, open: ["A man in a tie is destroying a love song. The room adores him.", "The microphone is sticky. Nobody asks why.", "The song book is four hundred pages. You flick straight to the bad ones."], game: ["Sing something", "Hit every word!"], special: "duet" },
     underground: { label: "Underground Party", bg: "underground", price: 10, wear: "leather", music: "dark", log: "an underground party", tempo: 420, open: ["An address, a password, a very long staircase.", "There's no sign. There's a cat, and the cat lets you in.", "You feel the music in your teeth."], game: ["Lose yourself in the music", "Fast. Tap on the beat!"], special: "secret" },
   };
-  N.OUTFITS = { casual: ["Casual", null], dressy: ["Dressed up", { look: "smart" }], sparkle: ["Something sparkly", { look: "sparkle" }], leather: ["All black", { look: "leather" }] };
+  N.OUTFITS = { casual: ["Casual", null], dressy: ["Dressed up", { look: "smart" }], sparkle: ["Something sparkly", { look: "sparkle" }], leather: ["All black", { look: "leather" }], disco: ["Glitter and disco", { look: "disco" }], tight: ["Tight and hot", { look: "tight" }], vip: ["VIP", { look: "vipnight" }], latin: ["Latin night", { look: "latin" }], glam: ["Gold glam", { look: "glam" }] };
+  /* what suits which place: the right clothes get you in, and get you looks */
+  N.FITS = { club: ["sparkle", "disco", "tight", "vip", "latin", "glam"], rooftop: ["dressy", "vip", "glam", "latin", "tight"], karaoke: ["casual", "disco", "sparkle", "latin"], underground: ["leather", "tight", "disco"] };
   const OK = ["Fine", "Tipsy", "Wobbly", "Too much"];
   N.level = (d) => OK[d <= 1 ? 0 : d <= SOBER ? 1 : d < STOP ? 2 : 3];
-  N.left = () => LIMIT - (state.blNight && state.blNight.age === state.age ? state.blNight.n : 0);
+  N.left = () => 99;
   const used = () => { const b = state.blNight && state.blNight.age === state.age ? state.blNight : (state.blNight = { age: state.age, n: 0, shifts: 0 }); return b; };
 
   /* ---- tap on the beat: rings close in, ten beats, 0 to 1 ---- */
@@ -88,10 +90,11 @@
     const beats = (n.beats = []);
     const add = (...b) => beats.push(...b.filter(Boolean));
     const with1 = friend ? M.actor(friend) : null;
-    const fits = v.wear === wear;
+    const fits = v.wear === wear || (N.FITS[key] || []).includes(wear); n.star = fits;
     add(tell(R.pick(`night.open.${key}`, v.open), { music: v.music, air: "" }));
     if (friend) add({ who: 1, say: R.pick(n.partner ? "night.partner" : "night.friend", n.partner ? PARTNER : FRIEND).replace(/^"|"$/g, ""), act: "cheer", face: "laugh" });
     if (fits) { n.fun += 1; add(tell("The person at the door looks you over. \"Now THAT is an outfit. In you go.\"")); }
+    if (N.door) N.door(n, add, tell, end, hub);
     const back = () => add(friend ? tell(`${friend.obj.first} finds you again.`, { swap: [1, with1] }) : { silent: true, swap: [1, null] });
 
     const dance = () => {
@@ -123,6 +126,7 @@
       const p = (n.stranger = M.make());
       const mood = { into: friend && n.partner ? -1 : 0, drinks: 0 }, theirs = Math.floor(Math.random() * 2);
       add(tell("Somebody is standing on their own by the wall.", { swap: [1, M.actor(p)] }), { who: 1, say: M.who(p).hello, act: "talk" });
+      if (N.looked) N.looked(n, mood, add, p);
       const step = (i) => {
         if (i < 3 && !mood.left) { add(...M.round(p, mood, n.drinks <= SOBER), { silent: true, run: () => step(i + 1) }); return; }
         if (mood.left || mood.into < 2) { if (!mood.left) add({ who: 1, say: "Well. Nice meeting you. I should find my friends.", act: "wave" }); back(); hub(); return; }
@@ -251,10 +255,10 @@
         { label: "Straight home", tone: "honest", run: () => add(tell("Shoes in your hand, the first birds, your own front door.", { bg: "street" })) }] });
       else add(tell(n.partner ? "You walk home the long way, sharing one coat." : "Shoes in your hand, the first birds, your own front door.", { bg: "street", pose: n.partner ? "walk" : "stand" }));
     }
-    hub();
+    if (!n.stopped) hub();
     return n;
   };
-  N.scene = (n) => ({ key: "night", title: BL.text(n.v.label), bg: n.v.bg, near: "in", music: n.v.music, cast: [M.me(N.OUTFITS[n.wear][1]), ...(n.friend ? [M.actor(n.friend)] : [])], beats: n.beats });
+  N.scene = (n) => ({ key: "night", title: BL.text(n.v.label), bg: n.v.bg, near: "in", music: n.v.music, cast: [M.me(N.worn ? N.worn(n.wear) : N.OUTFITS[n.wear][1]), ...(n.friend ? [M.actor(n.friend)] : [])], beats: n.beats });
 
   N.finish = (n) => {
     const good = n.fun >= 6, okay = n.fun >= 2;
@@ -273,7 +277,6 @@
     renderStats();
   };
   N.go = async (key, wear, friend) => {
-    if (N.left() <= 0) return;
     pay(N.VENUES[key].price);
     used().n++;
     const n = N.start(key, wear, friend);
@@ -297,7 +300,7 @@
     if (state.age < 18) return notice(BL.text("Too Young"), BL.text("You must be at least 18 to go out at night."), null, true);
     if (BL.confined()) return notice(BL.text("Not Tonight"), BL.text("Nobody lets you out of here for a party."), null, true);
     screen.classList.remove("open");
-    const sheet = BL.sheet("blNight", "Night Out"), { body, close } = sheet, left = N.left(), company = N.company();
+    const sheet = BL.sheet("blNight", "Night Out"), { body, close } = sheet, company = N.company();
     if (!company.some((p) => p.key === plan.friend)) plan.friend = "";
     const h = (t) => body.append(BL.el("h3", "", BL.text(t)));
     const group = (cls, items, key, draw) => {
@@ -314,10 +317,10 @@
     group("bl-mates", [["", null], ...company.slice(0, 12).map((p) => [p.key, p])], "friend", (b, k, p) => { b.append(p ? npcFace(p.obj.look, p.g, p.age, "happy", "bl-mface") : BL.el("i", "", "★"), BL.el("span", "", p ? p.obj.first : BL.text("Just me"))); });
     const go = BL.el("button", "bl-go");
     go.type = "button";
-    const ready = () => { const poor = cost(N.VENUES[plan.key].price) > state.money; go.disabled = left <= 0 || poor; go.textContent = BL.text(left <= 0 ? "You need to rest until next year" : poor ? "You can't afford this place" : "Let's go"); };
+    const ready = () => { const poor = cost(N.VENUES[plan.key].price) > state.money; if (N.mirror) N.mirror(body, plan); go.disabled = poor; go.textContent = BL.text(poor ? "You can't afford this place" : "Let's go"); };
     ready();
-    go.onclick = () => { const f = company.find((p) => p.key === plan.friend); close(); void N.go(plan.key, plan.wear, f ? BL.people.find(f.obj) : null); };
-    body.append(BL.el("p", "bl-hint", left > 0 ? `${left} big ${left === 1 ? "night" : "nights"} left this year` : ""), go);
+    go.onclick = () => { const f = company.find((p) => p.key === plan.friend); close(); void (N.leave || N.go)(plan.key, plan.wear, f ? BL.people.find(f.obj) : null); };
+    body.append(go);
   };
 
   /* ---- night shifts ---- */

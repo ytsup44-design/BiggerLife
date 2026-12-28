@@ -23,7 +23,7 @@
      or a question in the middle: { ask, reply: [{ label, tone, run, then: beat or beats }] }.
      pose: stand, table, sofa, bed, walk. It stays until another beat changes it; so do bg, music and air. */
   /* people take on the light of the place they stand in: "eve" is a warm lamp-lit night, "neon" a club, "low" a low sun */
-  const LIGHT = { neon: "club underground vip karaoke tvstudio arcade stage", low: "beach ceo park paris roof cemetery love-island", eve: "storage hotel parking studio evening restaurant gala opera cinema diner door rooftop rink stars penthouse dorm birth-old love-small love-nice love-theirs love-dorm love-motel love-suite love-mansion love-beachhouse love-cabin love-office love-bath love-tent love-car love-yacht" };
+  const LIGHT = { neon: "ln-japan ln-korea ln-fest club club-back parlor underground vip karaoke tvstudio arcade stage", low: "beach ceo park paris roof cemetery love-island", eve: "ln-desert ln-souk storage hotel parking studio evening restaurant gala opera cinema diner door rooftop rink stars penthouse dorm birth-old love-small love-nice love-theirs love-dorm love-motel love-suite love-mansion love-beachhouse love-cabin love-office love-bath love-tent love-car love-yacht" };
   BL.light = (el, bg) => { el.dataset.light = Object.keys(LIGHT).find((k) => LIGHT[k].split(" ").includes(bg)) || "day"; };
   async function play(scene) {
     if (scene.intro) await scene.intro();
@@ -32,7 +32,7 @@
     root.dataset.scene = scene.key;
     if (scene.pov) root.classList.add("pov"); root.classList.add("film");
     const world = BL.el("div", "bl-world");
-    const far = img("bl-far", `bl/scene-${scene.bg}.webp`);
+    const land = (b) => (BL.landBg ? BL.landBg(b) : b), far = img("bl-far", `bl/scene-${land(scene.bg)}.webp`);
     const near = img("bl-near", `bl/near-${scene.near || "out"}.webp`);
     const cast = BL.el("div", "bl-cast");
     const behind = img("bl-behind"), front = img("bl-front");
@@ -78,6 +78,8 @@
     const headOf = (a) => { const f = a.f, W = world.offsetWidth || 1, H = world.offsetHeight || 1, up = (Number(a.p.age) || 0) < 8 ? 0.74 : 0.85; return { x: a.x, y: ((a.spot.offsetTop + a.spot.offsetHeight - f.offsetHeight * up) / H) * 100, W, H }; };
     /* put the point (x, y) of the picture at (sx, sy) of the screen, z times as big */
     const put = (x, y, z, sx, sy) => {
+      /* never look past the edge of the bed */
+      if (pose === "bed") sx = Math.max(Math.min(sx, x * z), 100 - (100 - x) * z);
       const W = world.offsetWidth, H = world.offsetHeight, tx = ((sx - 50 - (x - 50) * z) * W) / 100, ty = ((sy - 50 - (y - 50) * z) * H) / 100, fz = 1.14 + (z - 1) * 0.5, lx = ((fz - 1) / 2) * W * 0.96, ly = ((fz - 1) / 2) * H * 0.96, lim = (v, m) => Math.max(-m, Math.min(m, v));
       const s = world.style; s.setProperty("--wh", `${H}px`); s.setProperty("--z", z); s.setProperty("--tx", `${tx}px`); s.setProperty("--ty", `${ty}px`); s.setProperty("--fz", fz); s.setProperty("--fx", `${lim(tx * 0.5, lx)}px`); s.setProperty("--fy", `${lim(ty * 0.5, ly)}px`);
     };
@@ -132,7 +134,7 @@
       if (a && BL.audio) BL.audio.blip(a.seed, line);
     };
     const set = (b) => {
-      if (b.bg) { const to = `bl/scene-${b.bg}.webp`; if (!far.src.endsWith(to)) { root.classList.remove("dip"); void root.offsetWidth; root.classList.add("dip"); } far.src = to; BL.light(world, b.bg); }
+      if (b.bg) { const to = `bl/scene-${land(b.bg)}.webp`; if (!far.src.endsWith(to)) { root.classList.remove("dip"); void root.offsetWidth; root.classList.add("dip"); } far.src = to; BL.light(world, b.bg); }
       if (b.near) near.src = `bl/near-${b.near}.webp`;
       if (b.pose && b.pose !== pose) setPose(b.pose);
       if (b.swap) {
@@ -193,7 +195,7 @@
         if (b.reply) {
           set(b);
           const o = await choose(b.ask || "What do you say?", b.reply);
-          for (const t of [].concat(o.then || [])) await beat(t);
+          for (const t of [].concat(o.then || [])) { if (!t) continue; if (t.silent) set(t); else await beat(t); }
         } else if (b.silent) set(b);
         else if (b.game) {
           set(b);
@@ -211,7 +213,7 @@
       cast.hidden = false;
       behind.style.visibility = front.style.visibility = "";
       cast.dataset.duo = "";
-      if (scene.lastBg) { far.src = `bl/scene-${scene.lastBg}.webp`; BL.light(world, scene.lastBg); }
+      if (scene.lastBg) { far.src = `bl/scene-${land(scene.lastBg)}.webp`; BL.light(world, scene.lastBg); }
       if (scene.choice) {
         const o = await choose(scene.choice.ask, scene.choice.options);
         skip.hidden = true;

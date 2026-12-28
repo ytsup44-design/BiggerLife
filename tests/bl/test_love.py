@@ -1,5 +1,5 @@
 import pytest
-SET = """()=>{state.money=90000;const mk=(first,g,age)=>({first,last:'Test',g,look:randomLook(g,age),ageOffset:age-state.age,rel:80});
+SET = """()=>{if(BL.lift)BL.lift.quiet=1;state.money=90000;const mk=(first,g,age)=>({first,last:'Test',g,look:randomLook(g,age),ageOffset:age-state.age,rel:80});
  const g=PG()==='m'?'f':'m';
  state.lovers=[{...mk('Lina',g,24),main:true,since:20}];state.exes=[{...mk('Exie',g,25),rel:0}];state.friends=[{...mk('Fred',g,24),sexuality:'Straight'}];
  state.family=[{...mk('Cuz',g,24),kind:'cousin'},{...mk('Sis',g,24),kind:'sibling'}];

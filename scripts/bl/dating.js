@@ -19,7 +19,7 @@
   const GOALS = { love: ["Something real", "Looking for: something real"], fun: ["Something fun", "Looking for: fun, no strings"], open: ["I'll know when I see it", "Looking for: not sure yet"] };
   const LINES = { funny: ["Funny", "Two truths and a lie: I'm tall, I'm rich, I can cook."], honest: ["Honest", "New to this. I ask real questions and I show up on time."], bold: ["Bold", "Swipe right. You already want to."] };
   /* what you use the app for, and where the people are */
-  const MODES = { date: ["Dating"], tonight: ["Just for tonight"], spoiled: ["Find a sugar mom or dad"], spoil: ["Be a sugar mom or dad"] };
+  const MODES = { date: ["Dating"], tonight: ["Just for tonight"], three: ["Looking for two"], spoiled: ["Find a sugar mom or dad"], spoil: ["Be a sugar mom or dad"] };
   const WHERE = { near: ["Near me"], far: ["In another country"], any: ["Anywhere"] };
   const TONIGHT = ["No small talk about jobs, please. I have good wine and a free evening.", "Not looking for forever. Looking for tonight.", "In town for one night. Hotel bed's enormous. It's a waste, really.", "Kind, clean, and gone by breakfast. Unless you cook.", "Swipe right if you laugh in bed.", "Bad at relationships. Very good at Saturdays.", "My flatmate's away. Just saying.", "I want someone to kiss me like the train's leaving."];
   /* two quick messages, then somebody picks an address. Both of you are here for the same thing, and either can still say no. */
@@ -175,7 +175,7 @@
       body.replaceChildren(BL.el("p", "bl-hint", BL.text("Make your profile. Everyone here is over 18.")));
       const face = BL.el("div", "bl-photo"); face.append(npcFace(state.look, PG(), state.age, "happy", "bl-bigface")); body.append(face, line);
       chips("What do you want to do here?", MODES, "mode");
-      const poor = BL.el("p", "bl-hint"), hint = () => (poor.textContent = a.mode === "spoil" ? BL.text(BL.sugar.canSpoil() ? "You pay an allowance and choose the rules together." : "You need more money to spoil somebody.") : a.mode === "tonight" ? BL.text("Two messages, one night, no strings.") : "");
+      const poor = BL.el("p", "bl-hint"), hint = () => (poor.textContent = a.mode === "spoil" ? BL.text(BL.sugar.canSpoil() ? "You pay an allowance and choose the rules together." : "You need more money to spoil somebody.") : a.mode === "three" ? BL.text("Couples, friends, or two of your matches at once. No limit.") : a.mode === "tonight" ? BL.text("Two messages, one night, no strings.") : "");
       body.append(poor); hint();
       chips("What are you looking for?", GOALS, "goal");
       chips("Where should they live?", WHERE, "where");
@@ -194,6 +194,7 @@
     const feed = () => {
       const a = db();
       body.replaceChildren(tabs("find"));
+      if (D.mode() === "three" && BL.flutter3) return BL.flutter3.feed(body, tabs("find"));
       if (a.n >= YEAR) return body.append(BL.el("p", "bl-hint big", BL.text("That's everyone near you. New people join every year.")));
       const ob = a.now && loverAge(a.now) >= 18 ? a.now : (a.now = D.make().obj), p = M.entry(ob), x = ob.blApp;
       const c = BL.el("div", "bl-profile"), pic = BL.el("div", "bl-photo");
@@ -222,6 +223,7 @@
     const list = () => {
       const a = db(), box = BL.el("div", "bl-threads");
       body.replaceChildren(tabs("list"), box);
+      { const two = a.list.filter((ob) => loverAge(ob) >= 18 && ob.blApp && !ob.blApp.gone && ob.blApp.kind === "real" && !ob.livesIn); if (two.length >= 2 && BL.flutter3) body.append(btn("Put two of them in one chat", "bl-go", () => { sheet.root.remove(); BL.flutter3.pairUp(two.map((ob) => M.entry(ob))); }, "pair")); }
       if (!a.list.length) box.append(BL.el("p", "bl-empty", BL.text("No matches yet.")));
       a.list.filter((ob) => loverAge(ob) >= 18).forEach((ob) => { const p = M.entry(ob), b = BL.el("button"); b.type = "button"; const last = ob.blApp.chat[ob.blApp.chat.length - 1]; b.append(BL.el("b", "", `${ob.first}, ${p.age}`), BL.el("span", "", ob.blApp.gone ? BL.text("Seen") : last ? last[1] : BL.text("Say hello"))); b.onclick = () => chat(p); box.append(b); });
     };

@@ -124,8 +124,10 @@
       if (p.body) return;
       try {
         const face = npcFace(p.look, p.g || "m", age, m, "bl-face");
-        const old = body.querySelector(".bl-face");
+        const old = body.querySelector(".bl-face:not(.bl-headwear)");
         old ? old.replaceWith(face) : body.append(face);
+        /* sunglasses and hats sit on top of the face and move with it */
+        if (!old && drawnUp && worn.extra && age >= 13) ["shades", "hat"].filter((k) => worn.extra.includes(k)).forEach((k) => { const s = BL.el("span", "bl-face bl-headwear"); s.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${k === "shades" ? '<path d="M24 47h22q3 0 2 5q-2 11-12 11t-12-9zM54 47h22l0 7q-2 9-12 9t-12-11q-1-5 2-5z" fill="#15151c" stroke="#e2b93c" stroke-width="1.6"/><path d="M46 49q4-3 8 0M24 49l-7-2M76 49l7-2" fill="none" stroke="#e2b93c" stroke-width="2"/><path d="M28 50l7 0-6 7zM58 50l7 0-6 7z" fill="#fff" opacity=".35"/>' : '<path d="M8 27q42 15 84 0q3 4-3 7q-39 14-78 0q-6-3-3-7z" fill="#1d1b26" stroke="#0a0910" stroke-width="1.4"/><path d="M24 29q2-24 12-25q14 5 28 0q10 1 12 25q-26 9-52 0z" fill="#2b2838" stroke="#0a0910" stroke-width="1.4"/><path d="M24 24q26 9 52 0v6q-26 9-52 0z" fill="#e0357f"/>'}</svg>`; body.append(s); });
       } catch (e) { console.warn("[bl] face", e); }
     };
     /* plays a gesture once, or keeps it with ms = 0 */

@@ -54,10 +54,10 @@
   let drawn = "";
   const refresh = () => {
     if (typeof state === "undefined" || !state.look) return;
-    const key = BL.roomKey(state);
-    if (room.dataset.room !== key) {
-      room.dataset.room = key;
-      art.src = `bl/room-${key}.webp`;
+    const key = BL.roomKey(state), own = (BL.landRoom && BL.landRoom(key)) || "";
+    if (room.dataset.room !== key || room.dataset.land !== own) {
+      room.dataset.room = key; room.dataset.land = own;
+      art.src = own ? `bl/scene-${own}.webp` : `bl/room-${key}.webp`;
     }
     const outfit = BL.plainOutfit(state.wardrobe);
     const mood = state.stats.Happiness < 30 ? "sad" : "happy";

@@ -83,6 +83,7 @@
   T.actor = (p, wear, mood) => BL.figure({ look: p.obj.look, g: p.g, age: p.age, seed: p.name, setting: wear || "street", mood: mood || "happy", ...(wear === "wedding" ? { outfit: wed(p.g, p.name, p.age) } : {}) });
   T.me = (wear, age = state.age) => BL.figure({ look: state.look, g: PG(), age, seed: state.lifeId, setting: wear || "street", ...(wear && wear !== "street" ? { outfit: wear === "wedding" ? wed(PG(), state.lifeId, state.age) : { look: wear } } : {}) });
   T.stage = (body, bg, people = [], wear, mood, mine) => {
+    if (BL.landBg) bg = BL.landBg(bg);
     const st = BL.el("div", `bl-roomview${people.length > 2 ? " many" : people.length === 2 ? " three" : ""}`), me = T.me(mine || wear);
     st.style.backgroundImage = `url(bl/scene-${bg}.webp)`; BL.light(st, bg); st.append(me);
     const figs = people.map((p) => { const w = BL.el("div", "bl-pupil"), f = T.actor(p, wear, mood); w.append(f, BL.el("b", "", p.obj.first)); st.append(w); return f; });

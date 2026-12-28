@@ -15,7 +15,7 @@ def test_words(page):
     assert r == []
 
 def test_the_street(page):
-    page.evaluate(SET); page.evaluate("BL.street.open()"); clean(page); assert page.locator("#blStory [data-story^=door-]").count() == 4
+    page.evaluate(SET); page.evaluate("BL.street.open()"); clean(page); assert page.locator("#blStory [data-story^=door-]").count() == 6
     for i in range(4):
         for act in ("visit", "help", "complain", "gossip", "flirt", "flirt", "flirt", "late", "late", "late", "movein"):
             page.evaluate("i=>{const d=BL.street.data();d.left=9;const h=d.list[i];BL.romance.model(BL.story.person(h.o)).spark=80;BL.street.door(i)}", i); clean(page)

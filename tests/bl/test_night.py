@@ -31,17 +31,17 @@ def test_hundreds_of_nights(life):
     assert all(life.evaluate("b=>Promise.all(b.map(x=>fetch('bl/scene-'+x+'.webp').then(r=>r.ok)))", r["bgs"]))
     assert life.errors == []
 
-def test_three_nights_a_year_and_eighteen(life):
+def test_as_often_as_you_like_and_eighteen(life):
     life.evaluate("async()=>{for(let i=0;i<5;i++)await BL.night.go('club','casual',null)}")
-    assert life.evaluate("[BL.night.left(),state.blNight.n]") == [0, 3]
+    assert life.evaluate("state.blNight.n") == 5
     life.evaluate("state.age=17;openNightlife()"); assert life.locator("#blNight").count() == 0 and "18" in life.evaluate("notes.at(-1)[1]")
     assert life.evaluate("[BL.app.can(),BL.sugar.open()]") == [False, False]
 
 def test_a_real_night_on_screen(make_page):
     pg = make_page(390, 844); pg.evaluate(SET); pg.evaluate("localStorage.removeItem('biggerlife-scenes-off');BL.cinema.queue=()=>{}")
-    pg.evaluate("openNightlife()"); pg.wait_for_timeout(300)
+    pg.evaluate("BL.night.leave=null;openNightlife()"); pg.wait_for_timeout(300)
     assert pg.locator("#blNight .bl-venues button").count() == 4
-    pg.click("[data-key=rooftop]"); pg.click("[data-friend^='friend:']"); pg.click("#blNight .bl-go"); pg.wait_for_timeout(1200)
+    pg.click("[data-key=rooftop]"); pg.click("[data-wear=vip]"); pg.click("[data-friend^='friend:']"); pg.click("#blNight .bl-go"); pg.wait_for_timeout(1200)
     for _ in range(12):
         if pg.locator(".bl-choices button").count(): break
         pg.evaluate("document.getElementById('blCinema').click()"); pg.wait_for_timeout(250)
@@ -64,9 +64,9 @@ def test_shifts(life):
 
 def test_strangers_have_their_own_words(life):
     r = life.evaluate("""()=>{const W=BL.meet.WHO;const all=Object.values(W).flatMap(w=>[w.bio,w.hello,...Object.values(w.hit),w.home[1],w.room,w.morning,w.later]);
-      const bg=new Set();for(let i=0;i<30;i++){const p=BL.meet.make();const s=BL.love.scene(p,{place:'theirs',touches:[],outfit:'casual',safe:true});if(!s.beats.some(b=>b.say===W[p.obj.blWho].home[1]))return 'no home line '+p.obj.blWho;s.beats.forEach(b=>b.bg&&bg.add(b.bg));if(p.age<18)return 'minor'}
+      const bg=new Set();for(let i=0;i<90;i++){const p=BL.meet.make();const s=BL.love.scene(p,{place:'theirs',touches:[],outfit:'casual',safe:true});if(!s.beats.some(b=>b.say===W[p.obj.blWho].home[1]))return 'no home line '+p.obj.blWho;s.beats.forEach(b=>b.bg&&bg.add(b.bg));if(p.age<18)return 'minor'}
       return [Object.keys(W).length,all.length,new Set(all).size,bg.size>=6]}""")
-    assert r[0] == 17 and r[1] == r[2] and r[3], r
+    assert r[0] == 20 and r[1] == r[2] and r[3], r
 
 def test_a_fling_comes_back(life):
     r = life.evaluate("""()=>{const out=[];for(const k of Object.keys(BL.meet.AGAIN)){const n=cards.length;for(let c=0;c<3;c++){const p=BL.meet.make();state.lovers=c%2?[]:state.lovers;BL.meet.AGAIN[k].go(p);const ch=cards.at(-1).choices;ch[c%ch.length][1]()}out.push(cards.length-n)}return out}""")
