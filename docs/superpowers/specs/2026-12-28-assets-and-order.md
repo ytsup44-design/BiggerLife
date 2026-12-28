@@ -18,3 +18,21 @@ Biggest complaint: names do not fit the country and region (lux did this perfect
 ## Looks: more hairstyles, highlights/two colors, glasses/jewelry/tattoos (not makeup).
 ## Babies: checkups/cravings/names, twins/surprises, look like both parents, inherited talents.
 ## Countries: local homes/streets, food/holidays/weddings, school/work rules, passports/citizenship.
+## 28 Dec 10:25: ideas for love sent (1 eye contact, 2 heartbeat bar, 3 finish the sentence, 4 dance floor, 5 learn their type, 6 flirting style, 7 The Bet, 8 enemies to lovers, 9 two at once, 10 fake dating, 11 forbidden one, 12 long distance, 13 crew/detective love, 14 one that got away, 15 kinds of kisses, 16 your song/table/joke, 17 jealousy you can use, 18 morning after, 19 love letters, 20 reputation). Waiting for the numbers they want.
+## 28 Dec 10:28: love numbers wanted: 2, 7, 8, 9, 10, 11, 12, 14, 18, 19, 20. During Make Love the lines should differ almost every time by who it is: job (professor, adult star, celebrity...) and country. Hotter. Swearing in dialogue in the whole game (rating 21+). Asked for questions.
+## 28 Dec 11:15 answers (love, 21+)
+Order: Make Love + swearing first, then the love stories (enemies to lovers first), Assets after.
+- Make Love: very hot dirty talk, then a cut (I said: no graphic description of sex). Depends on job, country, both ages, how long together, what you did last time (NOT last fight/secret). Kinds: professor (never your own teacher), doctor, lawyer; adult star, dancer, model; singer, actor, athlete, royalty; criminal, cop, soldier, bodyguard. Choose: who's in charge, fast/slow/teasing, what you whisper, where (wall, shower, kitchen, car).
+- Swearing: natural when it fits, all words incl. fuck, swearing in their own language, ALWAYS ON (no switch). Children and teens never swear.
+- Heartbeat: live pulse, secret weak spot each, your own pulse too (NOT "too fast ruins it").
+- The Bet: money or thing at stake, they find out, you really fall, can bet on a friend too.
+- Enemies: work rival, neighbor from hell, old school enemy grown up, ex's new partner. FIRST.
+- Two at once: choose one / they meet / they leave you together / all three agree.
+- Fake dating: family wedding, boss or visa, jealous ex, cameras with a star.
+- Forbidden: best friend's ex, rival's sibling, somebody married, partner's best friend. Real consequences, fixable.
+- Distance: late calls + hot messages, airports, temptation, one gives something up.
+- Got away: stop the wedding, one last night, let go and it hurts, back years later.
+- Morning after: stay/breakfast/round two, sneak out and get caught, awkward and funny, feelings nobody planned.
+- Letters: build line by line, dirty too, they keep and find them again (NOT wrong person).
+- Reputation: new people heard of you, heartbreaker/romantic/player/mystery, exes warn others (NOT changes who wants you).
+- Big stories start now and then, and you can look for them.
