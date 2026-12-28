@@ -15,11 +15,11 @@ def test_ages(page):
 def test_every_object_opens_something(page):
     page.evaluate(SET); go(page); ids = page.evaluate("[...document.querySelectorAll('.bd-item:not(.off)')].map(e=>e.dataset.bd)"); assert len(ids) >= 28; dead = []
     for i in ids + ["network"]:
-        go(page); before = page.evaluate("document.body.innerText.length+sTitle.textContent")
+        go(page); page.evaluate("()=>{window.__n=0;window.notice=()=>{__n++}}"); before = page.evaluate("document.body.innerText.length+sTitle.textContent")
         if i == "network": page.click("[data-bd=network]")
         else:
             page.evaluate("i=>document.querySelector(`.bd-item[data-bd=${i}]`).click()", i); assert page.locator(".bd-card h3").count() == 1; page.click("[data-bd=go]")
-        page.wait_for_timeout(350); ok = page.evaluate("()=>!!document.querySelector('.bd-sheet,.notice-wrap')||sTitle.textContent!=='CRIME'||[...document.querySelectorAll('.open')].some(e=>e.id!=='screen')||[...document.body.querySelectorAll('*')].some(e=>getComputedStyle(e).position==='fixed'&&e.offsetHeight>400&&!e.contains(screen)&&!screen.contains(e))")
+        page.wait_for_timeout(350); ok = page.evaluate("()=>!!document.querySelector('.bd-sheet,.notice-wrap,#cpPage')||window.__n||sTitle.textContent!=='CRIME'||[...document.querySelectorAll('.open')].some(e=>e.id!=='screen')||[...document.body.querySelectorAll('*')].some(e=>getComputedStyle(e).position==='fixed'&&e.offsetHeight>400&&!e.contains(screen)&&!screen.contains(e))")
         if not ok: dead.append(i)
         page.evaluate("()=>{BL.alley.leave()}")
     assert dead == [], dead

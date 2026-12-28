@@ -1388,7 +1388,7 @@
         });
       }
       function kidnapCard() {
-        const e = victims()
+        const e = victims().filter((v) => v.age >= 18)
           .filter((e) => e.age >= 1)
           .slice(0, 8);
         crimePickCard({
@@ -1514,7 +1514,7 @@
         ["shrooms", 25, 160],
       ];
       function drugsCard() {
-        const e = victims()
+        const e = victims().filter((v) => v.age >= 18)
           .filter((e) => e.age >= 13)
           .slice(0, 8);
         crimePickCard({
@@ -2104,7 +2104,7 @@
             ],
           });
         }
-        const s = victims().slice(0, 6);
+        const s = victims().filter((v) => v.age >= 18).slice(0, 6);
         return s.length
           ? "murder" === e
             ? murderCard(s)
