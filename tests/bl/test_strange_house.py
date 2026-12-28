@@ -22,3 +22,8 @@ def test_vampire_from_town_and_for_old_vampires(page):
 def test_every_new_row_has_a_real_place(page):
     assert page.evaluate("Object.entries(BL_TOWN.ACTS).filter(([k,v])=>!BL_TOWN.PLACES[v])") == []
     assert page.evaluate("(BL.townRows||[]).filter(r=>!BL_TOWN.ACTS[r[0]]).map(r=>r[0])") == []
+
+
+def test_a_question_lies_on_top_of_an_open_page(page):
+    page.evaluate(LIFE, [30, 75, 60]); page.evaluate("BL.story.page('x',null)")
+    assert page.evaluate("()=>{const w=document.getElementById('evWrap');w.classList.add('open');const z=+getComputedStyle(w).zIndex;w.classList.remove('open');return z>+getComputedStyle(document.getElementById('blStory')).zIndex}")
