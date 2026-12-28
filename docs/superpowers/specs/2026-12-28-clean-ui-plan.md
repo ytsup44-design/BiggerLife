@@ -11,3 +11,7 @@ Bug: Cheats > Any story > "Theme park, festival, sharks" opens an empty page.
 4. One place for each thing: merge doubles, nothing removed. Town list in clear groups with search.
 5. People, person card, Work: same rows and tabs; Family Tree as a normal button.
 6. Every size: small phone, iPhone, iPad, computer; text size setting; safe areas; tap size 44px. Before and after pictures, each step pushed by itself.
+
+## Changed by the person, 28 Dec
+Not "new pages against old pages": the pages are too plain. They want ART: every control a real object in a small world, a character with a personality, things that move, like the New life screen in their video (stork post office). Own designs, never a copy of that screen.
+First page in this style: The Back Door (crime). Rules for the next ones: one place per page, one host, objects instead of rows, a paper card instead of a pop-up, wooden beam with brass plate between parts, Oleo Script for signs.

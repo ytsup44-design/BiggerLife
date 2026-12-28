@@ -20,7 +20,7 @@ export let into = null; export const setInto = (g) => (into = g);
 const add = (geo, m, x, y, z, o = {}) => {
   const mesh = new THREE.Mesh(geo, m); mesh.position.set(x, y, z); if (o.rx || o.ry || o.rz) mesh.rotation.set(o.rx || 0, o.ry || 0, o.rz || 0); if (o.s) mesh.scale.set(...(Array.isArray(o.s) ? o.s : [o.s, o.s, o.s]));
   mesh.castShadow = o.cast !== false && !(m.isMeshBasicMaterial); mesh.receiveShadow = o.receive !== false; (into || S.scene).add(mesh);
-  if (o.line !== 0 && !m.transparent && !m.isMeshBasicMaterial) { const l = new THREE.Mesh(geo, outMat(m.userData.base || "#555555", o.line || 0.011)); l.castShadow = l.receiveShadow = false; mesh.add(l); }
+  if (o.line !== 0 && !m.transparent && !m.isMeshBasicMaterial) { const l = new THREE.Mesh(geo, outMat(o.lc || m.userData.base || "#555555", o.line || 0.011)); l.castShadow = l.receiveShadow = false; mesh.add(l); }
   return mesh;
 };
 export const group = (x, y, z, ry = 0, fn, s = 1) => { const g = new THREE.Group(), was = into; g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(s); (was || S.scene).add(g); into = g; fn(g); into = was; return g; };

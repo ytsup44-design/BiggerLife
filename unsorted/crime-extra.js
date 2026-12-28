@@ -190,7 +190,7 @@
     { t: "King of the street", stake: 90000, tough: 3 },
   ];
   const bestCar = () => (Array.isArray(state.cars) ? state.cars.slice().sort((a, b) => (b.cond || 0) - (a.cond || 0))[0] : null);
-  const carName = (c) => `${c.make || ""} ${c.model || ""}`.trim() || "your car";
+  const carName = (c) => `${c.make || ""} ${c.model || ""}`.trim() || "car";
   const carPower = (c) => {
     let tn = "";
     try {
