@@ -168,7 +168,7 @@
       a.mode ||= "date"; a.where ||= "near"; a.from ||= "";
       const chips = (title, set, key) => {
         const box = BL.el("div", "bl-chips");
-        Object.entries(set).forEach(([k, v]) => { const b = btn(v[0], a[key] === k ? "on" : "", () => { a[key] = k; box.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); if (key === "mode") { ready(); hint(); } else { bio(); ready(); } }, `${key}-${k}`); box.append(b); });
+        Object.entries(set).forEach(([k, v]) => { const b = btn(v[0], a[key] === k ? "on" : "", () => { a[key] = k; box.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); if (key === "mode") { ready(); hint(); D.drawAges && D.drawAges(); } else { bio(); ready(); } }, `${key}-${k}`); box.append(b); });
         body.append(BL.el("h3", "", BL.text(title)), box);
       };
       const line = BL.el("p", "bl-mybio"), bio = () => (line.textContent = [a.goal && BL.text(GOALS[a.goal][1]), a.line && BL.text(LINES[a.line][1])].filter(Boolean).join(". "));
@@ -178,6 +178,7 @@
       const poor = BL.el("p", "bl-hint"), hint = () => (poor.textContent = a.mode === "spoil" ? BL.text(BL.sugar.canSpoil() ? "You pay an allowance and choose the rules together." : "You need more money to spoil somebody.") : a.mode === "three" ? BL.text("Couples, friends, or two of your matches at once. No limit.") : a.mode === "tonight" ? BL.text("Two messages, one night, no strings.") : "");
       body.append(poor); hint();
       chips("What are you looking for?", GOALS, "goal");
+      const ages = BL.el("div"), drawAges = () => { if (BL.ages) ages.replaceChildren(BL.ages.row(a.mode === "spoil" || a.mode === "spoiled" ? a.mode : "date")); }; body.append(BL.el("h3", "", BL.text("How old should they be?")), ages); drawAges(); BL.app.drawAges = drawAges;
       chips("Where should they live?", WHERE, "where");
       const pick = BL.el("select", "bl-select"), any = BL.el("option", "", BL.text("Any nationality"));
       any.value = "";

@@ -3,7 +3,7 @@
 (() => {
   "use strict";
   const BL = window.BL, T = BL && BL.story, X = BL && BL.play; if (!T || !X || !X.film || !BL.cinema) return;
-  const el = BL.el, M = (BL.moment = {}), art = (n) => `bl/scene-${n}.webp`; let last = "";
+  const el = BL.el, M = (BL.moment ||= {}), art = (n) => `bl/scene-${n}.webp`; let last = "";
   const first = (t) => { const m = String(t || "").match(/^.{18,150}?[.!?]["”]?(?=\s|$)/); return m ? m[0] : ""; };
   /* people(pic, folk): they stand in the picture, so the camera moves with them */
   M.people = (pic, folk) => folk.forEach(([f, x]) => { const s = el("div", "fm"); s.style.left = `${x}%`; s.append(f); pic.append(s); });

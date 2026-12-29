@@ -4,7 +4,7 @@
   "use strict";
   const BL = window.BL, T = BL && BL.story, S = BL && BL.social; if (!T || !T.arc) return;
   const L = (BL.tales = {}), roll = T.roll, D = (BL.TALES = {}), name = (o) => `${o.first} ${o.last}`;
-  const friend = () => T.roll(BL.people.list().filter((p) => p.kind === "friend" && p.age >= 18 && Math.abs(p.age - state.age) <= 15).concat([null]).filter((p, i, l) => p || l.length === 1));
+  const friend = () => T.roll(BL.people.list().filter((p) => p.kind === "friend" && p.age >= 18 && Math.abs(p.age - BL.myAge()) <= 15).concat([null]).filter((p, i, l) => p || l.length === 1));
   const wed = () => state.lovers.some((l) => l.married), one = () => T.partner(), fresh = (e = {}) => { const p = T.make({ ages: [Math.max(18, state.age - 5), Math.max(20, state.age + 5)], ...e }); return p; };
   /* you may look for trouble when you're with somebody, too. It just isn't free: every step is a secret, and at the end there are two people */
   L.ok = (a, p, none) => { const w = one(); if (!w || w.obj === p.obj) return !wed(); if (L.sly || a.sly) { a.sly = 1; S.cheat(p); return true; } return none ? false : !wed(); };

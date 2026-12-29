@@ -25,7 +25,7 @@
   };
   const P = (o) => T.person(o), adultMe = () => T.free();
   /* may there be anything? both grown up, both attracted, within reason */
-  N.may = (p) => adultMe() && p.age >= 18 && S.romantic({ ...p, kind: "new" }) && p.g !== PG() && p.obj.blNb !== "nosy" && Math.abs(p.age - state.age) <= 20;
+  N.may = (p) => adultMe() && p.age >= 18 && S.romantic({ ...p, kind: "new" }) && p.g !== PG() && p.obj.blNb !== "nosy" && Math.abs(p.age - BL.myAge()) <= 20;
   T.fx.gos = (n) => { const d = state.blStreet; if (d) d.gos = T.cl((d.gos || 0) + n); return [n > 0 ? "Gossip" : "Less gossip", -n]; };
 
   D.TALK = {
@@ -181,7 +181,7 @@
   };
   F.entry = (k) => ({ obj: k, kind: "new", key: `kin:${k.role}`, i: 0, age: state.age + k.ageOffset, g: k.g, name: `${k.first} ${k.last}`, rel: k.rel, tag: "" });
   const FLIRTY = ["sister", "brother", "cousin", "aunt", "uncle"];
-  F.may = (q) => adultMe() && q.age >= 18 && q.g === other() && FLIRTY.includes(q.obj.role) && Math.abs(q.age - state.age) <= 26;
+  F.may = (q) => adultMe() && q.age >= 18 && q.g === other() && FLIRTY.includes(q.obj.role) && Math.abs(q.age - BL.myAge()) <= 26;
   D.KIN = [
     ["livingroom", "Sunday at your partner's family. {n} is passing you the potatoes, and doesn't let go of the bowl. \"You're wasted on this table,\" says {n}, only to you. Four people are talking about a garage.", [["Take the bowl. Smile at the bowl", "", "It's a warm bowl. You carry that smile about with you until Thursday.", "spk+8 rel+4"], ["\"And you're trouble\"", "~tease.6", "\"I'm the FUN one,\" says {n}. \"Ask anybody. No, don't ask anybody.\"", "spk+11 rel+4", "\"What was that, dear?\" says the other end of the table.", "spk+4 hap-2"], ["Pass it straight on to {a}", "", "{a} squeezes your knee, and takes four potatoes. {n} raises a glass at you. Point taken.", "tru+4 clean+1"]]],
     ["garden", "The family party. You've gone out for air. {n} has gone out for air. It's a small garden, for that much air. \"{a} doesn't deserve you,\" says {n}. \"I've thought so since the first day. I've tried to stop.\"", [["\"Try harder\"", "~honest.6", "\"I have,\" says {n}. \"Look at me. This is me trying, damn it.\"", "spk+12 tru+3", "\"Right,\" says {n}. \"Yes. God. Sorry.\" The door bangs. You're left with all that air.", "spk+2 tru+5 clean+1"], ["Say nothing. Don't go in, either", "", "You stand there until the music changes. Your hands are next to each other on the wall. A letter wouldn't fit between them.", "spk+15"], ["\"I love {a}\"", "", "\"I know,\" says {n}. \"So do I. That's what makes me such a shit.\"", "tru+7 spk+3 clean+1"]]],

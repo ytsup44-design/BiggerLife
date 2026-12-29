@@ -20,7 +20,7 @@
   P.kinRole = (p) => `${p.of.obj.first}${tx("'s")} ${tx(ROLE[p.obj.role] || "relative")}${p.ex ? ` (${tx("your ex")})` : ""}`;
   const tie0 = P.tie; P.tie = (p) => (p.kind === "inlaw" ? [tx(ROLE[p.obj.role] || "relative").replace(/^\w/, (c) => c.toUpperCase()).replace("Divorced ", "").replace(/^(Brother|Sister)'s ex.*/, "Ex of the family"), "kin"] : tie0(p));
   /* grown-ups, not the parents, not too far apart */
-  const may0 = F.may; F.may = (q) => { const r = q.obj.role; if (["mother", "father", "grandmother", "grandfather", "niece", "nephew"].includes(r)) return false; return may0(q) || (T.free() && q.age >= 18 && q.g === other() && ["cousin2", "aunt2", "uncle2"].includes(r) && Math.abs(q.age - state.age) <= 26); };
+  const may0 = F.may; F.may = (q) => { const r = q.obj.role; if (["mother", "father", "grandmother", "grandfather", "niece", "nephew"].includes(r)) return false; return may0(q) || (T.free() && q.age >= 18 && q.g === other() && ["cousin2", "aunt2", "uncle2"].includes(r) && Math.abs(q.age - BL.myAge()) <= 26); };
 
   /* ================= what they tell you about your partner ================= */
   const LIKE = () => R.NAMES || {};

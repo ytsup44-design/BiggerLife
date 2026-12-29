@@ -7,7 +7,7 @@
   const db = () => (state.bl3 ||= { n: 0 }), nm = (p) => p.obj.first, live = () => T.free() && !R.old(), same = (a, b) => a && b && a.obj === b.obj;
   const FAMILY = (p) => p.kind === "fam" || p.kind === "inlaw" || p.kind === "parent" || p.obj.blCousin || p.obj.kindWas === "cousin" || /^kin:/.test(p.key || "") || (state.family || []).includes(p.obj);
   const kinOf = (p, w) => !!(w && ((w.obj.blKin || []).some((k) => `${k.first} ${k.last}` === p.name) || (w.obj.last && w.obj.last === p.obj.last)));
-  H.may = (p) => !!p && p.age >= 18 && state.age >= 18 && !p.obj.dead && !p.obj.jail && !FAMILY(p) && !p.obj.blNo3 && Math.abs(p.age - state.age) <= 32;
+  H.may = (p) => !!p && p.age >= 18 && state.age >= 18 && !p.obj.dead && !p.obj.jail && !FAMILY(p) && !p.obj.blNo3 && Math.abs(p.age - BL.myAge()) <= 32;
   const mk = (g, d = 6) => T.make({ g: g || (PG() === "f" ? "m" : "f"), ages: [Math.max(18, state.age - d), Math.max(21, state.age + d)] });
   const fill = (t, a, b) => String(t).split("{a}").join(nm(a)).split("{b}").join(nm(b));
   const fillC = (c, a, b) => c.map((x) => (typeof x === "string" ? fill(x, a, b) : x));

@@ -111,7 +111,7 @@
   };
 
   /* ---- somebody in your home: talk, flirt, or more ---- */
-  H.canFlirt = (p) => state.age >= 18 && p.age >= 18 && F.can(p) && Math.abs(p.age - state.age) <= 25;
+  H.canFlirt = (p) => state.age >= 18 && p.age >= 18 && F.can(p) && Math.abs(p.age - BL.myAge()) <= 25;
   H.with = (p0, home) => {
     const p = { ...T.person(p0.obj), role: p0.role }, r = p.role, x = (p.obj.blHome2 ||= {}), again = () => (H.folk().some((q) => q.obj === p.obj) ? H.with(p, home) : home()), room = H.whereIs(p) || "living", b = T.page(p.obj.first, home), m = R.model(p), ok = H.canFlirt(p);
     T.stage(b, H.bg(room), [p]); b.append(el("p", "bl-hint", T.fill(ok && m.spark >= 60 ? "{n} is pretending to do something. {n} has been pretending since you came in." : ok && m.spark >= 25 ? "{n} looks up a bit too fast. {n} smiles a bit too long." : p.obj.rel >= 60 ? "{n} is glad it's you." : "{n} nods at you.", p)));

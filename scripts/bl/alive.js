@@ -71,7 +71,7 @@
 
   /* ================= they turn up, and they start it ================= */
   let go = 0; T.fx.algo = (n) => { go = n; return null; }; T.fx.alcheat = (n, p) => { if (p) { R.model(p).kissed = true; S.cheat(p, n > 1); } return T.partner() ? [tx("A secret"), -1] : [tx("A kiss"), 1]; };
-  const flirty = () => { if (!T.free()) return []; const w = T.partner(); return [...BL.people.list().filter((p) => p.kind === "friend" || p.kind === "ex"), ...BL.people.work().filter((p) => p.post === "coworker"), ...(BL.people.kin ? BL.people.kin() : [])].filter((p) => S.romantic(p) && S.attracted(p) && T.near(p) && (p.obj.rel || 0) >= 42 && !(w && w.name === p.name) && Math.abs(p.age - state.age) <= 24 && !p.obj.blCousin && !(p.obj.blNoFl > state.age)); };
+  const flirty = () => { if (!T.free()) return []; const w = T.partner(); return [...BL.people.list().filter((p) => p.kind === "friend" || p.kind === "ex"), ...BL.people.work().filter((p) => p.post === "coworker"), ...(BL.people.kin ? BL.people.kin() : [])].filter((p) => S.romantic(p) && S.attracted(p) && T.near(p) && (p.obj.rel || 0) >= 42 && !(w && w.name === p.name) && Math.abs(p.age - BL.myAge()) <= 24 && !p.obj.blCousin && !(p.obj.blNoFl > state.age)); };
   const pals = () => BL.people.list().filter((p) => ((p.kind === "friend") || (p.kind === "fam" && p.obj.kind === "sibling")) && p.age >= 18 && T.near(p) && (p.obj.rel || 0) >= 35);
   const W = (p) => { const w = T.partner(); return w && w.name !== p.name ? w : null; };
   const FL = [

@@ -51,7 +51,7 @@
   W.role = (p) => { const r = W.data().roles; return Object.keys(r).find((k) => r[k] === p.name) || "mate"; };
   W.who = (k) => { const l = W.people(); if (/^boss/.test(k)) return W.boss(); const team = l.filter((p) => p.post === "coworker"); return k === "mate" ? roll(team) || null : team.find((p) => W.role(p) === k) || roll(team) || null; };
   /* somebody here you could fall for: both grown up, and it could happen */
-  W.crushable = (p) => !!p && p.age >= 18 && state.age >= 18 && S.romantic(p) && S.attracted(p) && Math.abs(p.age - state.age) <= 22 && !(p.obj.blNo);
+  W.crushable = (p) => !!p && p.age >= 18 && state.age >= 18 && S.romantic(p) && S.attracted(p) && Math.abs(p.age - BL.myAge()) <= 22 && !(p.obj.blNo);
   W.crush = () => { const l = W.people().filter((p) => p.post === "coworker" && W.crushable(p)); return l.sort((a, b) => (BL.romance.model(b).spark + b.rel / 3) - (BL.romance.model(a).spark + a.rel / 3))[0] || null; };
 
   /* ---- effects and odds that only exist at work ---- */
