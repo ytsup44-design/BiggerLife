@@ -61,8 +61,8 @@ def test_a_whole_working_life(make_page):
     worked = 0
     for _ in range(44):
         a = pg.evaluate("state.age")
-        for _ in range(130):
-            pg.evaluate("Object.assign(state.stats,{Health:95,Happiness:80});state.money=Math.max(state.money,20000);state.prison=null;state.jail=null;if(document.querySelector('#blStory.work'))BL.story.close()"); pg.evaluate(STEP)
+        for k in range(130):
+            pg.evaluate("Object.assign(state.stats,{Health:95,Happiness:80});state.money=Math.max(state.money,20000);state.prison=null;state.jail=null;if(document.querySelector('#blStory.work'))BL.story.close()"); pg.evaluate(STEP if k % 25 else 'BL.story.close()')   # menus can lead round in circles
             if not pg.evaluate("BL.busy()||popupQueue.length"): pg.evaluate("document.getElementById('ageBtn').click()")
             if pg.evaluate("state.age") > a or pg.evaluate("!!state.dead"): break
             pg.wait_for_timeout(60)

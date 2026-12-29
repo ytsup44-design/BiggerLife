@@ -7,7 +7,7 @@ PREP = """()=>{state.spentAllAt=null;state.money=5000;const mk=(first,g,age,x)=>
  state.family=state.family.filter(f=>f.first!=='Bo');state.family.push(mk('Bo','m',state.age+2,{kind:'sibling'}));
  state.parents.forEach(p=>{p.rel=70;p.dead=false}); state.biz=[]; state.job=null; state.school=null}"""
 RESET = "()=>{delete state.blSeen;document.querySelectorAll('.notice-wrap').forEach(n=>n.remove());for(const i of ['screen','evWrap','jmWrap'])document.getElementById(i).classList.remove('open')}"
-STEP = """()=>{const c=document.getElementById('blCinema');
+STEP = """()=>{if(document.getElementById('blStory'))return BL.story.close();const c=document.getElementById('blCinema');
  if(c){(c.querySelector('.bl-choices button')||c).click();return}
  if(document.getElementById('evWrap').classList.contains('open')){const b=[...ev.querySelectorAll('.ev-btn,button')].at(-1);b?b.click():evWrap.classList.remove('open');return}
  const n=document.querySelector('.notice-wrap'); if(n){[...n.querySelectorAll('button')].at(-1)?.click(); n.isConnected&&n.remove()}}"""
@@ -36,7 +36,7 @@ def settle(pg, calm=2.2, limit=25):
     while time.time() < end and time.time() - last < calm:
         s = pg.evaluate(SCENE)
         if s and (not seen or seen[-1] != s): seen.append(s)
-        if s or pg.locator(".notice-wrap, #evWrap.open").count(): last = time.time(); pg.evaluate(STEP)
+        if s or pg.locator(".notice-wrap, #evWrap.open, #blStory").count(): last = time.time(); pg.evaluate(STEP)
         pg.wait_for_timeout(200)
     return seen
 
