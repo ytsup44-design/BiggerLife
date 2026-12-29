@@ -85,7 +85,7 @@
     const B = (key) => { let t = ""; const own = BL.voices && BL.voices.bed(p, key); if (own && (BL.voices.sure || !odd(own))) return R.fill(own, p); for (let i = 0; i < 12; i++) { t = R.pick(`bed.${key}`, BED(key) || []); if (!odd(t)) break; } return R.fill(t, p); };
     /* someone you met out there has a home and words of their own */
     const W = BL.meet && o.blWho ? BL.meet.lines(p, plan) : null;
-    const room = W && plan.place === "theirs" ? W.bg : place[3](), bed = !place[7];
+    const room = W && plan.place === "theirs" ? W.bg : place[3](), bed = !place[7] && !place[8];
     const wear = (OUTFITS[plan.outfit] || OUTFITS.casual)[1] || BL.plainOutfit(state.wardrobe);
     const me = { look: state.look, g: /^f/i.test(state.gender || "") ? "f" : "m", age: state.age, name: BL.text("You"), outfit: wear, seed: state.lifeId, x: 30 };
     const them = { look: o.look, g: p.g, age: p.age, name: o.first, seed: p.name, x: 70 };
@@ -128,7 +128,7 @@
     add({ ask: big ? "Your move." : "You...", reply: Object.entries(V.MOVES).map(([k, [label, tone]]) => ({ label, tone, run: () => { R.add(p, R.fits(p, tone) ? 5 : 2); R.tried(p, `move:${k}`); }, then: [tell(B(`${k}.do`), { hearts: 3 }), line(B(`${k}.say`), { act: "nod", face: glow, hearts: 3 })] })) });
 
     /* during: a moving blanket, hearts, and what they say */
-    const on = bed ? { under: true } : plan.place === "office" ? { bg: "door", hide: true } : { hide: true };
+    const on = bed ? { under: true } : plan.place === "office" ? { bg: "door", hide: true } : place[8] ? { hide: false, duo: "kiss" } : { hide: true };
     const during = (n, more = {}) => {
       const list = [];
       put(list, tell(bed ? B("narrate") : L(old ? "hint.old" : "hint.modern"), { ...on, hearts: 6, ...more }));

@@ -106,7 +106,7 @@
       if (!a || a.pajamas) return;
       a.pajamas = true;
       const color = PAJAMAS[(String(a.seed).length + i * 2) % PAJAMAS.length];
-      const f = BL.figure({ ...a.p, seed: a.seed, outfit: BL.clothes ? { look: "sleep" } : { top: { color }, bottom: { color } } });
+      const f = BL.figure({ ...a.p, seed: a.seed, outfit: a.p.bedOutfit ? a.p.bedOutfit : BL.clothes ? { look: "sleep" } : { top: { color }, bottom: { color } } });
       a.f.replaceWith(f);
       a.f = f;
     };
@@ -135,6 +135,8 @@
     };
     const set = (b) => {
       if (b.bg) { const to = `bl/scene-${land(b.bg)}.webp`; if (!far.src.endsWith(to)) { root.classList.remove("dip"); void root.offsetWidth; root.classList.add("dip"); } far.src = to; BL.light(world, b.bg); }
+      /* everybody changes clothes: one outfit for each person */
+      if (b.wear) actors.forEach((a, i) => { if (!a || !b.wear[i]) return; a.p = { ...a.p, outfit: b.wear[i] }; const f = BL.figure({ ...a.p, seed: a.seed }); a.f.replaceWith(f); a.f = f; });
       if (b.near) near.src = `bl/near-${b.near}.webp`;
       if (b.pose && b.pose !== pose) setPose(b.pose);
       if (b.swap) {
