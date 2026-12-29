@@ -12,7 +12,7 @@ def go(page, c=0):
 @pytest.mark.parametrize("c", [0, 1])
 def test_every_kind(page, c):
     page.evaluate(SET); page.evaluate("()=>{state.lovers=[];state.stats.Looks=90;BL.gold.open()}"); assert page.locator("#blStory [data-story^=join-]").count() == 2
-    page.click("#blStory [data-story=join-black]"); assert page.locator("#blStory [data-story^=find-]").count() == 16 and page.locator("#blStory .fb-card").count() == 1
+    page.click("#blStory [data-story=join-black]"); assert page.locator("#blStory [data-story^=find-]").count() == 17 and page.locator("#blStory .fb-card").count() == 1
     for k in page.evaluate("Object.keys(BL.gold.KIND)"):
         page.evaluate("k=>{state.lovers=[];BL.story.db().arcs.length=0;BL.gold.date(k,BL.gold.make(k))}", k); go(page, c)
     assert page.errors == []

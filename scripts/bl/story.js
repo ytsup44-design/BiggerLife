@@ -135,7 +135,7 @@
   /* ---- arcs and events ---- */
   const ARCS = (T.ARCS = {}), EVENTS = (T.EVENTS = []), LATER = (T.LATER = {});
   T.arc = (id, a) => (ARCS[id] = a);
-  T.event = (e) => EVENTS.push(e);
+  T.EVENTS = EVENTS; T.event = (e) => EVENTS.push(e);
   T.running = (id) => db().arcs.find((a) => a.id === id);
   T.fx.arc = (n) => { if (T.cur) T.cur.score = (T.cur.score || 0) + n; return n > 0 ? ["♥", n] : ["♡", n]; };
   T.begin = (id, o, more = {}) => { const a = { id, o, n: nameOf(o), step: 0, score: 0, next: state.age, ...more }; db().arcs.push(a); return a; };

@@ -47,7 +47,7 @@
   };
   D.make = () => {
     const x = Math.random(), kind = x < 0.7 ? "real" : x < 0.76 ? "bot" : x < 0.84 ? "married" : x < 0.91 ? "fake" : "ghost";
-    const set = db(), mode = D.mode(), sugar = ["spoil", "spoiled"].includes(mode) && BL.sugar;
+    const set = BL.world ? { ...db(), ...BL.world.draw() } : db(), mode = D.mode(), sugar = ["spoil", "spoiled"].includes(mode) && BL.sugar;
     const p0 = sugar ? BL.sugar.make(mode === "spoil" ? "me" : "them") : M.make(), ob = p0.obj;
     const away = set.where === "far" || (set.where === "any" && Math.random() < 0.5), codes = Object.keys(COUNTRIES).filter((c) => c !== state.country);
     if (BL.abroad) BL.abroad.from(ob, set.from || (away ? roll(codes) : ""), away && set.from !== state.country);
@@ -179,7 +179,8 @@
       body.append(poor); hint();
       chips("What are you looking for?", GOALS, "goal");
       const ages = BL.el("div"), drawAges = () => { if (BL.ages) ages.replaceChildren(BL.ages.row(a.mode === "spoil" || a.mode === "spoiled" ? a.mode : "date")); }; body.append(BL.el("h3", "", BL.text("How old should they be?")), ages); drawAges(); BL.app.drawAges = drawAges;
-      chips("Where should they live?", WHERE, "where");
+      if (BL.world) body.append(BL.world.row(() => {})); else chips("Where should they live?", WHERE, "where");
+      if (!BL.world) {
       const pick = BL.el("select", "bl-select"), any = BL.el("option", "", BL.text("Any nationality"));
       any.value = "";
       pick.setAttribute("aria-label", BL.text("Nationality"));
@@ -187,6 +188,7 @@
       pick.value = a.from;
       pick.onchange = () => { a.from = pick.value; };
       body.append(BL.el("h3", "", BL.text("Nationality")), pick);
+      }
       chips("How do you write?", LINES, "line");
       const go = btn("Start looking", "bl-go", () => { a.ready = true; a.now = null; feed(); }, "start");
       body.append(go); bio(); ready();

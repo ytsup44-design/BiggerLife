@@ -100,7 +100,7 @@
     /* children have bigger heads for their body, as in life */
     root.style.setProperty("--hw", stage !== "grown" ? 66 : BL.HEAD.width(age));
     root.style.setProperty("--chin", stage === "newborn" ? 140 : stage === "sitting" ? 132 : BL.HEAD.chin);
-    root.style.setProperty("--wide", stage === "grown" ? (0.95 + (h % 13) / 100).toFixed(2) : 1);
+    root.style.setProperty("--wide", stage === "grown" ? ({ slim: 0.9, sporty: 1.02, curvy: 1.13, big: 1.24 }[p.look && p.look.blBody] || 0.95 + (h % 13) / 100).toFixed(2) : 1);
     root.style.setProperty("--d", `-${h % 40 / 10}s`);
     const cloth = ["#a9cdf0", "#f3c1cf", "#f6e3a4", "#b9e0c6", "#d3c4ee"][h % 5];
     const inside = stage === "newborn" ? newborn(skin, cloth, id) : stage === "sitting" ? sitting(skin, cloth, id)
