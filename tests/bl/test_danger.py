@@ -38,4 +38,7 @@ def test_more_life(me):
         wife(me); me.evaluate("""i=>{state.blDanger=null;state.blCrime={n:{x:9}};const m=BL.DANGER.MORE.find(q=>q[0]===i);state.age=Math.max(m[1],i==='common'?12:40);if(m[2]==='kid'){const c=makeLover({g:'f',ages:[20,20],real:1});state.family.push({kind:'child',first:'Ida',last:'X',g:'f',rel:70,look:c.look,ageOffset:(m[8]+1)-state.age})}if(m[2]==='sibling')state.family.push({kind:'sibling',first:'Ole',last:'X',g:'m',rel:20,look:makeLover({g:'m',ages:[20,20],real:1}).look,ageOffset:1})}""", i)
         r = me.evaluate("i=>{const r=BL.danger.more(i);BL.story.close();return r}", i); ran += bool(r); walk(me, f"BL.danger.more('{i}')", 0)
         if not r: print("no", i)
-    assert ran >= 12; assert me.errors == []
+    assert ran >= 18; assert me.errors == []
+
+def test_a_foster_child_stays(me):
+    wife(me); n = me.evaluate("()=>{state.record=0;const n=state.family.length;BL.danger.foster();return [state.family.length-n,BL.people.list().filter(p=>p.obj.adopted&&p.age>=4&&p.age<=9).length]}"); assert n == [1, 1] and me.errors == []
