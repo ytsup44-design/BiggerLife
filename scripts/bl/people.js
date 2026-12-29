@@ -194,7 +194,9 @@
   const pairOf = (l) => { const out = [], ppl = l.filter((p) => p !== "me"), par = ppl.filter((p) => p.kind === "parent"), kin = (r) => ppl.find((p) => p.kind === "inlaw" && p.obj.role === r); if (par.length === 2 && !state.parentsDivorced && !par.some((p) => p.obj.divorced || p.obj.left)) out.push(par); if (kin("mother") && kin("father")) out.push([kin("mother"), kin("father")]); if (kin("grandmother") && kin("grandfather")) out.push([kin("grandmother"), kin("grandfather")]); if (BL.alive) BL.alive.db().pairs.forEach((x) => { if (x.s === "over") return; const a = ppl.find((p) => p.name === x.a), b = ppl.find((p) => p.name === x.b); if (a && b) out.push([a, b]); }); const m = l[0] === "me" && ppl.find((p) => (P.tie(p) || [])[1] === "main"); if (m) out.push(["me", m]); return out; };
   const enemies = (l) => (BL.alive ? BL.alive.db().feuds.map((f) => [l.find((p) => p.name === f.a), l.find((p) => p.name === f.b)]).filter((x) => x[0] && x[1]) : []);
   let io = null, sig = "", nodes = [];
-  const watch = () => { io && io.disconnect(); if (!("IntersectionObserver" in window)) return nodes.forEach((b) => b.draw()); io = new IntersectionObserver((es) => es.forEach((e) => { const b = e.target; if (e.isIntersecting) b.draw(); b.classList.toggle("off", !e.isIntersecting); }), { root: yard, rootMargin: "0px 140px" }); nodes.forEach((b) => io.observe(b)); };
+  /* the people on screen are drawn two at a time, so that the page is there at once and never hangs */
+  let line = [], busyLine = false; const inLine = (b) => { if (!line.includes(b)) line.push(b); if (busyLine) return; busyLine = true; const step = () => { line.splice(0, 2).forEach((x) => x.isConnected && x.draw()); if (line.length) requestAnimationFrame(step); else busyLine = false; }; requestAnimationFrame(step); };
+  const watch = () => { io && io.disconnect(); if (!("IntersectionObserver" in window)) return nodes.forEach((b) => b.draw()); io = new IntersectionObserver((es) => es.forEach((e) => { const b = e.target; if (e.isIntersecting) inLine(b); b.classList.toggle("off", !e.isIntersecting); }), { root: yard, rootMargin: "0px 140px" }); nodes.forEach((b) => io.observe(b)); };
   function render(force) {
     if (root.hidden || typeof state === "undefined") return;
     const all = P.list(), shut = BL.confined(); if (filter === "school" && !state.school) filter = "all";
@@ -214,7 +216,7 @@
       if (g.more) { sign.append(` +${g.more}`); sign.type = "button"; sign.onclick = () => { filter = "side"; render(); yard.scrollLeft = 0; }; }
       ground.append(e);
     });
-    ground.style.width = "max-content"; nodes.forEach((b) => { if (b.g.offsetLeft + b.x < yard.scrollLeft + vw + 40) b.draw(); }); watch();
+    ground.style.width = "max-content"; nodes.forEach((b) => { if (b.g.offsetLeft + b.x < yard.scrollLeft + vw + 40) inLine(b); }); watch();
     filters.querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.f === filter); if (b.dataset.f === "school") b.hidden = !state.school; if (b.dataset.f === "work") b.hidden = !!state.school && !state.job && !(state.biz || []).length; if (b.dataset.f === "side") b.hidden = state.age < 18 || !sideGroups(all).length; });
     sides.hidden = groups.length < 2; sides.replaceChildren(...(groups.length < 2 ? [] : groups.map((g) => { const b = BL.el("button", "", g.raw ? g.title : BL.text(g.title)), c = g.l.filter((p) => p !== "me").length + (g.more || 0); if (c) b.append(BL.el("i", "", String(c))); b.type = "button"; b.dataset.side = g.id; b.onclick = () => { const e = ground.querySelector(`[data-group="${CSS.escape(g.id)}"]`); e && yard.scrollTo({ left: e.offsetLeft, behavior: "smooth" }); }; return b; })));
     /* one line: how many, and who needs you most */

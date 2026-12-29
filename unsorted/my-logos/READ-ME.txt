@@ -1,0 +1,2 @@
+Put your own logo pictures in this folder.
+Then write their names at the very bottom of scripts/bl/star-names.js, under LOGOS.
