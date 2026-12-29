@@ -78,7 +78,7 @@
   const play = (p, s, more, done) => T.play({ title: Y.fill(tx(s[0]), p), bg: scn(s[1]), who: p, text: Y.fill(tx(s[2]), p), choices: deep(s[3], p), ...more }, done);
   const turn = (key, l) => { const d = db(), i = (d.last[key] = ((d.last[key] ?? hash(key + state.lifeId) % l.length) + 1) % l.length); return l[i]; };
   const o0 = V.open; V.open = (p, idea = false, quick = false) => {
-    const t = Y.of(p); if (!t || idea || quick || !V.can(p) || p.obj.blNo === state.age || (p.obj.blTyO === state.age && nights(p) > 1)) return o0(p, idea, quick); p.obj.blTyO = state.age; go = 0; BL.closeup.close(); const o = p.obj, k = p;
+    const t = Y.of(p); if (!t || Y.skip || idea || quick || !V.can(p) || p.obj.blNo === state.age || (p.obj.blTyO === state.age && nights(p) > 1)) return o0(p, idea, quick); p.obj.blTyO = state.age; go = 0; BL.closeup.close(); const o = p.obj, k = p;
     play(p, turn(`open.${t}`, D.T[t].open), { wear: t === "nb" && /Towel/.test(D.T[t].open[db().last[`open.${t}`]][0]) ? "sleep" : "" }, () => { const g = go; go = 0; T.close(); const now = BL.people.find(o) || (k.kind === "inlaw" ? k : T.person(o)); BL.closeup.open(now); if (g && V.can(now)) o0(now, false, false); });
   };
 

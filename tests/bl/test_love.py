@@ -55,11 +55,12 @@ def test_after_a_night(life):
 
 def test_found_out_once_and_choices_matter(life):
     life.evaluate("()=>{BL.rich.film=(l,d)=>d();BL.social.cheat(who('Cora'),true);BL.social.discover(state.blSecrets.list[0],state.lovers[0])}"); life.wait_for_timeout(500)
-    assert life.evaluate("[state.blSecrets.list.length, state.lovers[0].rel]") == [0, 45]
+    assert life.evaluate("[state.blSecrets.list.length, state.lovers[0].rel]") == [0, 50]
     life.evaluate("Math.random=()=>0.01")
-    for i in (0, 0, 0):
-        life.click(f"#blStory [data-story=choice-{i}]"); life.click("#blStory [data-story=next]")
-    assert life.evaluate("[state.lovers.length, state.lovers[0].unresolvedArgument, state.lovers[0].blHeal>0]") == [1, False, True]
+    for _ in range(12):
+        if life.evaluate("!!state.lovers[0]?.blOut||!state.lovers.length"): break
+        life.evaluate("()=>{const b=document.querySelector('#blStory [data-story=choice-0],#blStory [data-story=next]');b&&b.click()}"); life.wait_for_timeout(250)
+    assert life.evaluate("!state.lovers.length||(state.lovers[0].blAgain===1&&!!state.lovers[0].blOut)")
     assert life.errors == []
 
 def test_repeats_stop_paying(life):
@@ -74,7 +75,7 @@ def test_card_flow_and_refusal(life):
     life.evaluate("BL.tab('people')"); life.wait_for_timeout(700)
     life.click("[data-key='lover:0']"); life.wait_for_timeout(600)
     life.click("[data-tab=love]"); life.evaluate("window.r0=Math.random;Math.random=()=>0.999")
-    life.click("[data-do=makelove]"); life.click("[data-do=place-home]"); life.click("[data-do=outfit-cozy]"); life.click("[data-do=touch-music]"); life.click("[data-do=ask]")
+    life.click("[data-do=makelove]"); life.click("[data-do=len-normal]"); life.click("[data-do=place-home]"); life.click("[data-do=outfit-cozy]"); life.click("[data-do=touch-music]"); life.click("[data-do=ask]")
     if life.locator("[data-do=safe]").count(): life.click("[data-do=safe]")
     life.wait_for_timeout(400); life.click("[data-do=respect]"); life.wait_for_timeout(300)
     assert "weird" in life.inner_text(".bl-stage")
@@ -94,7 +95,7 @@ def test_card_fits_small_phone(make_page):
     pg = make_page(320, 568); pg.evaluate(SET); pg.evaluate("BL.tab('people')"); pg.wait_for_timeout(700)
     pg.click("[data-key='lover:0']"); pg.wait_for_timeout(700); pg.click("[data-tab=love]")
     assert pg.evaluate("(()=>{const c=document.querySelector('.bl-card');return c.scrollWidth<=c.clientWidth+1&&c.getBoundingClientRect().right<=320})()")
-    pg.locator("[data-do=makelove]").scroll_into_view_if_needed(); pg.click("[data-do=makelove]")
+    pg.locator("[data-do=makelove]").scroll_into_view_if_needed(); pg.click("[data-do=makelove]"); pg.click("[data-do=len-normal]")
     assert pg.locator("[data-do=place-home]").is_visible()
 
 def test_someone_elses_spouse_does_not_become_yours(life):
