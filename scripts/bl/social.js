@@ -26,7 +26,7 @@
 
   /* ---- who can be more than a friend: grown-ups only, and never family ---- */
   const names = () => new Set([...state.parents, ...state.family].map((f) => `${f.first} ${f.last || SURNAME}`));
-  S.romantic = (p) => adult(p) && !FAMILY.includes(p.kind) && p.kind !== "staff" && !names().has(p.name);
+  S.romantic = (p) => p.kind === "inlaw" || /^kin:/.test(p.key || "") ? adult(p) && !!BL.inlaws && BL.inlaws.may(p) : adult(p) && !FAMILY.includes(p.kind) && p.kind !== "staff" && !names().has(p.name);
   S.attracted = (p) => {
     /* the owner's rule for this mod: men and women fall for each other. A partner you already have stays your partner. */
     if (["lover", "ex"].includes(p.kind)) return true;
@@ -34,7 +34,7 @@
   };
   S.voice = (p) =>
     p.kind === "lover" ? (p.obj.married || p.obj === state.spouse ? "spouse" : "lover")
-    : p.kind === "work" ? p.post
+    : p.kind === "inlaw" ? "friend" : p.kind === "work" ? p.post
     : p.kind === "mate" ? "friend"
     : p.kind === "parent" ? "parent"
     : p.kind === "fam" ? (p.age < 13 ? "kid" : "kin")
@@ -104,10 +104,11 @@
     if (BL.confined() || (p.obj.jail && p.obj.jail.until > state.age)) return false;
     if (a.kid ? !(p.age >= (a.from || 1) && p.age < 13) : p.age < 3 && id !== "hugkin") return false;
     if (state.age < (a.min || 0) || (!a.kid && p.age < Math.min(a.min || 0, 13))) return false;
-    if (a.kinds && !a.kinds.includes(p.kind)) return false;
+    if (a.kinds && !a.kinds.includes(p.kind) && !((p.kind === "inlaw" || p.nb) && a.kinds.includes("friend"))) return false;
+    if (a.ok && !a.ok(p)) return false;
     if (a.older && p.age < state.age + 14) return false;
     if (a.love && !S.romantic(p)) return false;
-    if (p.kind === "new" && ["give", "drama"].includes(a.tab)) return false;
+    if (p.kind === "new" && !p.nb && ["give", "drama"].includes(a.tab)) return false;
     return !a.need || a.need(p);
   };
   const done = (p, id) => {
@@ -143,22 +144,23 @@
     const a = A[id];
     if (!a || !S.can(p, id)) return null;
     const n = done(p, id), o = p.obj, m = mind(p);
-    if (n >= (a.once ? 1 : 3)) return { ok: false, line: a.tab === "drama" ? "Enough. Leave me alone." : a.love ? "You're sweet. Let's not wear it out." : "Again? Maybe next year.", act: "nod" };
+    if (n >= (a.once ? 1 : a.tab === "drama" ? 6 : 99)) return { ok: false, line: a.tab === "drama" ? "Enough. Leave me alone." : a.love ? "You're sweet. Let's not wear it out." : "Again? Maybe next year.", act: "nod" };
     const ok = Math.random() < S.chance(p, id);
     o.blDid.n[id] = n + 1;
     const said = line(p, id, ok, n);
     if (ok) {
-      o.rel = cl((Number(o.rel) || 0) + Math.round(a.gain / (n + 1)));
+      o.rel = cl((Number(o.rel) || 0) + (n < 3 ? Math.round(a.gain / (n + 1)) : 0));
       m.trust = cl(m.trust + (a.trust || 1));
       if (a.heal) { m.resentment = Math.max(0, m.resentment - 25); o.unresolvedArgument = false; }
       if (a.smart && !n) state.stats.Smarts = clamp(state.stats.Smarts + 1);
-      BL.remember(p, a.mem);
-      if (!n) { fx({ Happiness: a.love ? 3 : 1 }, ""); say(`I ${esc(a.log.replace("{n}", p.name))}.`); }
-      if (["lover", "friend", "parent", "fam"].includes(p.kind)) o.seenAt = state.age;
+      if (a.mem) BL.remember(p, a.mem);
+      if (!n) fx({ Happiness: a.love ? 3 : 1 }, "");
+      if (!n && a.log) { say(`I ${esc(a.log.replace("{n}", p.name))}.`); }
+      if (["lover", "friend", "parent", "fam", "inlaw"].includes(p.kind)) o.seenAt = state.age;
     } else {
       o.rel = cl((Number(o.rel) || 0) - a.loss);
       m.resentment = cl(m.resentment + (a.hurt || (a.bold ? 6 : 0)));
-      if (a.hurt) { BL.remember(p, a.mem); say(`I ${esc(a.log.replace("{n}", p.name))}.`); renderStats(); }
+      if (a.hurt && a.log) { BL.remember(p, a.mem); say(`I ${esc(a.log.replace("{n}", p.name))}.`); renderStats(); }
       if (a.love && p.kind === "work") S.gossip(p, 0.3);
     }
     if (ok && a.secret) S.cheat(p);
@@ -270,7 +272,7 @@
   yearly();
 
   /* ---- buttons on the card ---- */
-  BL.closeup.extend((p, tab) => Object.keys(A).filter((id) => A[id].tab === tab && S.can(p, id)).map((id) => ({
+  BL.closeup.extend((p, tab) => Object.keys(A).filter((id) => A[id].tab === tab && !A[id].sub && S.can(p, id)).map((id) => ({
     id,
     label: A[id].label,
     cls: tab === "love" ? "pink" : "",

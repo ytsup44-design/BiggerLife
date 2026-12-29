@@ -172,7 +172,7 @@
 
   /* ================= YOUR PARTNER'S FAMILY ================= */
   const F = (BL.inlaws = {}), W = BL.wedding;
-  F.can = (p) => p && p.kind === "lover" && T.free() && p.age >= 18 && T.near(p) && R.stage(p) >= 3;
+  F.can = (p) => p && p.kind === "lover" && T.free() && p.age >= 18 && T.near(p);
   /* the ones there could be trouble with: a brother or sister, a cousin, a divorced uncle or aunt. All of them grown up. */
   F.list = (p) => {
     const k = W.kin(p), g = other(), want = [[g === "f" ? "sister" : "brother", 2], ["cousin", -2], [g === "f" ? "aunt" : "uncle", 14]];

@@ -45,7 +45,7 @@
     if (!s || state.dead) return [];
     return [...(s.classmates || []).map((o, i) => ({ ...entry("mate", once(o, 40), i, personAge(o), o.g), key: `mate:${i}` })), ...(s.faculty || []).map((o, i) => ({ ...entry("staff", once(o, 50), i, personAge(o), o.g), key: `staff:${i}`, name: o.title || `${o.first} ${o.last}` }))];
   };
-  P.find = (obj) => P.list().find((p) => p.obj === obj) || P.work().find((p) => p.obj === obj) || P.school().find((p) => p.obj === obj);
+  P.find = (obj) => P.list().find((p) => p.obj === obj) || P.work().find((p) => p.obj === obj) || P.school().find((p) => p.obj === obj) || (P.kin ? P.kin("all", true).find((p) => p.obj === obj) : undefined);
   /* someone you have never met before; they are only in your life if you keep in touch */
   P.stranger = () => {
     const o = makeLover({ g: PG() === "f" ? "m" : "f", sexuality: "Straight" });
@@ -77,6 +77,7 @@
     b.onclick = () => { filter = k; render(); yard.scrollLeft = 0; };
     filters.append(b);
   });
+  const sides = BL.el("div", "bl-filters bl-sides"); let sideOf = "all"; sides.hidden = true;
   const status = BL.el("p", "bl-status");
   const acts = BL.el("div", "bl-acts");
   const act = (id, label, fn) => {
@@ -96,7 +97,7 @@
     BL.closeup.open(P.stranger());
   });
   const spend = act("spend", "Spend Time With All", () => spendTimeWithAll());
-  root.append(head, wall, yard, filters, status, acts);
+  root.append(head, wall, yard, filters, sides, status, acts);
   phone.append(root);
 
   tree.onclick = () => openFamilyTree();
@@ -179,7 +180,7 @@
     if (root.hidden || typeof state === "undefined") return;
     const all = P.list();
     if (filter === "school" && !state.school) filter = "all";
-    const shown = filter === "work" ? P.work() : filter === "school" ? P.school() : all.filter((p) => filter === "all" || GROUP[filter].includes(p.kind) || (filter === "love" && P.tie(p)));
+    const shown = filter === "work" ? P.work() : filter === "school" ? P.school() : filter === "family" && P.kin ? [...(["all", "mine"].includes(sideOf) ? all.filter((p) => GROUP.family.includes(p.kind)) : []), ...(sideOf === "mine" ? [] : P.kin(sideOf))] : all.filter((p) => filter === "all" || GROUP[filter].includes(p.kind) || (filter === "love" && P.tie(p)));
     /* love: your partner first, then the others. The ones you spoil stand on their own, to the side */
     const side = filter === "love" ? clients(shown) : [], rank = (p) => (filter === "love" ? LOVE[(P.tie(p) || [])[1]] ?? 2 : 0);
     const near = shown.filter((p) => p.kind !== "ex" && !side.includes(p)).sort((a, b) => rank(a) - rank(b) || b.rel - a.rel);
@@ -213,6 +214,7 @@
     }));
 
     filters.querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.f === filter); if (b.dataset.f === "school") b.hidden = !state.school; if (b.dataset.f === "work") b.hidden = !!state.school && !state.job && !(state.biz || []).length; });
+    const names = filter === "family" && P.sides ? P.sides() : []; sides.hidden = !names.length; if (!sides.hidden) sides.replaceChildren(...[{ id: "all", label: BL.text("Everybody") }, { id: "mine", label: BL.text("My side") }, ...names].map((s) => { const b = BL.el("button", s.id === sideOf ? "on" : "", s.label); b.type = "button"; b.dataset.side = s.id; b.onclick = () => { sideOf = s.id; render(); yard.scrollLeft = 0; }; return b; })); else sideOf = "all";
     const missed = all
       .filter((p) => p.kind !== "ex" && p.obj.seenAt != null && state.age - p.obj.seenAt >= 2)
       .sort((a, b) => a.obj.seenAt - b.obj.seenAt)[0];
@@ -221,6 +223,7 @@
     acts.hidden = listBtn.hidden = shut;
     if (shut) status.textContent = BL.text("You can't reach anyone from in here. Visits and letters are in Work.");
     if (filter === "work" && !shut) status.textContent = shown.length ? `${shown.length} ${shown.length === 1 ? "person" : "people"} at work.` : BL.text("Nobody at work yet. Get a job or start a business.");
+    if (filter === "family" && !shut) status.textContent = `${shown.length} ${BL.text("in the family")}.${P.shut ? P.shut() : ""}`;
     if (filter === "school" && !shut) status.textContent = `${shown.length} people at your school.`;
     if (filter === "love" && !shut) { const n = side.length; status.textContent = near.length || n ? `${near.length} ${BL.text(near.length === 1 ? "person" : "people")}${n ? ` · ${n} ${BL.text(n === 1 ? "you spoil, on the right" : "you spoil, on the right")} →` : ""}` : BL.text("Nobody yet. Your phone knows some people."); }
     spend.hidden = state.age < 13 || filter === "work" || filter === "school";

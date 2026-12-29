@@ -5,7 +5,7 @@
   const BL = window.BL, T = BL && BL.story; if (!T || !BL.closeup || !BL.cinema || !BL.bed) return;
   const H = (BL.three = {}), D = (BL.THREE = {}), { roll, btn, cl } = T, R = BL.romance, S = BL.social, el = BL.el, tx = BL.text, P = Math.random, G = BL.tongues || { line: () => "" };
   const db = () => (state.bl3 ||= { n: 0 }), nm = (p) => p.obj.first, live = () => T.free() && !R.old(), same = (a, b) => a && b && a.obj === b.obj;
-  const FAMILY = (p) => p.kind === "fam" || p.kind === "parent" || p.obj.blCousin || p.obj.kindWas === "cousin" || /^kin:/.test(p.key || "") || (state.family || []).includes(p.obj);
+  const FAMILY = (p) => p.kind === "fam" || p.kind === "inlaw" || p.kind === "parent" || p.obj.blCousin || p.obj.kindWas === "cousin" || /^kin:/.test(p.key || "") || (state.family || []).includes(p.obj);
   const kinOf = (p, w) => !!(w && ((w.obj.blKin || []).some((k) => `${k.first} ${k.last}` === p.name) || (w.obj.last && w.obj.last === p.obj.last)));
   H.may = (p) => !!p && p.age >= 18 && state.age >= 18 && !p.obj.dead && !p.obj.jail && !FAMILY(p) && !p.obj.blNo3 && Math.abs(p.age - state.age) <= 32;
   const mk = (g, d = 6) => T.make({ g: g || (PG() === "f" ? "m" : "f"), ages: [Math.max(18, state.age - d), Math.max(21, state.age + d)] });

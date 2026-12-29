@@ -37,8 +37,8 @@
   phone.append(root);
   let cur = null, fig = null, stage, card, last = 0, poll = 0, tucked = false, action = "", waiting = 0;
 
-  const role = (p) => (p.kind === "parent" ? p.obj.role : p.kind === "fam" ? relTitle(p.obj) : p.kind === "lover" ? (BL.people.tie && BL.people.tie(p) || [loverTitle(p.obj)])[0] : p.kind === "ex" ? "Ex" : p.kind === "new" ? "Someone new" : p.kind === "mate" ? "Classmate" : p.kind === "staff" ? p.obj.role || "Teacher" : p.kind === "work" ? { boss: "Your boss", coworker: "Coworker", employee: "Your employee" }[p.post] : p.obj.blSugar && BL.sugar ? BL.sugar.title(p) : p.obj.blLove && p.obj.blLove.fwb ? "Friends with benefits" : p.obj.best ? "Best Friend" : "Friend");
-  const ownMenu = (p) => p.kind !== "new";
+  const role = (p) => (p.kind === "inlaw" ? BL.people.kinRole(p) : p.kind === "parent" ? p.obj.role : p.kind === "fam" ? relTitle(p.obj) : p.kind === "lover" ? (BL.people.tie && BL.people.tie(p) || [loverTitle(p.obj)])[0] : p.kind === "ex" ? "Ex" : p.kind === "new" ? "Someone new" : p.kind === "mate" ? "Classmate" : p.kind === "staff" ? p.obj.role || "Teacher" : p.kind === "work" ? { boss: "Your boss", coworker: "Coworker", employee: "Your employee" }[p.post] : p.obj.blSugar && BL.sugar ? BL.sugar.title(p) : p.obj.blLove && p.obj.blLove.fwb ? "Friends with benefits" : p.obj.best ? "Best Friend" : "Friend");
+  const ownMenu = (p) => p.kind !== "new" && p.kind !== "inlaw";
   const keyOf = (r) => r.dataset.a || r.dataset.mg || r.dataset.exAct || (r.dataset.prof ? "prof" : (r.querySelector("b") || r).textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-"));
   const rows = () => (ownMenu(cur) ? [...sList.querySelectorAll(".row")].filter((r) => !r.classList.contains("dis") && (r.classList.contains("sm") || r.dataset.a)) : []);
   const rowFor = (a) => rows().find((r) => keyOf(r) === a) || null;
@@ -137,7 +137,7 @@
       const group = t, tint = t === "love" ? "pink" : t === "drama" ? "red" : t === "more" ? "plain" : "";
       const go = (fn) => () => { tab = group; fn(); };
       own(t).forEach(([a, l]) => add(a, l, go(() => doIt(a)), tint));
-      more(t).forEach((x) => add(x.id, x.label, go(x.fn), x.cls || tint));
+      let sub = ""; more(t).forEach((x) => { if (x.sub && x.sub !== sub) grid.append(BL.el("h5", "bl-subcat", BL.text(x.sub))); sub = x.sub || sub; add(x.id, x.label, go(x.fn), x.cls || tint); });
       if (t !== "more") return;
       add("memories", "Memories", showMemories, tint);
       if (ownMenu(p)) add("more", "Classic List", () => { loadMenu(); tuck(); }, tint);
@@ -317,6 +317,6 @@
     }));
     card.scrollTop = 0;
   };
-  BL.closeup = { open, close, resume, reply, ask, duo, speak, redraw: () => cur && drawCard(), current: () => cur, extend: (f) => extras.push(f), decorate: (f) => decor.push(f), figure: () => fig, hide: () => cur && (root.hidden = true), unhide: () => cur && show() };
+  BL.closeup = { open, close, resume, reply, ask, duo, speak, redraw: () => cur && drawCard(), stay: () => { if (!cur) return; const y = card.scrollTop; drawCard(); card.scrollTop = y; }, current: () => cur, extend: (f) => extras.push(f), decorate: (f) => decor.push(f), figure: () => fig, hide: () => cur && (root.hidden = true), unhide: () => cur && show() };
   BL.onChange(close);
 })();
