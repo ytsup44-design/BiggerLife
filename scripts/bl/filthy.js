@@ -1,11 +1,11 @@
 /* BiggerLife: Make Love, much dirtier (rules; words in filthy-data.js). Everybody wears beach things in every scene: a bikini, with or without a sheer skirt, or only a towel. New places, new light, candles and falling pictures,
    three ways to be loud, orders to follow or not, a hunt for the right spot, what's noticed the next day, and a diary of your nights. Grown-ups only; the camera looks away.
-   On a person: blFk kind of lover. state.blNight { n, d: [{ a, n, at, t }], seen } */
+   On a person: blFk kind of lover. state.blNightBook { n, d: [{ a, n, at, t }], seen } */
 (() => {
   "use strict";
   const BL = window.BL, D = BL && BL.FILTHY, T = BL && BL.story, R = BL && BL.romance, S = BL && BL.social, V = BL && BL.love, X = BL && BL.who, W = BL && BL.WHO, MV = BL && BL.moves; if (!D || !T || !R || !V || !X || !MV) return;
   const Z = (BL.filthy = {}), { roll, cl, hash, mix } = T, tx = BL.text, el = BL.el, P = Math.random, grown = () => typeof state !== "undefined" && !!state.lifeId && !state.dead && state.age >= 18;
-  const db = () => (state.blNight ||= { n: 0, d: [], seen: {} }), fill = (t, p) => R.fill(tx(t), p), nights = (p) => (p.obj.blBed && p.obj.blBed.n) || 0;
+  const db = () => (state.blNightBook ||= { n: 0, d: [], seen: {} }), fill = (t, p) => R.fill(tx(t), p), nights = (p) => (p.obj.blBed && p.obj.blBed.n) || 0;
 
   /* ================= what they wear ================= */
   const BEACH = (v) => ({ look: "lovebeach", v });
@@ -32,7 +32,7 @@
   const world = () => document.querySelector("#blCinema .bl-world"), put = (cls, html) => { const w = world(); if (!w) return null; const o = w.querySelector(`.fz-${cls}`); if (o) return o; const e = el("div", `fz fz-${cls}`); if (html) e.innerHTML = html; w.append(e); return e; };
   const cand = '<svg viewBox="0 0 20 44"><path d="M10 2q5 7 0 13q-5-6 0-13z" fill="#ffcf5a"/><path d="M10 7q2.500 4 0 7q-2.500-3 0-7z" fill="#fff3c0"/><path d="M5 17h10v25H5z" fill="#f4ead4" stroke="#1b1210" stroke-width="1"/></svg>';
   Z.fx = {
-    light: (k) => () => { put("light").dataset.k = k; }, candles: () => put("candles", [1, 2, 3, 4, 5].map((i) => `<i style="--i:${i}">${cand}</i>`).join("")),
+    light: (k) => () => { const e = put("light"); if (e) e.dataset.k = k; }, candles: () => put("candles", [1, 2, 3, 4, 5].map((i) => `<i style="--i:${i}">${cand}</i>`).join("")),
     lamp: () => put("lamp", '<svg viewBox="0 0 70 90"><path d="M22 6h26l12 32H10z" fill="#ffd98a" stroke="#1b1210" stroke-width="2"/><path d="M35 38v40M20 82h30" stroke="#1b1210" stroke-width="4" stroke-linecap="round"/><path class="sock" d="M16 20q18-14 40 2l5 22q-9 6-13-2l-3-8q-14-8-25 0l-7 10q-8-3-4-12z" fill="#e0357f" stroke="#1b1210" stroke-width="2"/></svg>'),
     shake: () => { put("frame", '<svg viewBox="0 0 80 64"><path d="M3 3h74v58H3z" fill="#8a5a2b" stroke="#1b1210" stroke-width="2"/><path d="M11 11h58v42H11z" fill="#bfe0f0"/><path d="M11 42l16-16 12 12 9-8 21 18v5H11z" fill="#6aa368"/></svg>'); const w = world(); w && w.classList.add("fz-shake"); }, calm: () => { const w = world(); w && w.classList.remove("fz-shake"); },
     steam: () => put("steam", '<svg viewBox="0 0 60 80"><path d="M14 40q-6-8-2-11t8 7l4 7V16q0-5 3.500-5t3.500 5v18-24q0-5 3.500-5t3.500 5v24-19q0-5 3.500-5t3.500 5v21-12q0-4 3.200-4t3.200 4v24q0 26-18 28q-13 1-20-15z" fill="#ffffff55" stroke="#fff" stroke-width="1.500" opacity=".85"/></svg>'),

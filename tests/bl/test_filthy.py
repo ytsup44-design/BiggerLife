@@ -20,6 +20,10 @@ def test_children_never_wear_it(me):
 
 def test_after_the_diary_and_meeting(me):
     for i in range(12): me.evaluate("()=>{window.WP=mk('best');BL.love.then=null;BL.love.after(WP,{place:'jet',touches:[],outfit:'casual',safe:true});const t=BL.love.then;t&&t.fn()}"); walk(me, "", 0)
-    assert me.evaluate("state.blNight.d.length") >= 12; me.evaluate("BL.filthy.diary()"); assert me.locator(".fz-day").count() >= 12
+    assert me.evaluate("state.blNightBook.d.length") >= 12; me.evaluate("BL.filthy.diary()"); assert me.locator(".fz-day").count() >= 12
     for k in ["shy", "boss", "fight", "old"]: walk(me, f"BL.filthy.meet('{k}')", 1)
     assert me.evaluate("BL.people.list().filter(p=>p.obj.blFk&&p.age<18).length") == 0 and me.errors == []
+
+def test_a_night_out_does_not_break_the_diary(me):
+    """the club counts its nights under blNight; the diary has got a book of its own"""
+    me.evaluate("()=>{const p=mk('');p.obj.intimate=true;BL.romance.add(p,60);state.blNight={age:state.age,n:1};BL.closeup.open(BL.people.find(p.obj))}"); assert me.locator("#blClose").is_visible() and me.errors == []
