@@ -818,7 +818,7 @@ html.bl-fit .phone.bl { max-width: none !important; }
 .sk-cover { display: flex; flex-direction: column; }
 .sk-cover span { margin-top: 6px; font: 600 16px/1.2 var(--bl-ui, inherit); opacity: .75; }
 #ageBtn.sk-hold { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
-.phone.bl #blActions #ageBtn.sk-hold { position: relative !important; }
+.phone.bl #blActions #ageBtn.sk-hold { position: relative !important; inset: auto !important; }
 .phone.bl #blActions #ageBtn .sk-hint { position: absolute; font-style: normal; right: 9px; bottom: 5px; font: 700 9px/1 system-ui, sans-serif; color: #7a4b10; opacity: .75; letter-spacing: .02em; }
 .sk-range, .bl-ages input[type=range] { width: 100%; height: 34px; margin: 4px 0; accent-color: #d8902f; }
 .sk-n { display: block; text-align: center; font-size: 18px; }

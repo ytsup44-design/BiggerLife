@@ -46,3 +46,8 @@ def test_love_with_vampires(me):
     for _ in range(4): walk(me, "BL.fangBed.kill(mk(''),BL.story.close)")
     for i in range(2): walk(me, "BL.fangBed.scare(mk(''),'bit',BL.story.close)")
     assert me.errors == []
+
+def test_the_next_year_button_stays_in_its_place(make_page):
+    pg = make_page(age=30); r = pg.evaluate("()=>{const b=e=>{const r=e.getBoundingClientRect();return [r.left,r.right,r.top,r.bottom]};return [b(document.getElementById('ageBtn')),b(document.querySelector('#ageBtn .sk-hint')),innerWidth]}")
+    (l, rt, t, bt), (hl, hr, ht, hb), w = r; assert l >= 0 and rt <= w and l <= hl and hr <= rt and hb <= bt, r
+    assert pg.evaluate("()=>{const r=document.getElementById('ageBtn').getBoundingClientRect();return [.1,.5,.9].every(x=>{const e=document.elementFromPoint(r.left+r.width*x,r.top+r.height/2);return !!(e&&e.closest('#ageBtn'))})}"), "something covers it"
