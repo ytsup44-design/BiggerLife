@@ -22,7 +22,7 @@ def test_every_country_has_names(page):
 
 def test_the_dating_app_is_easy_to_find(page):
     page.evaluate("()=>{state.age=24;state.birthYear=2000;BL.tab('home')}"); page.wait_for_timeout(1100); page.click("#blPhoneBtn"); page.click("[data-story=app-flutter]"); page.wait_for_timeout(400); assert page.locator("#blApp").count() == 1
-    page.evaluate("()=>{document.querySelectorAll('.bl-sheet').forEach(e=>e.remove());BL.tab('people')}"); assert page.is_visible("#blPeople [data-act=flutter]")
+    page.evaluate("()=>{document.querySelectorAll('.bl-sheet').forEach(e=>e.remove());BL.tab('people')}"); page.click("[data-do=menu]"); assert page.is_visible("#blPeople [data-act=flutter]")
     page.evaluate("()=>{state.age=16;BL.tab('home')}"); page.wait_for_timeout(1100); page.click("#blPhoneBtn"); assert page.locator("[data-story=app-flutter]").count() == 0
     assert page.errors == []
 

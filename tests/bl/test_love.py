@@ -82,11 +82,11 @@ def test_card_flow_and_refusal(life):
 
 def test_strangers_and_exes_and_work_open(life):
     life.evaluate("BL.tab('people')"); life.wait_for_timeout(500)
-    life.click("[data-key='ex:0'] .bl-name"); life.wait_for_timeout(500)
+    life.click("[data-f=side]"); life.click("[data-key='ex:0'] .bl-name"); life.wait_for_timeout(500)
     assert "Ex," in life.inner_text(".bl-card"); life.click(".bl-card .bl-x")
     life.click("[data-f=work]"); life.wait_for_timeout(300); assert life.locator(".bl-person:not([data-key=me])").count() == 4
     life.click("[data-key='employee:0-0']"); life.wait_for_timeout(500); assert "Your employee" in life.inner_text(".bl-card"); life.click(".bl-card .bl-x")
-    life.click("[data-f=love]"); life.click("[data-act=meet]"); life.wait_for_timeout(700)
+    life.click("[data-f=love]"); life.click("[data-do=menu]"); life.click("[data-act=meet]"); life.wait_for_timeout(700)
     assert "Someone new" in life.inner_text(".bl-card")
     assert life.errors == []
 

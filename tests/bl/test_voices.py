@@ -15,7 +15,7 @@ def test_love_tab_says_who_is_who(life):
     t = life.evaluate("[...document.querySelectorAll('#blPeople .bl-name em.tie')].map(e=>e.textContent)")
     assert sorted(t) == sorted(["Girlfriend", "Side chick", "Sugar mommy", "Friends with benefits", "Sugar baby", "Sugar baby", "Sugar baby"]), t
     assert life.inner_text(".bl-sidesign") == "The ones you spoil"
-    x = life.evaluate("""()=>{const at=(s)=>[...document.querySelectorAll('#blPeople .bl-person')].filter(b=>b.querySelector(s)).map(b=>parseFloat(b.style.left));return [Math.max(...at('.main,.sugar,.fwb,.side')),Math.min(...at('.client'))]}"""); assert x[1] > x[0], x
+    x = life.evaluate("""()=>{const at=(s)=>[...document.querySelectorAll('#blPeople .bl-person')].filter(b=>b.querySelector(s)).map(b=>b.parentNode.offsetLeft+parseFloat(b.style.left));return [Math.max(...at('.main,.sugar,.fwb,.side')),Math.min(...at('.client'))]}"""); assert x[1] > x[0], x
     life.click("#blPeople [data-f=friends]"); assert life.locator(".bl-sidesign").count() == 0 and life.errors == []
 
 def test_voices_fit_country_and_job(life):
