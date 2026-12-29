@@ -26,7 +26,7 @@
       [{ bg: "lockers", cls: "hold", who: "me", text: "You empty your locker. At the very back there's a photo. You'd forgotten it. You leave it there, for the next one." }, { bg: "nighttrain", cls: "wide", big: "Goodbye, {from}", text: "Somebody's waving. It might not even be at you. You wave back." }],
     ],
     firstgoal: [
-      [{ bg: "stadium", cls: "hold", text: "It's quiet. It isn't really quiet. But in your head it is." }, { bg: "stadium", cls: "shake", crowd: 1, who: "me", act: "cheer", big: "YOUR FIRST ONE!", confetti: 1, sound: "a16_sndSimonCorrect.wav" }, { bg: "kitchen", cls: "hold", sepia: 1, who: "kid", text: "The garage door still has got the dent in it. You'd aimed for exactly there." }],
+      [{ bg: "stadium", cls: "hold", text: "It's quiet. It isn't really quiet. But in your head it is." }, { bg: "stadium", cls: "shake", crowd: 1, who: "me", act: "cheer", big: "YOUR FIRST ONE!", confetti: 1, sound: "a16_sndSimonCorrect.wav" }, { bg: "garage", cls: "hold", sepia: 1, who: "kid", text: "The garage door still has got the dent in it. You'd aimed for exactly there." }],
       [{ bg: "stadium", cls: "low", who: "me", act: "cheer", text: "You run. You don't know where to. You run past everybody, past the bench, past a policeman." }, { bg: "stadium", cls: "wide", crowd: 1, big: "THAT WAS YOU", text: "The policeman's hugging you." }],
     ],
     hattrick: [[{ bg: "stadium", cls: "push", who: "me", act: "cheer", text: "One." }, { bg: "stadium", cls: "low", who: "me", act: "cheer", text: "Two." }, { bg: "stadium", cls: "shake", crowd: 1, confetti: 1, big: "THREE!", text: "You're allowed to keep the ball. You sleep next to it." }]],
