@@ -31,8 +31,8 @@ def test_the_cards_draw(life):
         if not life.evaluate("!!window.pp"): continue
         life.evaluate("BL.closeup.open(pp)"); assert life.locator("#blClose .bl-tb").count() >= 1; assert life.locator("#blClose [data-do=spot]").count() == 1
         life.evaluate("()=>{document.querySelector('#blClose [data-do=spot]').click()}"); life.locator("#blClose [data-do=spot-park]").click(); assert "park" in life.evaluate("document.querySelector('#blClose .bl-stage').style.backgroundImage")
-        n = life.locator("#blClose [data-do^=more-]").count()
-        if n: life.locator("#blClose [data-do^=more-]").first.click()
+        n = life.locator("#blClose [data-do^=deal-]").count()
+        if n: life.locator("#blClose [data-do^=deal-]").first.click()
         life.evaluate("()=>document.querySelector('#blClose [data-do^=x-]')?.click()"); check(life, [life.locator("#blClose").inner_text()]); life.evaluate("BL.closeup.close()")
 
 def test_family_tab_shows_both_sides(life):

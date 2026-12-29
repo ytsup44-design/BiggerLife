@@ -7,7 +7,7 @@ def life(page):
 
 def ids(pg, name):
     pg.evaluate("n=>BL.closeup.open(who(n))", name); pg.wait_for_timeout(250)
-    return pg.evaluate("[...document.querySelectorAll('.bl-grid>*')].reduce((o,e)=>{e.dataset.cat?(o._=e.dataset.cat,o[o._]=[]):o[o._].push(e.dataset.do);return o},{})")
+    return pg.evaluate("[...document.querySelectorAll('.bl-grid [data-cat],.bl-grid [data-do]')].reduce((o,e)=>{e.dataset.cat?(o._=e.dataset.cat,o[o._]=[]):o[o._].includes(e.dataset.do)||o[o._].push(e.dataset.do);return o},{})")
 
 def test_every_row_of_the_old_menu_is_on_the_card(life):
     life.evaluate("state.lovers.push({...state.lovers[0],first:'Wife',main:false,married:true},{...state.lovers[0],first:'Fia',main:false,bride:true})")

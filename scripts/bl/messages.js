@@ -10,7 +10,7 @@
   const old = R.old;
   const db = () => (state.blMsgs ||= { v: 1, t: {} });
   const thread = (p) => (db().t[p.name] ||= { m: [], new: 0, age: -1, n: {} });
-  const put = (p, me, text) => { const t = thread(p); t.m.push({ me: me ? 1 : 0, t: text, a: state.age }); if (t.m.length > 40) t.m.splice(0, t.m.length - 40); if (!me) t.new++; badge(); };
+  const put = (p, me, text) => { const t = thread(p); t.m.push({ me: me ? 1 : 0, t: text, a: state.age }); if (t.m.length > 40) t.m.splice(0, t.m.length - 40); if (!me) t.new++; badge(); }; M.put = put;
   M.unread = () => Object.values(db().t).reduce((n, t) => n + (t.new || 0), 0);
   M.can = (p) => state.age >= (old() ? 8 : 10) && p.age >= 8 && p.kind !== "new" && !BL.confined();
   const love = (p) => S.romantic(p) && S.attracted(p) && (p.kind === "lover" || R.stage(p) >= 1);

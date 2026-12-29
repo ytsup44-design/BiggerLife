@@ -6,7 +6,7 @@
   if (!BL || !BL.people) return;
   const phone = document.querySelector(".phone");
   const screenEl = document.getElementById("screen");
-  const TABS = [["talk", "Talk"], ["hang", "Hang out"], ["give", "Give & Money"], ["love", "Romance"], ["work", "Work"], ["drama", "Drama"], ["more", "More"]];
+  const TABS = [["talk", "Talk"], ["hang", "Hang out"], ["give", "Give & Money"], ["favor", "Favors"], ["love", "Romance"], ["work", "Work"], ["drama", "Drama"], ["phone", "Phone"], ["secret", "Secrets"], ["plan", "Plans"], ["more", "More"]];
   /* every row of the game's own menu lands in a group; a row nobody has sorted yet goes under More */
   const GROUPS = {
     talk: "talk compliment checkin gmail call suckup",
@@ -37,7 +37,7 @@
   phone.append(root);
   let cur = null, fig = null, stage, card, last = 0, poll = 0, tucked = false, action = "", waiting = 0;
 
-  const role = (p) => (p.kind === "inlaw" ? BL.people.kinRole(p) : p.kind === "parent" ? p.obj.role : p.kind === "fam" ? relTitle(p.obj) : p.kind === "lover" ? (BL.people.tie && BL.people.tie(p) || [loverTitle(p.obj)])[0] : p.kind === "ex" ? "Ex" : p.kind === "new" ? "Someone new" : p.kind === "mate" ? "Classmate" : p.kind === "staff" ? p.obj.role || "Teacher" : p.kind === "work" ? { boss: "Your boss", coworker: "Coworker", employee: "Your employee" }[p.post] : p.obj.blSugar && BL.sugar ? BL.sugar.title(p) : p.obj.blLove && p.obj.blLove.fwb ? "Friends with benefits" : p.obj.best ? "Best Friend" : "Friend");
+  const role = (p) => (BL.ties && BL.ties.role(p) ? BL.ties.role(p) : p.kind === "inlaw" ? BL.people.kinRole(p) : p.kind === "parent" ? p.obj.role : p.kind === "fam" ? relTitle(p.obj) : p.kind === "lover" ? (BL.people.tie && BL.people.tie(p) || [loverTitle(p.obj)])[0] : p.kind === "ex" ? "Ex" : p.kind === "new" ? "Someone new" : p.kind === "mate" ? "Classmate" : p.kind === "staff" ? p.obj.role || "Teacher" : p.kind === "work" ? { boss: "Your boss", coworker: "Coworker", employee: "Your employee" }[p.post] : p.obj.blSugar && BL.sugar ? BL.sugar.title(p) : p.obj.blLove && p.obj.blLove.fwb ? "Friends with benefits" : p.obj.best ? "Best Friend" : "Friend");
   const ownMenu = (p) => p.kind !== "new" && p.kind !== "inlaw";
   const keyOf = (r) => r.dataset.a || r.dataset.mg || r.dataset.exAct || (r.dataset.prof ? "prof" : (r.querySelector("b") || r).textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-"));
   const rows = () => (ownMenu(cur) ? [...sList.querySelectorAll(".row")].filter((r) => !r.classList.contains("dis") && (r.classList.contains("sm") || r.dataset.a)) : []);
@@ -77,7 +77,7 @@
     setTimeout(() => cur && fig.setMood(baseMood()), 2600);
   };
 
-  let stay = false;
+  let stay = false; const folds = {};
   const drawCard = () => {
     const p = cur;
     const rel = Math.round(Math.max(0, Math.min(100, p.obj.rel || 0)));
@@ -136,8 +136,12 @@
       grid.append(h);
       const group = t, tint = t === "love" ? "pink" : t === "drama" ? "red" : t === "more" ? "plain" : "";
       const go = (fn) => () => { tab = group; fn(); };
-      own(t).forEach(([a, l]) => add(a, l, go(() => doIt(a)), tint));
-      let sub = ""; more(t).forEach((x) => { if (x.sub && x.sub !== sub) grid.append(BL.el("h5", "bl-subcat", BL.text(x.sub))); sub = x.sub || sub; add(x.id, x.label, go(x.fn), x.cls || tint); });
+      const basics = own(t).map(([a, l]) => ({ id: a, label: l, fn: () => doIt(a) }));
+      /* small groups with a picture: tap one to open it. The first one's open, and it remembers what you opened */
+      const sets = new Map(), l = more(t); l.forEach((x) => { const k = x.sub || ""; sets.has(k) || sets.set(k, []); sets.get(k).push(x); }); const plain = sets.get("") || []; sets.delete(""); let first = true;
+      /* the everyday buttons come right after "What Fits Now" */
+      const base = [...basics, ...plain], order = []; if (sets.has("What Fits Now")) { order.push(["What Fits Now", sets.get("What Fits Now")]); sets.delete("What Fits Now"); } const many = sets.size > 2; if (base.length && many) order.push(["The Usual", base.map((x) => ({ ...x, icon: "🏡" }))]); else base.forEach((x) => add(x.id, x.label, go(x.fn), x.cls || tint)); order.push(...sets.entries());
+      order.forEach(([k, xs]) => { const key = `${t}|${k}`, one = first && k === "What Fits Now"; first = false; const on = folds[key] ?? (one || k === "The Usual" || xs.length <= 2 || l.length <= 8), h5 = BL.el("button", `bl-fold${on ? " open" : ""}`), box = BL.el("div", `bl-foldbox${on ? " open" : ""}`); h5.type = "button"; h5.dataset.fold = k; h5.setAttribute("aria-expanded", String(on)); const pic = xs.find((x) => x.icon); h5.append(BL.el("i", "", pic ? pic.icon : "•"), BL.el("span", "", BL.text(k)), BL.el("small", "", String(xs.filter((x) => !/^(deal|surprise)-/.test(x.id)).length))); h5.onclick = () => { const o = (folds[key] = !box.classList.contains("open")); box.classList.toggle("open", o); h5.classList.toggle("open", o); h5.setAttribute("aria-expanded", String(o)); }; grid.append(h5, box); xs.forEach((x) => { add(x.id, x.label, go(x.fn), x.cls || tint); box.append(grid.lastElementChild); }); });
       if (t !== "more") return;
       add("memories", "Memories", showMemories, tint);
       if (ownMenu(p)) add("more", "Classic List", () => { loadMenu(); tuck(); }, tint);

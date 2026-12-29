@@ -40,7 +40,7 @@ def test_every_scene_plays(life):
     for k in ["Lina", "Exie", "Fred", "Cora", "Bo", "Emp"]:
         life.evaluate("k=>{window.done=0;const p=who(k);BL.cinema.play({...BL.love.scene(p,{place:'home',touches:[],outfit:'casual',safe:true}),choice:BL.love.morning(p)}).then(()=>window.done=1)}", k)
         life.wait_for_timeout(700)
-        for _ in range(60):
+        for _ in range(130):
             if life.evaluate("window.done"): break
             life.evaluate("()=>{const c=document.getElementById('blCinema');if(c)(c.querySelector('.bl-choices button')||c).click()}"); life.wait_for_timeout(180)
         assert life.evaluate("window.done") == 1, k

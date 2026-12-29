@@ -16,7 +16,7 @@ def test_steps_forward_with_card(near):
     assert "Juni E" in text and "Friend, 24 years old" in text and "70%" in text
     assert near.locator("#blClose .bl-fig").get_attribute("data-act") == "wave"
     for b in near.locator(".bl-grid button").all():
-        assert b.bounding_box()["height"] >= 44
+        if b.is_visible(): assert b.bounding_box()["height"] >= 44
 
 def test_reacts_both_ways(near):
     assert rel(near, 8) == ["up", "jump"]

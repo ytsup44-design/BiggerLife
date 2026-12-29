@@ -82,7 +82,7 @@
     const L = (key) => R.fill(R.pick(key), p), touches = plan.touches || [];
     /* words that only suit some couples and some places */
     const odd = (t) => (p.kind !== "lover" && /love you|my love|creaky|years|marr/i.test(t)) || (!["home", "theirs"].includes(plan.place) && /stair|hallway|neighbo|\bcat\b|roof|garden|street|key|chess|house/i.test(t)) || (!touches.includes("dinner") && /dinner|soup|guest/i.test(t)) || (!touches.includes("candles") && /candle/i.test(t));
-    const B = (key) => { let t = ""; const own = BL.voices && BL.voices.bed(p, key); if (own && !odd(own)) return R.fill(own, p); for (let i = 0; i < 12; i++) { t = R.pick(`bed.${key}`, BED(key) || []); if (!odd(t)) break; } return R.fill(t, p); };
+    const B = (key) => { let t = ""; const own = BL.voices && BL.voices.bed(p, key); if (own && (BL.voices.sure || !odd(own))) return R.fill(own, p); for (let i = 0; i < 12; i++) { t = R.pick(`bed.${key}`, BED(key) || []); if (!odd(t)) break; } return R.fill(t, p); };
     /* someone you met out there has a home and words of their own */
     const W = BL.meet && o.blWho ? BL.meet.lines(p, plan) : null;
     const room = W && plan.place === "theirs" ? W.bg : place[3](), bed = !place[7];
