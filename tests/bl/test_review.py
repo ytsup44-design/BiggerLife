@@ -4,7 +4,7 @@ from test_closeup import SETUP
 def test_locked_up_people_are_out_of_reach(page):
     page.evaluate(SETUP)
     page.evaluate("state.prison={years:3,served:0,crime:'theft',name:'X',behavior:50,respect:10};BL.tab('home');BL.tab('people')"); page.wait_for_timeout(600)
-    page.click("[data-key='friend:0']"); page.wait_for_timeout(300)
+    page.evaluate("document.querySelector(\"[data-key='friend:0']\").scrollIntoView({inline:'center'})"); page.wait_for_timeout(300); page.click("[data-key='friend:0']"); page.wait_for_timeout(300)
     assert not page.locator("#blClose").is_visible()
     assert not page.locator(".bl-acts").is_visible() and not page.locator(".bl-list").is_visible()
     page.evaluate("state.prison=null;state.ward={name:'W'};BL.tab('home');BL.tab('people')"); page.wait_for_timeout(400)
@@ -22,7 +22,7 @@ def test_haircut_shows_on_home(page):
 
 def test_followup_popup_shows_over_closeup(page):
     page.evaluate(SETUP); page.wait_for_timeout(600)
-    page.click("[data-key='friend:0']"); page.wait_for_timeout(700)
+    page.evaluate("document.querySelector(\"[data-key='friend:0']\").scrollIntoView({inline:'center'})"); page.wait_for_timeout(300); page.click("[data-key='friend:0']"); page.wait_for_timeout(700)
     page.evaluate("queuePopup(()=>notice('Later','More news'))")
     page.wait_for_function("document.querySelector('.notice-wrap')?.innerText.includes('More news')", timeout=5000)
 

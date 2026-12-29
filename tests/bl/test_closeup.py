@@ -4,7 +4,7 @@ SETUP = """()=>{state.lovers=[];state.exes=[];state.friends=[{first:'Juni',last:
 @pytest.fixture
 def near(page):
     page.evaluate(SETUP); page.wait_for_timeout(700)
-    page.click("[data-key='friend:0']"); page.wait_for_timeout(700)
+    page.evaluate("document.querySelector(\"[data-key='friend:0']\").scrollIntoView({inline:'center'})"); page.wait_for_timeout(300); page.click("[data-key='friend:0']"); page.wait_for_timeout(700)
     return page
 
 def rel(pg, d):
@@ -55,6 +55,6 @@ def test_closes_when_they_leave_your_life(near):
 
 def test_fits_small_phone(make_page):
     pg = make_page(320, 568); pg.evaluate(SETUP); pg.wait_for_timeout(700)
-    pg.click("[data-key='friend:0']"); pg.wait_for_timeout(900)
+    pg.evaluate("document.querySelector(\"[data-key='friend:0']\").scrollIntoView({inline:'center'})"); pg.wait_for_timeout(300); pg.click("[data-key='friend:0']"); pg.wait_for_timeout(900)
     f = pg.locator("#blClose .bl-fig").bounding_box()
     assert f["height"] >= 150 and f["y"] >= 0

@@ -24,6 +24,6 @@ def test_the_gold_digger_tab(me):
 def test_events(me):
     for _ in range(3):
         for i in ["fw-kids", "fw-heart", "fw-next", "fw-found", "fz-meet", "dg-later", "dg-letters", "dg-black", "dg-crew"]:
-            wife(me); me.evaluate("""()=>{state.blApp={club:{level:'gold',m:[],seen:[]},list:[1]};const m=BL.marryRich.make('lonely');m.obj.blMx.heart=60;BL.marryRich.add(m);const e=makeLover({g:'f',ages:[30,31]});e.blGdGone=1;state.exes=[e];const v=makeLover({g:'f',ages:[30,31]});state.blCrime={n:{a:9}};state.blDanger={seen:{},past:[{n:'x',o:{first:v.first,last:v.last,g:'f',look:v.look,ageOffset:1,rel:30},a:3,warm:7,k:'rich',end:'money',write:4}]}}""")
+            wife(me); me.evaluate("""()=>{state.blApp={club:{level:'gold',m:[],seen:[]},list:[1]};const m=BL.marryRich.make('lonely');m.obj.blMx.heart=60;m.obj.blMx.kids=1;BL.marryRich.add(m);const e=makeLover({g:'f',ages:[30,31]});e.blGdGone=1;state.exes=[e];const v=makeLover({g:'f',ages:[30,31]});state.blCrime={n:{a:9}};state.blDanger={seen:{},past:[{n:'x',o:{first:v.first,last:v.last,g:'f',look:v.look,ageOffset:1,rel:30},a:3,warm:7,k:'rich',end:'money',write:4}]}}""")
             ok = me.evaluate("i=>{const e=BL.story.EVENTS.find(e=>e.id===i),w=e&&e.when();window.EV=w&&(()=>e.run(w));return !!w}", i); assert ok, i; walk(me, "EV()", 1)
     assert me.errors == []
