@@ -243,13 +243,22 @@ function paint(view, t, clock) {
   cur = f.p; body_ = o.info; pose_ = f.pose;
   const anim = f.anim === "idle" || !ANIMS[f.anim] ? "idle" : f.anim;
   const P = state_(anim, t, clock);
-  /* small gestures move the head and body a little */
-  if (f.gesture === "nod") P.tilt += Math.sin(clock * 9) * 3;
-  if (f.gesture === "no") P.tilt += Math.sin(clock * 14) * 5;
-  if (f.gesture === "walk") { P.lift = Math.abs(Math.sin(clock * 8)) * 22; P.sway += Math.sin(clock * 8) * 10; }
-  if (f.gesture === "talk") P.tilt += Math.sin(clock * 6) * 2;
-  if (f.gesture === "shy") { P.tilt += 7; }
-  if (f.gesture === "lean") { P.lean += 14; P.tilt += 4; }
+  /* gestures and moods; arm angles ease in and out so nothing snaps */
+  const g = f.gesture, mood = f.feel, arms = (l, r) => { P.al = P.al.map((v, i) => v + l[i]); P.ar = P.ar.map((v, i) => v + r[i]); };
+  const to = (k, on) => (f[k] = (f[k] || 0) + ((on ? 1 : 0) - (f[k] || 0)) * 0.18);
+  const talk = to("wTalk", g === "talk"), shy = to("wShy", g === "shy" || mood === "shy"), sad = to("wSad", mood === "sad" || mood === "cry"), mad = to("wMad", mood === "angry"), wow = to("wWow", mood === "surprised");
+  if (g === "nod") P.tilt += Math.sin(clock * 9) * 3;
+  if (g === "no") P.tilt += Math.sin(clock * 14) * 5;
+  if (g === "walk") { const w = Math.sin(clock * 8); P.lift = Math.abs(w) * 22; P.sway += w * 10; arms([w * 7, w * 5, 0], [-w * 7, -w * 5, 0]); }
+  if (g === "talk") P.tilt += Math.sin(clock * 6) * 2;
+  if (g === "lean") { P.lean += 14; P.tilt += 4; }
+  arms([talk * 8, talk * (56 + Math.sin(clock * 5) * 18), talk * Math.sin(clock * 7) * 8], [0, 0, 0]);
+  arms([-shy * 7, -shy * 6, 0], [-shy * 7, -shy * 6, 0]); P.tilt += shy * 7; P.knee -= shy * 14;
+  P.crouch += sad * 16; P.tilt += sad * 6; arms([-sad * 5, 0, 0], [-sad * 5, 0, 0]);
+  P.lean += mad * 9; arms([mad * 8, mad * 14, 0], [mad * 8, mad * 14, 0]);
+  P.lift += wow * 8; arms([wow * 12, wow * 30, 0], [wow * 12, wow * 30, 0]);
+  /* standing still: now and then a look around and a shift of weight */
+  if (anim === "idle" && !g) { const k = (clock + f.seed * 7) % 11; if (k < 2.2) { const e = Math.sin((Math.PI * k) / 2.2); P.tilt += e * (f.id % 2 ? 5 : -5); P.sway += e * (f.id % 2 ? 12 : -12); } }
   const blink = (clock + f.seed) % 3.7 < 0.13;
   const feel = P.feel || (blink ? "blink" : f.feel);
   const face = "face" + DB.heads[f.p.head].s;
