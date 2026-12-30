@@ -33,3 +33,13 @@ muscular, tall/short. Babies and pets: I make simple ones.
 ## Rollout
 Build everything, show it at once on a test link. Keep saved lives; give everyone a matching new face.
 Children's and teens' bodies come ONLY from the user's child/teen pictures, never from adult bodies.
+
+## Romance with the new characters (answered 30 Dec, 15:50). Adults 18+ only, never graphic.
+- Staging: close-up of both faces (big, blushing, eye contact, leaning in).
+- Animate: eye contact, blush, lip bite, wink; cheek/soft/long kisses; hug, pull closer, carry to bed; cuddling and morning after.
+- Night wear: tasteful lingerie, shirtless men, robes and towels.
+- Choices during the night: a few (mood, pace, what next).
+- People react by personality (shy, bold, playful, romantic) and by how much they love you; they can say no / not tonight.
+- Places: home (bedroom, sofa, bath), hotel and holidays, Love House and Town places, car, beach at night, rooftop.
+- First to make: first date and first kiss; make love and morning after; proposal and wedding night; affairs, jealousy, getting caught.
+- Keep existing scenes and writing ("same as before, it was perfect").
