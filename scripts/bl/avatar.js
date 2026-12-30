@@ -15,7 +15,7 @@ let DB = null, cur = null, pose_ = "Relaxed", body_ = null;
 const IMG = {}, READY = {};
 const img = (n) => IMG[n] || (IMG[n] = new Promise((ok, no) => { const i = new Image(); i.onload = () => { READY[n] = i; ok(i); }; i.onerror = () => { delete IMG[n]; no(new Error(n)); }; i.src = DIR + n + ".webp"; }));
 const cnv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-const ready = fetch(DIR + "data.json").then((r) => r.json()).then((d) => (DB = d));
+const ready = fetch(DIR + "data.json").then((r) => r.json()).then((d) => { d.groups = [...new Set(d.heads.flatMap((h) => h.t))]; return (DB = d); });
 const STATES=['blink','smile','wink','laugh','surprised','sad','angry','shy','flirty'];
 const HCOL={Black:[[14,10,12],[26,21,24],[44,37,40],[92,80,82]],'Dark brown':[[30,17,12],[58,34,23],[88,54,36],[148,102,72]],Brown:[[52,28,16],[100,62,38],[142,94,60],[200,150,104]],Auburn:[[52,18,14],[96,38,28],[134,58,40],[196,108,78]],Ginger:[[96,42,16],[170,84,32],[214,120,52],[250,180,110]],Blonde:[[112,74,38],[188,143,84],[226,188,124],[252,230,178]],Grey:null,White:[[140,136,138],[196,192,190],[226,224,220],[252,250,248]],Rose:[[96,44,56],[178,100,118],[218,142,156],[250,200,206]],Blue:[[20,30,66],[44,66,128],[68,104,176],[150,184,232]]};
 const PAL={White:[240,238,234],Black:[52,50,56],Beige:[212,188,148],Brown:[132,92,66],Red:[190,52,54],Pink:[230,140,168],Blue:[72,110,170],Navy:[46,56,92],Green:[64,116,88],Yellow:[232,192,76]};
@@ -28,6 +28,7 @@ const headsAt=(g,a)=>DB.heads.map((h,i)=>i).filter(i=>DB.heads[i].g===g&&DB.head
 const heads=(g,a)=>{const L=headsAt(g,a);return L.length?L:headsAt(g,'mid')};
 const lum=h=>{const s=DB.heads[h].skin;return s[0]*.299+s[1]*.587+s[2]*.114};
 function setsFor(g,a){const kid=a==='child'||a==='teen';const L=DB.sets.filter(s=>{const w=s.who;if(a==='child')return w.includes(g==='f'?'g':'b');if(a==='teen')return w.includes(g==='f'?'g':'b')||w.includes(g);return w.includes(g)});return L.length?L:DB.sets}
+const BALDING=[290,291,293,297,299];
 function hairsOf(s,g,a){return DB.hair.map((h,i)=>i).filter(i=>{const h=DB.hair[i];return h.s===s&&!h.cut&&(h.w===g||h.w===(g==='f'?'g':'b'))})}
 const mix=(a,b,e)=>a.map((v,i)=>v+(b[i]-v)*e);
 const ease=(t,a,b,d)=>sm(a,a+d,t)*(1-sm(b-d,b,t));
@@ -35,6 +36,14 @@ const ANIMS={wave:3.4,jump:2.1,dance:6};
 const isKid=a=>a==='child'||a==='teen';
 const ownBody=a=>a==='child'||a==='teen'||a==='old';
 const bodyKeyOf=p=>p.a==='child'?'c'+p.g:p.a==='teen'?'t'+p.g:p.a==='old'?'o'+p.g:p.g;
+function suits(i,head,g,a,o){const h=DB.hair[i],H=DB.heads[head],T=o?[o]:H.t;if(h.cut||H.no.includes(i))return false;
+ if(h.x==='c'&&!T.includes('b'))return false;if(h.x==='k'&&T.includes('ea')&&!T.includes('m'))return false;
+ return !(BALDING.includes(i)&&a!=='mid'&&a!=='old')}
+function everyday(head,g,a,o){const T=o?[o]:DB.heads[head].t,dark=T.includes('b')&&!T.includes('w');let S=setsFor(g,a).filter(s=>!['83','84','64','73'].includes(s.s)&&!(g==='m'&&s.s==='54'));
+ if(a==='child')S=S.filter(s=>['79','80'].includes(s.s));else if(a!=='old'&&a!=='mid')S=S.filter(s=>!['75','53'].includes(s.s));else if(a==='mid')S=S.filter(s=>s.s!=='53');
+ else S=S.filter(s=>(g==='f'?['53','62','63','29','36','26']:['75','60','59','56','50']).includes(s.s));
+ const L=S.flatMap(s=>hairsOf(s.s,g,a)).filter(i=>!DB.hair[i].odd&&suits(i,head,g,a,o));
+ if(!dark)return L;const own=L.filter(i=>DB.hair[i].x!=='s');return own.length>2?[...own,...own,...own,...L]:L}
 function tinted(sheet,e,name,key){const k=key+name;if(HC.has(k))return HC.get(k);const c=crop(sheet,e),r=HCOL[name];
  if(r){const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),p=d.data,xs=[30,100,142,190];for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const L=p[i]*.299+p[i+1]*.587+p[i+2]*.114;let n=0;while(n<2&&L>xs[n+1])n++;const f=Math.min(1,Math.max(0,(L-xs[n])/(xs[n+1]-xs[n])));for(let j=0;j<3;j++)p[i+j]=r[n][j]+(r[n+1][j]-r[n][j])*f}x.putImageData(d,0,0)}
  HC.set(k,c);if(HC.size>120)HC.delete(HC.keys().next().value);return c}
@@ -49,34 +58,37 @@ function jaw(x,H){const h=H.chin-H.top,w=H.sw,c=450,y=H.chin;x.beginPath();x.mov
  x.bezierCurveTo(c-.46*w,y-.14*h,c-.24*w,y+.015*h,c,y+.015*h);x.bezierCurveTo(c+.24*w,y+.015*h,c+.46*w,y-.14*h,c+.52*w,y-.36*h);x.lineTo(c+w,y-.42*h);x.lineTo(c+w,H.top-200);x.closePath()}
 const POOL={};
 function scratch(n,q){const k=n+q;let c=POOL[k];if(!c)c=POOL[k]=cnv(Math.ceil(900*q),Math.ceil(1100*q));const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,c.width,c.height);x.setTransform(q,0,0,q,0,0);return[c,x]}
-function fitted(H){const sx=H.sw/DB.ref.w*(H.age==='child'?.94:1),E=H.eye[2],R=DB.ref.eye,up=(E-H.top)/(R-315),down=(H.chin-E)/(600-R);
- return(x,e,src)=>{const l=450+(e[4]-450)*sx,w=e[6]*sx,y0=e[5],y1=e[5]+e[7],at=y=>E+(y-R)*(y<R?up:down);
-  const cut=Math.min(1,Math.max(0,(R-y0)/e[7])),h=src.height;
-  if(cut>0)x.drawImage(src,0,0,src.width,h*cut,l,at(y0),w,at(Math.min(R,y1))-at(y0)+(cut<1?1:0));
-  if(cut<1)x.drawImage(src,0,h*cut,src.width,h*(1-cut),l,at(Math.max(R,y0)),w,at(y1)-at(Math.max(R,y0)))}}
+const JAW={f:71,m:82,g:64,b:64};
+function fitted(H,hr){const sx=H.ew/100*1.012,C=345,A=483,up=(H.ey-H.top+2)/(A-C),down=(H.chin-H.ey)/(600-A),at=y=>H.ey+(y-A)*(y<A?up:down),wide=hr?Math.min(15,Math.max(0,H.jaw+1-JAW[hr.w])):0;
+ const put=(x,e,src)=>{const l=H.cx+(e[4]-450)*sx,w=e[6]*sx,y0=e[5],y1=e[5]+e[7],W=src.width,h=src.height,B=wide>1?455:A,cut=Math.min(1,Math.max(0,(B-y0)/e[7]));
+  if(cut>0){const c=Math.min(1,Math.max(0,(Math.min(A,B)-y0)/e[7]));x.drawImage(src,0,0,W,h*c,l,at(y0),w,at(Math.min(B,y1))-at(y0)+(c<1?.6:0))}
+  if(cut<1){if(B===A)x.drawImage(src,0,h*cut,W,h*(1-cut),l,at(Math.max(A,y0)),w,at(y1)-at(Math.max(A,y0)));
+   else for(let y=Math.max(B,y0);y<y1;){const n=y<545?Math.min(y1,y+3):y1,t=Math.min(1,Math.max(0,(y-455)/70)),d=wide*sx*t*t*(3-2*t),m=Math.min(1,Math.max(0,(450-e[4])/e[6])),sy=(y-y0)/e[7]*h,sh=(n-y)/e[7]*h,dh=at(n)-at(y)+(n<y1?.6:0);
+    if(m>0)x.drawImage(src,0,sy,W*m,sh,l-d,at(y),w*m,dh);if(m<1)x.drawImage(src,W*m,sy,W*(1-m),sh,l+w*m+d,at(y),w*(1-m),dh);y=n}}};put.y=at;return put}
 function trim(x,layer,H,q){const d=layer.getContext('2d').getImageData(0,0,layer.width,layer.height).data,W=layer.width,lim=Math.round((H.eye[2]-50)*q),a=Math.round((450-H.sw*.3)*q),b=Math.round((450+H.sw*.3)*q),tops=[];
  for(let i=a;i<=b;i+=2){let y=0;while(y<lim&&d[(y*W+i)*4+3]<120)y++;if(y>=lim)return;tops.push([i/q,y/q])}
  x.save();x.globalCompositeOperation='destination-out';x.beginPath();x.moveTo(tops[0][0],0);tops.forEach(([u,v])=>x.lineTo(u,v+3));x.lineTo(tops[tops.length-1][0],0);x.closePath();x.fill();x.restore()}
 function compose(c,p,f,bust,tears,q=1){const x=c.getContext('2d'),H=DB.heads[p.head];x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.setTransform(q,0,0,q,0,0);
- const put=fitted(H),full=(ctx,cv_)=>ctx.drawImage(cv_,0,0,900,1100);
- const[base,bx]=scratch('base',q),b=H.b;bx.drawImage(READY['head'+H.s],b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7]);
- x.save();if(!bust){jaw(x,H);x.clip()}full(x,base);x.restore();
- const i=STATES.indexOf(f==='cry'?'sad':f==='calm'&&H.age==='old'?'smile':f);if(i>=0&&READY['face'+H.s])x.drawImage(READY['face'+H.s],i*240,H.row*240,240,240,330,360,240,240);
+ const put=fitted(H,p.hair>=0?DB.hair[p.hair]:null),full=(ctx,cv_)=>ctx.drawImage(cv_,0,0,900,1100);
  const hr=p.hair>=0?DB.hair[p.hair]:null,hs=hr&&READY['hair'+hr.s];
+ if(hr&&hr.b)put(x,hr.b,tinted(hs,hr.b,p.col,'b'+p.hair));
+ const[base,bx]=scratch('base',q),b=H.b;bx.drawImage(READY['head'+H.s],b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7]);
  let layer=null;
  if(hr){const[lc,lx]=scratch('hair',q);layer=lc;
-  if(hr.b){const[t,tx]=scratch('back',q);put(tx,hr.b,tinted(hs,hr.b,p.col,'b'+p.hair));tx.save();tx.globalCompositeOperation='destination-out';jaw(tx,H);tx.clip();full(tx,base);tx.restore();full(lx,t)}
   if(hr.f)put(lx,hr.f,tinted(hs,hr.f,p.col,'f'+p.hair));
-  if(p.hat>=0){const e=DB.hat[p.hat];lx.clearRect(0,0,900,H.eye[2]+(e[5]+e[7]*.66-DB.ref.eye)*(H.eye[2]-H.top)/(DB.ref.eye-315))}}
+  if(p.hat<0&&hr.f&&!['57','64','73','75','87'].includes(hr.s))trim(bx,layer,H,q);
+  if(p.hat>=0){const e=DB.hat[p.hat];lx.clearRect(0,0,900,put.y(e[5]+e[7]*.66))}}
+ x.save();if(!bust){jaw(x,H);x.clip()}full(x,base);x.restore();
+ const i=STATES.indexOf(f==='cry'?'sad':f==='calm'&&H.age==='old'?'smile':f);if(i>=0&&READY['face'+H.s])x.drawImage(READY['face'+H.s],i*240,H.row*240,240,240,330,360,240,240);
  if(p.beard>=0){const e=DB.beard[p.beard],sx=H.sw/DB.ref.w,sy=(H.chin-H.top)/285;x.drawImage(tinted(READY[e[8]],e,p.col==='Grey'?'Grey':p.col,'B'+p.beard),450+(e[4]-450)*sx,H.mouth+(e[5]-547)*sy,e[6]*sx,e[7]*sy)}
- if(layer){if(hr.f&&!['56','59','60','64','73','75'].includes(hr.s))trim(x,layer,H,q);full(x,layer);
-  x.save();x.globalCompositeOperation='destination-over';x.beginPath();x.rect(450-H.sw*.55,H.eye[2]-10,H.sw*1.1,H.chin-H.eye[2]+25);x.clip();x.filter='brightness(.8)';
-  for(const k of[.93])x.drawImage(layer,450*(1-k),0,900*k,1100);x.restore()}
+ if(layer)full(x,layer);
  if(p.ear>=0)earring(x,p,H);
  if(p.hat>=0){const e=DB.hat[p.hat];put(x,e,hatTint(READY[e[8]],e,p.hatC))}
  if(f==='cry'){const ex=[H.eye[0],H.eye[1]];ex.forEach((e,n)=>{for(let d=0;d<2;d++){const k=((tears/1.3)+d*.5+n*.23)%1,y=H.eye[2]+14+k*110,xx=e+(n?9:-9)+(n?1:-1)*k*8;x.globalAlpha=Math.min(1,(1-k)*2.2)*.92;x.fillStyle='#bfe6ff';x.strokeStyle='#4f8fc4';x.lineWidth=1.6;x.beginPath();x.moveTo(xx,y-11);x.bezierCurveTo(xx+3,y-4,xx+7,y,xx+7,y+4);x.arc(xx,y+4,7,0,Math.PI);x.bezierCurveTo(xx-7,y,xx-3,y-4,xx,y-11);x.fill();x.stroke()}});x.globalAlpha=1}
 }
-function skinned(src,f,ref,ok){const x=src.getContext('2d',{willReadFrequently:true}),d=x.getImageData(0,0,src.width,src.height),q=d.data;for(let i=0;i<q.length;i+=4){if(!q[i+3]||(ok&&!ok((i/4/src.width)|0)))continue;const r=q[i],g=q[i+1],b=q[i+2];const t=r+g+b;if(ref?r*.299+g*.587+b*.114>ref[2]&&r-g>18&&Math.abs(r/t-ref[0])<.045&&Math.abs(g/t-ref[1])<.028:r-g>40&&r-b>55&&r*.299+g*.587+b*.114>88&&b>.19*t)for(let j=0;j<3;j++)q[i+j]=Math.max(0,Math.min(255,f[j]<0?q[i+j]*(1+f[j]/f.ref[j]):q[i+j]+f[j]))}x.putImageData(d,0,0);return src}
+function skinned(src,mask,ref,to){const x=src.getContext('2d',{willReadFrequently:true}),d=x.getImageData(0,0,src.width,src.height),q=d.data,m=mask.getContext('2d',{willReadFrequently:true}).getImageData(0,0,src.width,src.height).data;
+ for(let i=0;i<q.length;i+=4){const a=m[i]/255;if(a<.02||!q[i+3])continue;for(let j=0;j<3;j++){const v=q[i+j],up=to[j]>ref[j],n=up&&v>ref[j]?to[j]+(v-ref[j])*(255-to[j])/(256-ref[j]):v*to[j]/ref[j];q[i+j]=v+(Math.min(255,n)-v)*a}}
+ x.putImageData(d,0,0);return src}
 function rot(x,y,cx,cy,a){const c=Math.cos(a),s=Math.sin(a),dx=x-cx,dy=y-cy;return[cx+dx*c-dy*s,cy+dx*s+dy*c]}
 function armVertex(x,y,ang,side){const BN=body_.bones[side],mx=side?1124-x:x,my=y;let px=mx,py=my;
  const w=BN.map(([j,k,a,b])=>{const dx=k[0]-j[0],dy=k[1]-j[1],l=Math.hypot(dx,dy)||1;return sm(a,b,((mx-j[0])*dx+(my-j[1])*dy)/l)});
@@ -125,8 +137,12 @@ function person(look, g, stage, acc, opts) {
   look = look || {};
   const a = ageOf(stage), k = hash([look.seed, look.skin, look.eyes, g].join("|"));
   const s = rgb(look.skin), want = s ? s[0] * 0.299 + s[1] * 0.587 + s[2] * 0.114 : 180;
-  const L = heads(g, a).slice().sort((x, y) => Math.abs(lum(x) - want) - Math.abs(lum(y) - want));
-  const head = L[k % Math.min(5, L.length)];
+  /* a face that fits where the family comes from, then the closest skin */
+  const from = heads(g, a), fits = from.filter((h) => DB.heads[h].t.includes(look.ethnicity));
+  const L = (fits.length ? fits : from).slice().sort((x, y) => Math.abs(lum(x) - want) - Math.abs(lum(y) - want));
+  /* and only faces about as close as the closest one */
+  const gap = (h) => Math.abs(lum(h) - want), near = L.filter((h) => gap(h) <= gap(L[0]) + 22).slice(0, 5);
+  const head = near[k % near.length];
   /* a new cut from the barber or salon gives a new hairstyle */
   let cut = [look.seed, look.hairCut, look.xHair && JSON.stringify(look.xHair), g].join("|");
   if (mine(look) && typeof state !== "undefined" && state.mod) {
@@ -136,11 +152,7 @@ function person(look, g, stage, acc, opts) {
     cut += "|" + (style ?? "") + "|" + JSON.stringify(extra || "");
   }
   const h = hash(cut + "|" + a);
-  let sets = setsFor(g, a).filter((q) => !["83", "84"].includes(q.s));
-  if (a === "child") sets = sets.filter((q) => ["79", "80"].includes(q.s));
-  else if (a !== "old") sets = sets.filter((q) => !["75", "53"].includes(q.s));
-  else sets = sets.filter((q) => (g === "f" ? ["53", "62", "63", "29", "36", "26"] : ["75", "60", "59", "88", "49"]).includes(q.s));
-  const all = sets.flatMap((q) => hairsOf(q.s, g, a));
+  const all = everyday(head, g, a, DB.groups.includes(look.ethnicity) ? look.ethnicity : '');
   const col = mine(look) && typeof state !== "undefined" && state.mod?.color ? state.mod.color : look.hair;
   const p = { g, a, head, hair: all.length ? all[h % all.length] : -1, col: hairColour(col, a, k), beard: -1, hat: -1, hatC: "Black", ear: -1, occ: "Casual" };
   if (g === "m" && ["young", "mid", "old"].includes(a) && look.beard) p.beard = (Number(look.beard) - 1 + DB.beard.length) % DB.beard.length;
@@ -158,7 +170,7 @@ async function needsAll(p, feel) {
 const faces = new Map();
 async function faceCanvas(look, g, stage, mood, acc, opts) {
   await ready;
-  const p = person(look, g === "f" ? "f" : "m", stage, acc, opts), feel = FEELS(mood || "happy");
+  const p = person(look, g === "f" ? "f" : "m", stage, acc, opts), feel = FEELS(mood || "happy").replace("laugh", "smile");
   const key = JSON.stringify(p) + feel;
   if (faces.has(key)) return faces.get(key);
   await needsAll(p, feel);
@@ -176,13 +188,15 @@ composeFace = function (stage, mood, look, g, acc, opts) {
   /* glowing and animated mod effects need the game's own layers */
   if (split && !(["none", "bald"].includes(state.mod.effect) && state.mod.eyeFx === "none" && state.mod.skinFx === "none"))
     return gameCompose.apply(this, arguments);
+  /* babies keep their own drawing until they stand up */
+  if (!stage) return gameCompose.apply(this, arguments);
   const own = arguments;
   return faceCanvas(look || state.look, g || "m", stage, mood, acc, opts)
     .then((c) => (split ? [{ type: "face", c }] : c))
     .catch((e) => { console.warn("[av] face", e); return gameCompose.apply(this, own); });
 };
 /* ---------- full bodies: one hidden GL canvas draws them all */
-const glc = cnv(500, 1000);
+const glc = cnv(800, 1600);
 const gl = glc.getContext("webgl", { premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true });
 let prog, aP, aU, uV, uA;
 function tex(img){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t}
@@ -195,13 +209,11 @@ const outfitFor = (occ, k) => { const L = DB.bodies[k]; return L.find((b) => b.n
 async function bodyFor(p) {
   const B = outfitFor(p.occ, bodyKeyOf(p)), H = DB.heads[p.head], key = B.file + ":" + p.head;
   if (BODIES.has(key)) return BODIES.get(key);
-  const sheet = await img(B.file), f = Object.assign(H.skin.map((v, i) => v - B.skin[i]), { ref: B.skin });
+  const [sheet, skin] = await Promise.all([img(B.file), img(B.file.replace("body_", "skin_"))]);
   const T = {}, M = {};
-  const sum = B.skin[0] + B.skin[1] + B.skin[2];
   for (const n of ["body", "armL", "armR"]) {
     const e = B[n];
-    T[n] = tex(skinned(crop(sheet, e), f, ownBody(p.a) ? [B.skin[0] / sum, B.skin[1] / sum, B.minL || 70] : null,
-      B.keep ? (y) => { const Y = y + e[5]; return n === "body" ? B.keep.some((k) => Y >= k[0] && Y <= k[1]) : Y >= B.armFrom; } : null));
+    T[n] = tex(skinned(crop(sheet, e), crop(skin, e), B.skin, H.skin));
     M[n] = mesh([e[4], e[5], e[6], e[7]], n === "body" ? 18 : 9);
   }
   const hh = H.chin - H.top, size = Math.sqrt(hh * H.sw * (isKid(p.a) ? hh / H.sw : 1.42));
@@ -245,14 +257,15 @@ function paint(view, t, clock) {
     o.T.head = tex(headC);
     o.head = sig; o.who = f.id;
   }
-  const W = glc.width, H = glc.height, V = { x: 63, y: 0, w: 1000, h: 2000 }, k = W / V.w;
+  /* as sharp as the screen can show, zoomed-in scenes too */
+  const W = view.width, H = view.height, V = { x: 63, y: 0, w: 1000, h: 2000 }, k = W / V.w;
   gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.uniform4f(uV, (2 * k) / W, (-2 * k) / H, (2 * -V.x * k) / W - 1, 1);
   pose(o.M, P);
   draw(o.M.armL, o.T.armL); draw(o.M.armR, o.T.armR); draw(o.M.body, o.T.body); draw(o.M.head, o.T.head);
   const x = view.getContext("2d");
   x.clearRect(0, 0, view.width, view.height);
-  x.drawImage(glc, 0, 0, view.width, view.height);
+  x.drawImage(glc, 0, glc.height - H, W, H, 0, 0, W, H);
 }
 /* only the figures on screen move */
 const VIEWS = new Set();
@@ -268,6 +281,9 @@ function tick(ms) {
     f.seen = true;
     const r = v.getBoundingClientRect();
     if (!r.width || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+    const tall = Math.min(r.height, r.width * 2) * Math.min(3, window.devicePixelRatio || 1);
+    const size = [400, 800, 1200, 1600].find((n) => n >= tall * 0.95) || 1600;
+    if (v.height !== size) { v.width = size / 2; v.height = size; }
     let t = clock - f.t0;
     if (f.anim !== "idle" && ANIMS[f.anim] && t > ANIMS[f.anim]) f.anim = "idle";
     try { paint(v, t, clock); } catch (e) { console.warn("[av] body", e); VIEWS.delete(v); }
@@ -296,9 +312,9 @@ const base = BL.figure;
 BL.figure = (p) => {
   const age = Number(p.age) || 0;
   /* babies keep their blanket, and animals or special bodies keep their own drawing */
-  if (!DB || !gl || age < 3 || p.body || !p.look || p.look.fur) return base(p);
+  if (!DB || !gl || (age < 3 && !p.stand) || p.body || !p.look || p.look.fur) return base(p);
   const root = BL.el("div", "bl-fig grown bl-av");
-  root.style.setProperty("--age", 1);
+  root.style.setProperty("--age", age < 3 ? 0.72 : age < 13 ? (0.8 + (age - 3) * 0.022).toFixed(2) : 1);
   root.style.setProperty("--hw", 65);
   root.style.setProperty("--chin", BL.HEAD ? BL.HEAD.chin : 60);
   root.style.setProperty("--wide", 1);
@@ -313,7 +329,13 @@ BL.figure = (p) => {
   const f = view.f = { p: q, id: ++count, o: null, anim: "idle", gesture: "", t0: 0, feel: "smile", seed: (h % 370) / 100, pose: ["Relaxed", "Relaxed", "Easy", "Shy", "Chic"][h % 5] };
   Promise.all([needsAll(q, "smile"), bodyFor(q)]).then(([, o]) => { f.o = o; }).catch((e) => console.warn("[av] body", e));
   VIEWS.add(view);
-  root.setMood = (m) => { f.feel = FEELS(m || "happy"); };
+  /* a big laugh is a moment, not a resting face */
+  let calm = 0;
+  root.setMood = (m) => {
+    clearTimeout(calm);
+    f.feel = FEELS(m || "happy");
+    if (f.feel === "laugh") calm = setTimeout(() => { if (f.feel === "laugh") f.feel = "smile"; }, 1800);
+  };
   let timer = 0;
   root.act = (name, ms = 1600) => {
     clearTimeout(timer);
