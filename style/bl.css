@@ -892,3 +892,9 @@ html.bl-fit .phone.bl { max-width: none !important; }
 .at-gear { grid-template-columns: 1fr 1fr; } .at-gear button small { display: block; font-size: 12.5px; } .at-gear button.picked, .bl-schoolacts button.picked { outline: 4px solid #ffb52e; outline-offset: -2px; background: #ffe9a8 !important; }
 /* eleven big places: two next to each other, the first one wide */
 .bl-bigs { grid-template-columns: 1fr 1fr; gap: 12px; } .bl-bigs h3, .bl-bigcard:first-of-type { grid-column: 1 / -1; } .bl-bigcard { height: 172px; } .bl-bigcard:first-of-type { height: 200px; } .bl-bigcard b { font-size: 16.5px; line-height: 1.15; } .bl-bigcard:first-of-type b { font-size: 20px; } .bl-bigcard small { font-size: 13px; line-height: 1.25; margin-top: 2px; } .bl-bigcard span { padding: 34px 10px 9px; }
+/* new look: bigger people in the Home room (.bl-av only exists with ?newlook=1) */
+#blRoom .bl-player:has(.bl-av) { bottom: 34px; }
+#blRoom .bl-player .bl-fig.bl-av { height: calc(min(110%, 430px) * var(--age)); }
+#blRoom .bl-player:has(.bl-mate) .bl-fig.bl-av { height: calc(min(108%, 400px) * var(--age)); }
+#blRoom:has(.bl-av) .bl-roomtip { top: auto; bottom: 56px; }
+#blRoom .bl-player .bl-mate.bl-av { margin-left: -36px; }
