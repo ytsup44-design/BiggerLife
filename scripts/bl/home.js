@@ -51,6 +51,24 @@
   room.addEventListener("pointermove", (e) => { const r = room.getBoundingClientRect(); lean(((e.clientX - r.left) / r.width - 0.5) * 2, ((e.clientY - r.top) / r.height - 0.5) * 2); });
   room.addEventListener("pointerleave", () => lean(0, 0));
 
+  /* night-film Home: the four stats as rings down the side */
+  const rings = BL.el("div"), stats = document.getElementById("stats");
+  rings.id = "blRings";
+  const RINGS = [["Happiness", "Happy", "#ffd257"], ["Health", "Health", "#ff7b8e"], ["Smarts", "Smarts", "#8fa0ff"], ["Looks", "Looks", "#5fe0ae"]].map(([key, label, colour]) => {
+    const r = BL.el("div"), n = BL.el("b");
+    r.style.setProperty("--c", colour);
+    r.append(n, BL.el("span", "", BL.text(label)));
+    rings.append(r);
+    return [key, r, n];
+  });
+  room.append(rings);
+  const ringUp = () => {
+    if (typeof state === "undefined" || !state.stats) return;
+    for (const [key, r, n] of RINGS) { const v = Math.round(state.stats[key] || 0); r.style.setProperty("--v", v); n.textContent = v; r.setAttribute("aria-label", `${key} ${v}%`); }
+  };
+  stats && new MutationObserver(ringUp).observe(stats, { childList: true, subtree: true, attributes: true, characterData: true });
+  ringUp();
+
   let drawn = "";
   const refresh = () => {
     if (typeof state === "undefined" || !state.look) return;

@@ -10,6 +10,7 @@ try {
   if (m) sessionStorage.setItem("blNewLook", m[1]);
   if (sessionStorage.getItem("blNewLook") !== "1") return;
 } catch { return; }
+document.querySelector(".phone")?.classList.add("bl-night"); /* the night-film Home goes with the new look */
 const DIR = "bl/av/";
 let DB = null, cur = null, pose_ = "Relaxed", body_ = null;
 const IMG = {}, READY = {};
@@ -186,7 +187,9 @@ function pose(M,P){for(const n of['body','head','armL','armR']){const m=M[n];if(
   else for(let i=0;i<r.length;i+=2){const p=warp(r[i],r[i+1],P,n==='head');o[i]=p[0];o[i+1]=p[1]}}}
 const POSES={Relaxed:{sway:0,tilt:0,knee:0},Easy:{sway:-16,tilt:-4,knee:-18},Shy:{sway:-6,tilt:6,knee:-10},Chic:{sway:14,tilt:4,knee:14}};
 function state_(name,t,clock){const kid=isKid(cur.a),Q=POSES[pose_]||POSES.Relaxed,o=kid?0:body_.off,s=Math.sin(clock*2.1),sh=v=>[v[0]+o,v[1],v[2]];
- const P={br:(s+1)/2,sway:Q.sway,lean:0,crouch:0,lift:0,tilt:Q.tilt+Math.sin(clock*.7)*.8,al:[0,0,0],ar:[0,0,0],feet:0,knee:Q.knee*.5,feel:null};
+ /* some outfits are drawn with arms held out: let them hang, about 7 degrees from the side */
+ const A=body_.bones&&body_.bones[0],rest=A?-Math.max(0,Math.atan2(A[0][0][0]-A[2][0][0],A[2][0][1]-A[0][0][1])*57.3-7):0;
+ const P={br:(s+1)/2,sway:Q.sway,lean:0,crouch:0,lift:0,tilt:Q.tilt+Math.sin(clock*.7)*.8,al:[rest,0,0],ar:[rest,0,0],feet:0,knee:Q.knee*.5,feel:null};
  const up=v=>[v[0]+o,v[1],v[2]];
  if(name==='wave'){const e=ease(t,0,3.4,.55),w=Math.sin(t*9)*ease(t,.45,2.95,.3);P.al=mix(P.al,kid?[34,92+w*16,w*6]:up([46,104+w*18,w*8]),e);P.tilt+=5*e;P.lean=-6*e;if(t>.3&&t<3)P.feel='smile'}
  if(name==='jump'){const down=ease(t,0,.6,.25),air=t>.45&&t<1.35?Math.sin(Math.PI*(t-.45)/.9):0,land=t>1.33&&t<1.85?Math.sin(Math.PI*(t-1.33)/.52):0;

@@ -898,3 +898,48 @@ html.bl-fit .phone.bl { max-width: none !important; }
 #blRoom .bl-player:has(.bl-mate) .bl-fig.bl-av { height: calc(min(108%, 400px) * var(--age)); }
 #blRoom:has(.bl-av) .bl-roomtip { top: auto; bottom: 56px; }
 #blRoom .bl-player .bl-mate.bl-av { margin-left: -36px; }
+
+/* ===== Night-film Home (design C), with the new look ===== */
+#blRings { display: none; }
+.phone.bl.bl-night { --night: #0b0618 !important; }
+.phone.bl.bl-night #blRoom { position: absolute !important; left: 0 !important; right: 0 !important; top: 44px !important; bottom: 0 !important; height: auto !important; z-index: 0 !important; }
+.phone.bl.bl-night #blRoom::after { content: ""; position: absolute !important; inset: 0 !important; z-index: 1 !important; pointer-events: none !important; background: linear-gradient(#0b0618e6, #0b061800 30%, #0b061800 56%, #0b0618f2 84%) !important; }
+.phone.bl.bl-night #blRoom .bl-art { width: 108% !important; height: 104% !important; object-fit: cover !important; }
+.phone.bl.bl-night #blRoom .bl-player { top: 150px !important; bottom: 200px !important; height: auto !important; display: flex !important; justify-content: center !important; align-items: flex-end !important; }
+.phone.bl.bl-night #blRoom .bl-player .bl-fig { position: relative !important; left: auto !important; bottom: auto !important; top: auto !important; height: 100% !important; width: auto !important; aspect-ratio: 1 / 2 !important; transform: none !important; }
+.phone.bl.bl-night > header.topbar, .phone.bl.bl-night > #flTicker, .phone.bl.bl-night > section.profile, .phone.bl.bl-night > .dock { position: relative !important; z-index: 2 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+.phone.bl.bl-night > #flTicker { background: #0b061866 !important; }
+.phone.bl.bl-night > section.profile .name { font-family: "BL Sign", cursive !important; font-size: 24px !important; color: #fff !important; }
+.phone.bl.bl-night > .dock { margin-top: auto !important; padding: 0 12px 68px !important; }
+.phone.bl.bl-night > .dock::before, .phone.bl.bl-night > .dock::after { display: none !important; }
+.phone.bl.bl-night #stats { display: none !important; }
+.phone.bl.bl-night #blRings { display: flex !important; flex-direction: column !important; gap: 10px !important; position: absolute !important; right: 8px !important; top: 138px !important; z-index: 3 !important; }
+#blRings div { display: flex; flex-direction: column; align-items: center; width: 58px; color: #fff; font: 800 12px/1.3 "Nunito", sans-serif; text-shadow: 0 1px 3px #000; }
+#blRings b { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; font-size: 15px; background: radial-gradient(closest-side, #0b0618d9 84%, #0000 86% 99%), conic-gradient(var(--c) calc(var(--v) * 1%), #ffffff33 0); }
+.phone.bl.bl-night #blRoom .strip, .phone.bl.bl-night #blRoom .bl-moodchip { z-index: 3 !important; top: 140px !important; }
+.phone.bl.bl-night #blPhoneBtn { left: 10px !important; right: auto !important; top: 194px !important; bottom: auto !important; z-index: 3 !important; }
+.phone.bl.bl-night #blMail { left: 10px !important; right: auto !important; top: 250px !important; bottom: auto !important; z-index: 3 !important; }
+.phone.bl.bl-night #modMenuFab { left: 10px !important; right: auto !important; top: 306px !important; bottom: auto !important; z-index: 3 !important; }
+.phone.bl.bl-night #blCard { position: absolute !important; left: 12px !important; right: 12px !important; top: auto !important; bottom: 136px !important; height: auto !important; z-index: 3 !important; display: block !important; text-align: left !important; background: #0b061899 !important; border: 1px solid #ffffff33 !important; border-radius: 16px !important; padding: 8px 14px !important; box-shadow: none !important; color: #fff !important; }
+.phone.bl.bl-night #blCard b { display: block !important; color: #ffd98f !important; font-size: 15px !important; }
+.phone.bl.bl-night #blCard b::after { content: " ›"; }
+.phone.bl.bl-night #blCard span { display: block !important; color: #fff !important; font-size: 14px !important; line-height: 1.35 !important; white-space: normal !important; max-height: 2.7em !important; overflow: hidden !important; }
+.phone.bl.bl-night #blCard i { display: none !important; }
+.phone.bl.bl-night #blActions { display: flex !important; gap: 8px !important; background: none !important; }
+.phone.bl.bl-night #blActions #ageBtn { flex: 1 !important; height: 56px !important; border: 0 !important; border-radius: 28px !important; background: #fff !important; color: #1a0f33 !important; box-shadow: none !important; }
+.phone.bl.bl-night #blActions #ageBtn * { color: #1a0f33 !important; }
+.phone.bl.bl-night #blActions #weekBtn, .phone.bl.bl-night #blActions .minus { flex: 0 0 56px !important; height: 56px !important; border-radius: 28px !important; border: 1px solid #ffffff40 !important; background: #ffffff1f !important; color: #fff !important; box-shadow: none !important; }
+.phone.bl.bl-night #blActions #weekBtn * { color: #fff !important; }
+.phone.bl.bl-night > #blTabs { position: absolute !important; left: 10px !important; right: 10px !important; bottom: 8px !important; width: auto !important; height: 54px !important; z-index: 4 !important; border: 0 !important; border-radius: 28px !important; background: #1a1030d9 !important; box-shadow: 0 4px 14px #0006 !important; }
+.phone.bl.bl-night > #blTabs::before, .phone.bl.bl-night > #blTabs::after { display: none !important; }
+.phone.bl.bl-night > #blTabs button { border-radius: 24px !important; }
+.phone.bl.bl-night > #blTabs button.on { background: #fff !important; color: #1a0f33 !important; }
+.phone.bl.bl-night > #blTabs button.on * { color: #1a0f33 !important; fill: #1a0f33 !important; }
+.phone.bl.bl-night.bl-on-people #blRoom { display: none !important; }
+.phone.bl.bl-night #blRoom #modMenuFab { inset: 306px auto auto 10px !important; }
+.phone.bl.bl-night #blRoom .bl-player { top: 100px !important; bottom: 176px !important; }
+.phone.bl.bl-night #blRoom .bl-player .bl-fig.bl-av { height: calc(100% * var(--age)) !important; }
+.phone.bl.bl-night #blActions #ageBtn { border: 0 !important; outline: 0 !important; }
+.phone.bl.bl-night #blActions #ageBtn::before, .phone.bl.bl-night #blActions #ageBtn::after { display: none !important; }
+.phone.bl.bl-night #blRings { top: 126px !important; gap: 4px !important; }
+.phone.bl.bl-night #blActions #ageBtn { border-image: none !important; box-shadow: none !important; }
