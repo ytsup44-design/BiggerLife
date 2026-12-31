@@ -13,9 +13,9 @@ try {
 const DIR = "bl/av/";
 let DB = null, cur = null, pose_ = "Relaxed", body_ = null;
 const IMG = {}, READY = {};
-const img = (n) => IMG[n] || (IMG[n] = new Promise((ok, no) => { const i = new Image(); i.onload = () => { READY[n] = i; ok(i); }; i.onerror = () => { delete IMG[n]; no(new Error(n)); }; i.src = DIR + n + ".webp?v=2"; }));
+const img = (n) => IMG[n] || (IMG[n] = new Promise((ok, no) => { const i = new Image(); i.onload = () => { READY[n] = i; ok(i); }; i.onerror = () => { delete IMG[n]; no(new Error(n)); }; i.src = DIR + n + ".webp?v=3"; }));
 const cnv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-const ready = fetch(DIR + "data.json?v=6").then((r) => r.json()).then((d) => { d.groups = [...new Set(d.heads.flatMap((h) => h.t))]; return (DB = d); });
+const ready = fetch(DIR + "data.json?v=9").then((r) => r.json()).then((d) => { d.groups = [...new Set(d.heads.flatMap((h) => h.t))]; return (DB = d); });
 const STATES=['blink','smile','wink','laugh','surprised','sad','angry','shy','flirty'];
 const HCOL={Black:[[14,10,12],[26,21,24],[44,37,40],[92,80,82]],'Dark brown':[[30,17,12],[58,34,23],[88,54,36],[148,102,72]],Brown:[[52,28,16],[100,62,38],[142,94,60],[200,150,104]],Auburn:[[52,18,14],[96,38,28],[134,58,40],[196,108,78]],Ginger:[[96,42,16],[170,84,32],[214,120,52],[250,180,110]],Blonde:[[112,74,38],[188,143,84],[226,188,124],[252,230,178]],Grey:null,White:[[140,136,138],[196,192,190],[226,224,220],[252,250,248]],Rose:[[96,44,56],[178,100,118],[218,142,156],[250,200,206]],Blue:[[20,30,66],[44,66,128],[68,104,176],[150,184,232]]};
 const PAL={White:[240,238,234],Black:[52,50,56],Beige:[212,188,148],Brown:[132,92,66],Red:[190,52,54],Pink:[230,140,168],Blue:[72,110,170],Navy:[46,56,92],Green:[64,116,88],Yellow:[232,192,76]};
@@ -55,7 +55,7 @@ function earring(x,p,H){const [L,R]=DB.ear[p.ear],img_=READY[(L||R)[8]],y=H.eye[
 const files=p=>{const H=DB.heads[p.head],n=['head'+H.s];if(p.hair>=0)n.push('hair'+DB.hair[p.hair].s);if(p.beard>=0)n.push(DB.beard[p.beard][8]);if(p.hat>=0)n.push(DB.hat[p.hat][8]);if(p.ear>=0)n.push((DB.ear[p.ear][0]||DB.ear[p.ear][1])[8]);return n};
 const have=p=>files(p).every(n=>READY[n]);
 /* cuts the head picture's shirt off under the jaw; jb is where the jaw really ends (chin sits higher, on the lip) */
-function jaw(x,H){const c=450,m=H.jb-82,w=H.jaw+12,y=H.jb+4,d=y-m;x.beginPath();x.moveTo(c-H.sw,H.top-200);x.lineTo(c-H.sw,m-34);x.lineTo(c-w,m);
+function jaw(x,H){const c=450,m=H.jb-82,w=(H.jw||H.jaw+10)+2,y=H.jb+4,d=y-m;x.beginPath();x.moveTo(c-H.sw,H.top-200);x.lineTo(c-H.sw,m-34);x.lineTo(c-w,m);
  x.bezierCurveTo(c-w*.82,m+d*.55,c-w*.5,y,c,y);x.bezierCurveTo(c+w*.5,y,c+w*.82,m+d*.55,c+w,m);x.lineTo(c+H.sw,m-34);x.lineTo(c+H.sw,H.top-200);x.closePath()}
 const POOL={};
 function scratch(n,q){const k=n+q;let c=POOL[k];if(!c)c=POOL[k]=cnv(Math.ceil(900*q),Math.ceil(1100*q));const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,c.width,c.height);x.setTransform(q,0,0,q,0,0);return[c,x]}
@@ -82,7 +82,7 @@ function compose(c,p,f,bust,tears,q=1){const x=c.getContext('2d'),H=DB.heads[p.h
   if(p.hat<0&&hr.f&&!['57','64','73','75','87'].includes(hr.s))trim(bx,layer,H,q);
   if(p.hat>=0){const e=DB.hat[p.hat];lx.clearRect(0,0,900,put.y(e[5]+e[7]*.66))}}
  x.save();if(!bust){jaw(x,H);x.clip()}full(x,base);x.restore();
- const i=STATES.indexOf(f==='cry'?'sad':f==='calm'&&H.age==='old'?'smile':f);if(i>=0&&READY['face'+H.s])x.drawImage(READY['face'+H.s],i*240,H.row*240,240,240,330,360,240,240);
+ const i=STATES.indexOf(f==='cry'?'sad':f==='calm'&&H.age==='old'?'smile':f);if(i>=0&&READY['face'+H.s]){x.save();if(!bust){jaw(x,H);x.clip()}x.drawImage(READY['face'+H.s],i*240,H.row*240,240,240,330,360,240,240);x.restore()}
  if(p.beard>=0){const e=DB.beard[p.beard],sx=H.sw/DB.ref.w,sy=(H.chin-H.top)/285;x.drawImage(tinted(READY[e[8]],e,p.col==='Grey'?'Grey':p.col,'B'+p.beard),450+(e[4]-450)*sx,H.mouth+(e[5]-547)*sy,e[6]*sx,e[7]*sy)}
  if(layer)full(x,layer);
  if(p.ear>=0)earring(x,p,H);
@@ -212,45 +212,44 @@ const outfitFor = (occ, k) => { const L = DB.bodies[k]; return L.find((b) => b.n
 async function bodyFor(p) {
   const B = outfitFor(p.occ, bodyKeyOf(p)), H = DB.heads[p.head], key = B.file + ":" + p.head;
   if (BODIES.has(key)) return BODIES.get(key);
-  /* grown men sit a little higher so the neck shows under the jaw */
-  const lift = p.g === "m" && !isKid(p.a) ? 24 : 0;
   const [sheet, skin] = await Promise.all([img(B.file), img(B.file.replace("body_", "skin_"))]);
   const T = {}, M = {};
+  /* grown-ups, measured on the owner's reference: head size from the eye spacing, jaw just at the collar */
+  const man = p.g === "m", nk0 = B.neck || [514, 611, B.chin + 9];
+  const jawY = nk0[2] + (man ? -8 : 6), top = man ? 56 : 45, low = Math.max(top + 2, (nk0[1] - nk0[0]) / 2);
+  /* the body's own neck is a straight block: swap it for a shaped one, the same on both sides */
+  const drawNeck = (art, e) => {
+    const x = art.getContext("2d"), kx = art.width / e[6], ky = art.height / e[7], y0 = jawY - 62, y1 = nk0[2];
+    x.clearRect(0, 0, art.width, (y1 - e[5]) * ky);
+    x.save(); x.scale(kx, ky); x.translate(-e[4], -e[5]);
+    const side = (d, move) => { x[move ? "moveTo" : "lineTo"](563 + d * top, y0); x.bezierCurveTo(563 + d * (top - 2), y1 - 34, 563 + d * (top + 2), y1 - 12, 563 + d * low, y1 + 3); };
+    x.beginPath(); side(-1, true); x.lineTo(563 + low, y1 + 3);
+    x.bezierCurveTo(563 + top + 2, y1 - 12, 563 + top - 2, y1 - 34, 563 + top, y0); x.closePath();
+    x.save(); x.clip(); x.drawImage(art, (563 - low + 7 - e[4]) * kx, (y1 + 2 - e[5]) * ky, (2 * low - 14) * kx, 1, 563 - low - 2, y0, 2 * low + 4, y1 + 3 - y0);
+    const g = x.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, "rgba(60,20,10,.3)"); g.addColorStop(0.8, "rgba(60,20,10,0)");
+    x.fillStyle = g; x.fillRect(563 - low - 2, y0, 2 * low + 4, y1 + 3 - y0); x.restore();
+    x.strokeStyle = "rgba(70,38,30,.85)"; x.lineWidth = 3.5;
+    for (const d of [-1, 1]) { x.beginPath(); side(d, true); x.stroke(); }
+    x.restore();
+  };
   for (const n of ["body", "armL", "armR"]) {
     const e = B[n];
     const art = skinned(crop(sheet, e), crop(skin, e), B.skin, H.skin);
-    /* the body's neck outline would peek out beside the face, which now covers everything above the chin */
-    if (n === "body") art.getContext("2d").clearRect(0, 0, art.width, (B.chin - (isKid(p.a) ? 12 : 46) - lift - e[5]) * (art.height / e[7]));
-    if (n === "body" && !isKid(p.a) && p.g === "m") {
-      /* round off the flat top of the neck so it runs up into the jaw */
-      const x = art.getContext("2d"), y0 = B.chin - 46 - lift;
-      x.save(); x.scale(art.width / e[6], art.height / e[7]); x.translate(-e[4], -e[5]); x.globalCompositeOperation = "destination-out";
-      for (const d of [-1, 1]) { x.beginPath(); x.moveTo(563 + d * 30, y0 - 2); x.quadraticCurveTo(563 + d * 72, y0 + 10, 563 + d * 77, y0 + 66); x.lineTo(563 + d * 100, y0 + 66); x.lineTo(563 + d * 100, y0 - 2); x.fill(); }
-      x.restore();
-    }
-    if (n === "body" && !isKid(p.a) && p.g !== "m") {
-      /* redraw the neck as a mirrored pair of sides that stay inside the jaw */
-      const x = art.getContext("2d"), half = p.g === "m" ? (p.a === "old" ? 45 : 50) : 43, y0 = B.chin - 46 - lift, y1 = B.chin + (p.g === "m" ? (p.a === "old" ? -12 : 8) : -4);
-      x.save(); x.scale(art.width / e[6], art.height / e[7]); x.translate(-e[4], -e[5]);
-      for (const d of [-1, 1]) {
-        const side = () => { x.moveTo(563 + d * (half - 16), y0); x.quadraticCurveTo(563 + d * half, y0 + 14, 563 + d * half, y0 + 34); x.lineTo(563 + d * half, y1 - 24); x.quadraticCurveTo(563 + d * half, y1 - 6, 563 + d * (half + 12), y1); };
-        x.globalCompositeOperation = "destination-out"; x.beginPath(); side(); x.lineTo(563 + d * 120, y1); x.lineTo(563 + d * 120, y0); x.fill();
-        x.globalCompositeOperation = "source-atop"; x.beginPath(); side(); x.strokeStyle = "rgba(70,38,30,.75)"; x.lineWidth = 7; x.stroke();
-      }
-      x.restore();
-    }
+    if (n === "body" && isKid(p.a)) art.getContext("2d").clearRect(0, 0, art.width, (B.chin - 12 - e[5]) * (art.height / e[7]));
+    if (n === "body" && !isKid(p.a)) drawNeck(art, e);
     T[n] = tex(art);
     M[n] = mesh([e[4], e[5], e[6], e[7]], n === "body" ? 18 : 9);
   }
   const hh = H.chin - H.top, size = Math.sqrt(hh * H.sw * (isKid(p.a) ? hh / H.sw : 1.42));
   const hs = ownBody(p.a) ? B.H / hh : (B.H / (p.g === "m" ? 335 : 286)) * (hh / size) ** 0.5 * 1.01;
-  const hk = hs * (isKid(p.a) ? 0.94 : p.a === "old" ? 0.73 : H.age === "mid" ? 0.85 : 0.92);
-  M.head = mesh([563 - (H.cx || 450) * hk, B.chin - lift - (isKid(p.a) ? Math.min(H.chin, H.jb - 16) : H.chin) * hk, 900 * hk, 1100 * hk], 14);
+  const hk = isKid(p.a) ? hs * 0.94 : man ? 0.77 : 0.73;
+  M.head = mesh([563 - (H.cx || 450) * hk, isKid(p.a) ? B.chin - Math.min(H.chin, H.jb - 16) * hk : jawY - H.jb * hk, 900 * hk, 1100 * hk], 14);
   const J = B.joints, mir = J[1].map((q) => [1124 - q[0], q[1]]);
   const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const bones = (j) => { const u = len(j[0], j[1]), m = len(j[1], j[2]); return [[j[0], j[1], -0.14 * u, 0.32 * u], [j[1], j[2], -0.2 * m, 0.2 * m], [j[2], j[3], -0.08 * m, 0.08 * m]]; };
   const art = (Math.atan2(J[0][0][0] - J[0][2][0], J[0][2][1] - J[0][0][1]) * 180) / Math.PI;
-  const o = { T, M, info: { B, bones: [bones(J[0]), bones(mir)], off: 23 - art, chin: B.chin, nk: isKid(p.a) ? 0 : (p.g === "m" ? (p.a === "old" ? 45 : 50) : 43) / hk }, head: "" };
+  const o = { T, M, info: { B, bones: [bones(J[0]), bones(mir)], off: 23 - art, chin: B.chin, nk: isKid(p.a) ? 0 : top / hk }, head: "" };
   BODIES.set(key, o);
   if (BODIES.size > 24) {
     const [k, v] = BODIES.entries().next().value;
