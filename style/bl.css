@@ -963,3 +963,5 @@ html.bl-fit .phone.bl { max-width: none !important; }
 .phone.bl.bl-night :is(.bl-roomview, .bl-map) { border-color: #ffffff33 !important; border-radius: 18px !important; }
 .phone.bl.bl-night { background: #0b0618 !important; }
 .phone.bl.bl-night #blStory .es-plate { background: #0b0618e6 !important; }
+.phone.bl.bl-night #blStory .bl-schoolcard { background: #1a1236 !important; border: 1px solid #ffffff33 !important; }
+.phone.bl.bl-night #blStory .bl-schoolcard p { color: #fff !important; }
