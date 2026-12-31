@@ -15,7 +15,7 @@ let DB = null, cur = null, pose_ = "Relaxed", body_ = null;
 const IMG = {}, READY = {};
 const img = (n) => IMG[n] || (IMG[n] = new Promise((ok, no) => { const i = new Image(); i.onload = () => { READY[n] = i; ok(i); }; i.onerror = () => { delete IMG[n]; no(new Error(n)); }; i.src = DIR + n + ".webp?v=3"; }));
 const cnv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-const ready = fetch(DIR + "data.json?v=9").then((r) => r.json()).then((d) => { d.groups = [...new Set(d.heads.flatMap((h) => h.t))]; return (DB = d); });
+const ready = fetch(DIR + "data.json?v=10").then((r) => r.json()).then((d) => { d.groups = [...new Set(d.heads.flatMap((h) => h.t))]; return (DB = d); });
 const STATES=['blink','smile','wink','laugh','surprised','sad','angry','shy','flirty'];
 const HCOL={Black:[[14,10,12],[26,21,24],[44,37,40],[92,80,82]],'Dark brown':[[30,17,12],[58,34,23],[88,54,36],[148,102,72]],Brown:[[52,28,16],[100,62,38],[142,94,60],[200,150,104]],Auburn:[[52,18,14],[96,38,28],[134,58,40],[196,108,78]],Ginger:[[96,42,16],[170,84,32],[214,120,52],[250,180,110]],Blonde:[[112,74,38],[188,143,84],[226,188,124],[252,230,178]],Grey:null,White:[[140,136,138],[196,192,190],[226,224,220],[252,250,248]],Rose:[[96,44,56],[178,100,118],[218,142,156],[250,200,206]],Blue:[[20,30,66],[44,66,128],[68,104,176],[150,184,232]]};
 const PAL={White:[240,238,234],Black:[52,50,56],Beige:[212,188,148],Brown:[132,92,66],Red:[190,52,54],Pink:[230,140,168],Blue:[72,110,170],Navy:[46,56,92],Green:[64,116,88],Yellow:[232,192,76]};
@@ -54,9 +54,44 @@ function earring(x,p,H){const [L,R]=DB.ear[p.ear],img_=READY[(L||R)[8]],y=H.eye[
   const ax=(n?s/n:c.width/2)*e[6]/e[2];x.drawImage(c,450+d*(H.ew-13)-ax,y-(e[7]<40?e[7]/2:8),e[6],e[7])})}
 const files=p=>{const H=DB.heads[p.head],n=['head'+H.s];if(p.hair>=0)n.push('hair'+DB.hair[p.hair].s);if(p.beard>=0)n.push(DB.beard[p.beard][8]);if(p.hat>=0)n.push(DB.hat[p.hat][8]);if(p.ear>=0)n.push((DB.ear[p.ear][0]||DB.ear[p.ear][1])[8]);return n};
 const have=p=>files(p).every(n=>READY[n]);
-/* cuts the head picture's shirt off under the jaw; jb is where the jaw really ends (chin sits higher, on the lip) */
-function jaw(x,H){const c=450,m=H.jb-82,w=(H.jw||H.jaw+10)+2,y=H.jb+4,d=y-m;x.beginPath();x.moveTo(c-H.sw,H.top-200);x.lineTo(c-H.sw,m-34);x.lineTo(c-w,m);
- x.bezierCurveTo(c-w*.82,m+d*.55,c-w*.5,y,c,y);x.bezierCurveTo(c+w*.5,y,c+w*.82,m+d*.55,c+w,m);x.lineTo(c+H.sw,m-34);x.lineTo(c+H.sw,H.top-200);x.closePath()}
+/* the head picture keeps its own jaw and neck; only its shirt goes. Below the mouth, each row keeps the skin around the middle */
+const CUTS = new Map();
+function cutout(H) {
+  let c = CUTS.get(H);
+  if (c) return c;
+  c = cnv(900, 1100);
+  const x = c.getContext("2d", { willReadFrequently: true }), b = H.b;
+  x.drawImage(READY["head" + H.s], b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
+  const d = x.getImageData(0, 0, 900, 1100), q = d.data, [sr, sg, sb] = H.skin, dark = 0.4 * (sr + sg + sb);
+  const skin = (i) => q[i + 3] > 200 && q[i] - q[i + 2] > 18 && q[i] + q[i + 1] + q[i + 2] > dark && Math.abs(q[i] / (q[i + 1] + 1) - sr / (sg + 1)) < 0.3;
+  const spans = [];
+  let L = 450, R = 450, miss = 0, y = H.mouth;
+  for (; y < 1100 && miss < 14; y++) {
+    const edge = (dir) => { let last = null; for (let u = 450, gap = 0; u > 0 && u < 900 && gap < 16; u += dir) if (skin((y * 900 + u) * 4)) { last = u; gap = 0; } else gap++; return last; };
+    let l = edge(-1), r = edge(1);
+    /* lips, a chin line or a shadow can hide the skin for a few rows: only rows under the jaw can end the neck */
+    if (l === null || r === null || r - l < 40) { if (y > H.jb + 8) miss++; l = L; r = R; } else miss = 0;
+    if (y > H.jb - 20 && R - L > 40) { l = Math.max(l, L - 3); r = Math.min(r, R + 3); }
+    spans.push([(L = l), (R = r)]);
+  }
+  spans.length -= miss;
+  /* a face only gets narrower towards the chin, so no row above the jaw is tighter than the one below */
+  for (let n = Math.min(spans.length, H.jb - H.mouth) - 2; n >= 0; n--) spans[n] = [Math.min(spans[n][0], spans[n + 1][0]), Math.max(spans[n][1], spans[n + 1][1])];
+  for (let v = H.mouth; v < 1100; v++) {
+    const sp = spans[v - H.mouth];
+    for (let u = 0; u < 900; u++) if (!sp || u < sp[0] - 5 || u > sp[1] + 5) q[(v * 900 + u) * 4 + 3] = 0;
+  }
+  /* the lower edge melts into the chest */
+  for (let u = 0; u < 900; u++) {
+    let v = 1099;
+    while (v > H.jb && !q[(v * 900 + u) * 4 + 3]) v--;
+    if (v > H.jb) for (let n = 0; n < 16; n++) q[((v - n) * 900 + u) * 4 + 3] *= n / 16;
+  }
+  x.putImageData(d, 0, 0);
+  CUTS.set(H, c);
+  if (CUTS.size > 40) CUTS.delete(CUTS.keys().next().value);
+  return c;
+}
 const POOL={};
 function scratch(n,q){const k=n+q;let c=POOL[k];if(!c)c=POOL[k]=cnv(Math.ceil(900*q),Math.ceil(1100*q));const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,c.width,c.height);x.setTransform(q,0,0,q,0,0);return[c,x]}
 const JAW={f:71,m:82,g:64,b:64};
@@ -81,8 +116,11 @@ function compose(c,p,f,bust,tears,q=1){const x=c.getContext('2d'),H=DB.heads[p.h
   if(hr.f)put(lx,hr.f,tinted(hs,hr.f,p.col,'f'+p.hair));
   if(p.hat<0&&hr.f&&!['57','64','73','75','87'].includes(hr.s))trim(bx,layer,H,q);
   if(p.hat>=0){const e=DB.hat[p.hat];lx.clearRect(0,0,900,put.y(e[5]+e[7]*.66))}}
- x.save();if(!bust){jaw(x,H);x.clip()}full(x,base);x.restore();
- const i=STATES.indexOf(f==='cry'?'sad':f==='calm'&&H.age==='old'?'smile':f);if(i>=0&&READY['face'+H.s]){x.save();if(!bust){jaw(x,H);x.clip()}x.drawImage(READY['face'+H.s],i*240,H.row*240,240,240,330,360,240,240);x.restore()}
+ const i=STATES.indexOf(f==='cry'?'sad':f==='calm'&&H.age==='old'?'smile':f);
+ if(i>=0&&READY['face'+H.s])bx.drawImage(READY['face'+H.s],i*240,H.row*240,240,240,330,360,240,240);
+ /* portraits keep the shirt, figures drop it; the expression is cut the same way */
+ if(!bust){bx.globalCompositeOperation='destination-in';bx.drawImage(cutout(H),0,0);bx.globalCompositeOperation='source-over'}
+ full(x,base);
  if(p.beard>=0){const e=DB.beard[p.beard],sx=H.sw/DB.ref.w,sy=(H.chin-H.top)/285;x.drawImage(tinted(READY[e[8]],e,p.col==='Grey'?'Grey':p.col,'B'+p.beard),450+(e[4]-450)*sx,H.mouth+(e[5]-547)*sy,e[6]*sx,e[7]*sy)}
  if(layer)full(x,layer);
  if(p.ear>=0)earring(x,p,H);
@@ -103,7 +141,7 @@ function warp(x,y,P,head){const c0=body_.chin,h=(1900-c0)/1495,Y=1900-(1900-y)/h
  x+=P.sway*h*sm(1900,1050,Y);if(!head){const side=x<563?1:-1;x+=side*P.feet*h*sm(1150,1850,Y);x+=(side>0?Math.max(0,P.knee):Math.min(0,P.knee))*h*gs(Y,1430,190)}x+=P.lean*h*Math.max(0,1050-Y)/1000;
  const c=P.crouch*h;if(c){if(Y<1060)y+=c;else if(Y<1900)y+=c*(1900-Y)/840;x+=(x<563?-1:1)*c*.28*gs(Y,1460,170)}
  return[x,y-P.lift*h]}
-function pose(M,P){for(const n of['body','head','armL','armR']){const m=M[n],r=m.rest,o=m.pos;
+function pose(M,P){for(const n of['body','head','armL','armR']){const m=M[n];if(!m)continue;const r=m.rest,o=m.pos;
   if(n[0]==='a'){const side=n==='armR'?1:0,a=side?P.ar:P.al,J=body_.bones[side][0][0],s0=side?1124-J[0]:J[0],q=warp(s0,J[1],P,false),ox=q[0]-s0,oy=q[1]-J[1];
    for(let i=0;i<r.length;i+=2){const p=armVertex(r[i],r[i+1],a,side);o[i]=p[0]+ox;o[i+1]=p[1]+oy}}
   else for(let i=0;i<r.length;i+=2){const p=warp(r[i],r[i+1],P,n==='head');o[i]=p[0];o[i+1]=p[1]}}}
@@ -209,35 +247,31 @@ function draw(m,t,alpha=1){gl.bindBuffer(gl.ARRAY_BUFFER,m.p);gl.bufferData(gl.A
 if (gl) setup();
 const BODIES = new Map(), headC = cnv(900, 1100);
 const outfitFor = (occ, k) => { const L = DB.bodies[k]; return L.find((b) => b.name === occ) || L[0]; };
-async function bodyFor(p) {
-  const B = outfitFor(p.occ, bodyKeyOf(p)), H = DB.heads[p.head], key = B.file + ":" + p.head;
+const poseOf = (p, name) => p.occ === "Casual" && DB.poses?.[bodyKeyOf(p)]?.[name];
+const LOADING = new Set();
+/* name picks one of the owner's pose pictures: one flat body, no moving arms */
+async function bodyFor(p, name) {
+  const B = name ? poseOf(p, name) : outfitFor(p.occ, bodyKeyOf(p)), H = DB.heads[p.head], key = B.file + ":" + p.head;
   if (BODIES.has(key)) return BODIES.get(key);
   const [sheet, skin] = await Promise.all([img(B.file), img(B.file.replace("body_", "skin_"))]);
   const T = {}, M = {};
-  /* grown-ups, measured on the owner's reference: head size from the eye spacing, jaw just at the collar */
+  /* grown-ups, measured on the owner's reference: head size from the eye spacing, jaw just above the collar */
   const man = p.g === "m", nk0 = B.neck || [514, 611, B.chin + 9];
-  const jawY = nk0[2] + (man ? -8 : 6), top = man ? 56 : 45, low = Math.max(top + 2, (nk0[1] - nk0[0]) / 2);
-  /* the body's own neck is a straight block: swap it for a shaped one, the same on both sides */
-  const drawNeck = (art, e) => {
-    const x = art.getContext("2d"), kx = art.width / e[6], ky = art.height / e[7], y0 = jawY - 62, y1 = nk0[2];
-    x.clearRect(0, 0, art.width, (y1 - e[5]) * ky);
-    x.save(); x.scale(kx, ky); x.translate(-e[4], -e[5]);
-    const side = (d, move) => { x[move ? "moveTo" : "lineTo"](563 + d * top, y0); x.bezierCurveTo(563 + d * (top - 2), y1 - 34, 563 + d * (top + 2), y1 - 12, 563 + d * low, y1 + 3); };
-    x.beginPath(); side(-1, true); x.lineTo(563 + low, y1 + 3);
-    x.bezierCurveTo(563 + top + 2, y1 - 12, 563 + top - 2, y1 - 34, 563 + top, y0); x.closePath();
-    x.save(); x.clip(); x.drawImage(art, (563 - low + 7 - e[4]) * kx, (y1 + 2 - e[5]) * ky, (2 * low - 14) * kx, 1, 563 - low - 2, y0, 2 * low + 4, y1 + 3 - y0);
-    const g = x.createLinearGradient(0, y0, 0, y1);
-    g.addColorStop(0, "rgba(60,20,10,.3)"); g.addColorStop(0.8, "rgba(60,20,10,0)");
-    x.fillStyle = g; x.fillRect(563 - low - 2, y0, 2 * low + 4, y1 + 3 - y0); x.restore();
-    x.strokeStyle = "rgba(70,38,30,.85)"; x.lineWidth = 3.5;
-    for (const d of [-1, 1]) { x.beginPath(); side(d, true); x.stroke(); }
-    x.restore();
-  };
-  for (const n of ["body", "armL", "armR"]) {
+  const jawY = nk0[2] - 8;
+  for (const n of B.pose ? ["body"] : ["body", "armL", "armR"]) {
     const e = B[n];
     const art = skinned(crop(sheet, e), crop(skin, e), B.skin, H.skin);
     if (n === "body" && isKid(p.a)) art.getContext("2d").clearRect(0, 0, art.width, (B.chin - 12 - e[5]) * (art.height / e[7]));
-    if (n === "body" && !isKid(p.a)) drawNeck(art, e);
+    /* the flat neck block goes (the head brings its own); a soft slope fills under it so no gap shows beside the neck */
+    if (n === "body" && !isKid(p.a)) {
+      const x = art.getContext("2d"), y = nk0[2], w = (nk0[1] - nk0[0]) / 2;
+      x.save(); x.scale(art.width / e[6], art.height / e[7]); x.translate(-e[4], -e[5]);
+      if (!B.pose) x.clearRect(e[4], e[5], e[6], y - e[5]);
+      x.globalCompositeOperation = "destination-over";
+      x.beginPath(); x.moveTo(563 - w, y + 2); x.quadraticCurveTo(563 - 30, y - 6, 563 - 28, y - 44); x.lineTo(563 + 28, y - 44); x.quadraticCurveTo(563 + 30, y - 6, 563 + w, y + 2);
+      x.fillStyle = "rgb(" + H.skin.map((v) => (v * 0.82) | 0) + ")"; x.fill();
+      x.restore();
+    }
     T[n] = tex(art);
     M[n] = mesh([e[4], e[5], e[6], e[7]], n === "body" ? 18 : 9);
   }
@@ -245,13 +279,13 @@ async function bodyFor(p) {
   const hs = ownBody(p.a) ? B.H / hh : (B.H / (p.g === "m" ? 335 : 286)) * (hh / size) ** 0.5 * 1.01;
   const hk = isKid(p.a) ? hs * 0.94 : man ? 0.77 : 0.73;
   M.head = mesh([563 - (H.cx || 450) * hk, isKid(p.a) ? B.chin - Math.min(H.chin, H.jb - 16) * hk : jawY - H.jb * hk, 900 * hk, 1100 * hk], 14);
-  const J = B.joints, mir = J[1].map((q) => [1124 - q[0], q[1]]);
+  const J = B.joints || outfitFor(p.occ, bodyKeyOf(p)).joints, mir = J[1].map((q) => [1124 - q[0], q[1]]);
   const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const bones = (j) => { const u = len(j[0], j[1]), m = len(j[1], j[2]); return [[j[0], j[1], -0.14 * u, 0.32 * u], [j[1], j[2], -0.2 * m, 0.2 * m], [j[2], j[3], -0.08 * m, 0.08 * m]]; };
   const art = (Math.atan2(J[0][0][0] - J[0][2][0], J[0][2][1] - J[0][0][1]) * 180) / Math.PI;
-  const o = { T, M, info: { B, bones: [bones(J[0]), bones(mir)], off: 23 - art, chin: B.chin, nk: isKid(p.a) ? 0 : top / hk }, head: "" };
+  const o = { T, M, info: { B, bones: [bones(J[0]), bones(mir)], off: 23 - art, chin: B.chin, nk: isKid(p.a) ? 0 : (man ? 56 : 45) / hk }, head: "" };
   BODIES.set(key, o);
-  if (BODIES.size > 24) {
+  if (BODIES.size > 60) {
     const [k, v] = BODIES.entries().next().value;
     BODIES.delete(k);
     Object.values(v.T).forEach((t) => gl.deleteTexture(t));
@@ -259,10 +293,20 @@ async function bodyFor(p) {
   return o;
 }
 function paint(view, t, clock) {
-  const f = view.f, o = f.o;
+  const f = view.f;
+  let o = f.o;
   if (!o || !have(f.p)) return;
-  cur = f.p; body_ = o.info; pose_ = f.pose;
+  cur = f.p; pose_ = f.pose;
   const anim = f.anim === "idle" || !ANIMS[f.anim] ? "idle" : f.anim;
+  const want = view.closest(".bl-world[data-pose=sofa], .bl-world[data-pose=table]") ? "sit" : f.gesture === "kneel" ? "kneel" : anim === "wave" ? "wave"
+    : anim === "jump" ? "cheer" : f.gesture === "no" || f.feel === "angry" ? "cross" : f.feel === "sad" || f.feel === "cry" ? "sad" : "";
+  let posed = false;
+  if (want && poseOf(f.p, want)) {
+    const key = poseOf(f.p, want).file + ":" + f.p.head, ready_ = BODIES.get(key);
+    if (ready_) { o = ready_; posed = true; }
+    else if (!LOADING.has(key)) { LOADING.add(key); bodyFor(f.p, want).catch((e) => console.warn("[av] pose", e)).finally(() => LOADING.delete(key)); }
+  }
+  body_ = o.info;
   const P = state_(anim, t, clock);
   /* gestures and moods; arm angles ease in and out so nothing snaps */
   const g = f.gesture, mood = f.feel, arms = (l, r) => { P.al = P.al.map((v, i) => v + l[i]); P.ar = P.ar.map((v, i) => v + r[i]); };
@@ -280,6 +324,8 @@ function paint(view, t, clock) {
   P.lift += wow * 8; arms([wow * 12, wow * 30, 0], [wow * 12, wow * 30, 0]);
   /* standing still: now and then a look around and a shift of weight */
   if (anim === "idle" && !g) { const k = (clock + f.seed * 7) % 11; if (k < 2.2) { const e = Math.sin((Math.PI * k) / 2.2); P.tilt += e * (f.id % 2 ? 5 : -5); P.sway += e * (f.id % 2 ? 12 : -12); } }
+  /* a drawn pose already has its arms and legs: only breathe */
+  if (posed) { P.sway = P.knee = P.feet = P.crouch = P.lean = 0; P.lift *= 0.2; }
   const blink = (clock + f.seed) % 3.7 < 0.13;
   const feel = P.feel || (blink ? "blink" : f.feel);
   const face = "face" + DB.heads[f.p.head].s;
@@ -296,7 +342,7 @@ function paint(view, t, clock) {
   gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.uniform4f(uV, (2 * k) / W, (-2 * k) / H, (2 * -V.x * k) / W - 1, 1);
   pose(o.M, P);
-  draw(o.M.armL, o.T.armL); draw(o.M.armR, o.T.armR); draw(o.M.body, o.T.body); draw(o.M.head, o.T.head);
+  if (o.M.armL) { draw(o.M.armL, o.T.armL); draw(o.M.armR, o.T.armR); } draw(o.M.body, o.T.body); draw(o.M.head, o.T.head);
   const x = view.getContext("2d");
   x.clearRect(0, 0, view.width, view.height);
   x.drawImage(glc, 0, glc.height - H, W, H, 0, 0, W, H);
