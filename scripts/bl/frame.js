@@ -100,10 +100,13 @@
   phone.append(bar);
   bar.insertAdjacentHTML("afterbegin", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="blGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff6cf"/><stop offset=".5" stop-color="#ffd257"/><stop offset="1" stop-color="#d98a1c"/></linearGradient></defs></svg>');
 
+  const mark = (name) => bar.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.bl === name));
+  /* the Work pages are a layer over another tab: they light their own button and hand it back */
+  BL.markTab = (name = cur) => mark(name);
   BL.tab = (name) => {
     cur = name;
     phone.classList.toggle("bl-on-people", name === "people");
-    bar.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.bl === name));
+    mark(name);
     subs.forEach((fn) => fn(name));
   };
   BL.tab("home");

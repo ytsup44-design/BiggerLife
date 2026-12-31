@@ -67,8 +67,9 @@
   /* ---- the page ---- */
   let root = null;
   T.open = () => !!root;
-  T.close = () => { T.skin = ""; if (!root) return; root.remove(); root = null; phone.classList.remove("bl-storyon"); };
+  T.close = () => { T.skin = ""; if (!root) return; root.remove(); root = null; phone.classList.remove("bl-storyon"); BL.markTab?.(); };
   T.page = (title, back) => {
+    BL.markTab?.(T.skin === "work" ? "work" : undefined);
     if (!root) { root = BL.el("section", "bl-storypage"); root.id = "blStory"; phone.append(root); phone.classList.add("bl-storyon"); }
     root.classList.remove("bl-phone", "lock", "bl-god", "bl-late"); root.classList.toggle("work", T.skin === "work"); root.classList.toggle("town", T.skin === "town"); root.classList.toggle("uni", T.skin === "uni"); root.classList.toggle("hub", back === undefined);
     const head = BL.el("header"), body = BL.el("div", "bl-schoolbody");
