@@ -245,7 +245,7 @@ async function bodyFor(p) {
   const hh = H.chin - H.top, size = Math.sqrt(hh * H.sw * (isKid(p.a) ? hh / H.sw : 1.42));
   const hs = ownBody(p.a) ? B.H / hh : (B.H / (p.g === "m" ? 335 : 286)) * (hh / size) ** 0.5 * 1.01;
   const hk = hs * (isKid(p.a) ? 0.94 : p.a === "old" ? 0.73 : H.age === "mid" ? 0.85 : 0.92);
-  M.head = mesh([563 - (H.cx || 450) * hk, B.chin - lift - H.chin * hk, 900 * hk, 1100 * hk], 14);
+  M.head = mesh([563 - (H.cx || 450) * hk, B.chin - lift - (isKid(p.a) ? Math.min(H.chin, H.jb - 16) : H.chin) * hk, 900 * hk, 1100 * hk], 14);
   const J = B.joints, mir = J[1].map((q) => [1124 - q[0], q[1]]);
   const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const bones = (j) => { const u = len(j[0], j[1]), m = len(j[1], j[2]); return [[j[0], j[1], -0.14 * u, 0.32 * u], [j[1], j[2], -0.2 * m, 0.2 * m], [j[2], j[3], -0.08 * m, 0.08 * m]]; };
