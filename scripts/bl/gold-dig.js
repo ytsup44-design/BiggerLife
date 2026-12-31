@@ -6,7 +6,7 @@
   const BL = window.BL, T = BL && BL.story, R = BL && BL.romance, V = BL && BL.love, S = BL && BL.social, F = BL && BL.flirt, FD = BL && BL.FLIRT, MV = BL && BL.moves; if (!T || !R || !V || !BL.closeup) return;
   const G = (BL.dig = {}), D = (BL.DIG = {}), { roll, cl, hash } = T, tx = BL.text, el = BL.el, P = Math.random, a = (...x) => x, q = (line, ...l) => [line, l], pr = (n) => Math.round(localPrice(n)), acts = (...x) => BL.estate.acts(...x), nm = (p) => p.obj.first;
   const grown = () => typeof state !== "undefined" && !!state.lifeId && !state.dead && state.age >= 18 && !R.old() && !BL.confined();
-  G.worth = () => (typeof netWorth === "function" ? netWorth() : state.money) || 0; G.rich = () => grown() && (G.worth() >= pr(1e6) || T.famous() >= 45);
+  G.worth = () => (typeof netWorth === "function" ? netWorth() : state.money) || 0; G.rich = () => grown() && (G.worth() >= pr(60000) || T.famous() >= 45);
   G.is = (p) => !!(p && p.obj && p.obj.blGd); const db = () => (state.blDigs ||= { seen: {}, met: 0, was: 0 }), other = () => (PG() === "f" ? "m" : "f");
   G.all = () => [...BL.people.list()].filter((p) => G.is(p) && !p.obj.dead && p.kind !== "ex"); const find = (o) => BL.people.find(o) || T.person(o);
 
@@ -83,7 +83,7 @@
   /* ================= the stories ================= */
   G.meet = (k, after) => {
     const d = db(), exs = BL.people.list().filter((p) => p.kind === "ex" && p.age >= 18 && !p.obj.blGd && !p.obj.dead); if (k === "ex" && !exs.length) k = "old"; const x = D.KIND[k]; d.seen[k] = state.age; d.met++;
-    const old = state.age >= 50, p = k === "ex" ? roll(exs) : T.make({ g: other(), ages: k === "old" ? [Math.max(18, state.age - 1), state.age + 1] : [Math.max(20, old ? 24 : state.age - 8), Math.max(23, old ? 34 : state.age + 3)] }), o = p.obj; o.blGd = { k, spent: 0, heart: x.heart + Math.floor(P() * 14), a: state.age }; if (!o.job || k !== "ex") o.job = o.job || tx("Between things");
+    const old = state.age >= 50, p = k === "ex" ? roll(exs) : T.make({ g: other(), ages: k === "old" ? [Math.max(18, state.age - 1), state.age + 1] : [20, 29] }), o = p.obj; o.blGd = { k, spent: 0, heart: x.heart + Math.floor(P() * 14), a: state.age }; if (!o.job || k !== "ex") o.job = o.job || tx("Between things");
     play(p, [x.title, x.bg, x.text, x.ch], { wear: k === "pro" ? "formal" : "club" }, (f) => { const w = T.partner(); if (k === "ex") { o.rel = Math.max(48, o.rel || 0); } else T.keepFriend(p); const now = find(o); if (R.model(now).spark < 40) R.add(now, 40 - R.model(now).spark); if (w && w.obj !== o) S.cheat(now); BL.remember(now, tx(x.title)); if (f.ask) return G.ask(now, null, after ? () => after(now) : T.close); T.close(); if (after) after(now); }); };
   /* after meeting one at the nightclub: the same Make Love and relationship as with anybody */
   G.next = (p) => { BL.closeup.open(p); BL.closeup.ask(`${tx("What now with")} ${p.obj.first}?`, [
