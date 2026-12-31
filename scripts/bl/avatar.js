@@ -387,10 +387,20 @@ function paint(view, t, clock) {
   P.crouch += sad * 16; P.tilt += sad * 6; arms([-sad * 5, 0, 0], [-sad * 5, 0, 0]);
   P.lean += mad * 9; arms([mad * 8, mad * 14, 0], [mad * 8, mad * 14, 0]);
   P.lift += wow * 8; arms([wow * 12, wow * 30, 0], [wow * 12, wow * 30, 0]);
-  /* standing still: now and then a look around and a shift of weight */
-  if (anim === "idle" && !g) { const k = (clock + f.seed * 7) % 11; if (k < 2.2) { const e = Math.sin((Math.PI * k) / 2.2); P.tilt += e * (f.id % 2 ? 5 : -5); P.sway += e * (f.id % 2 ? 12 : -12); } }
+  /* standing still is never still: breath, a slow change of weight, loose arms, eyes that wander, and every few seconds something small to do */
+  if (anim === "idle" && !g) {
+    const c = clock + f.seed * 5, side = f.id % 2 ? 1 : -1, w = Math.sin(c * 0.8) + Math.sin(c * 0.33) * 0.6;
+    P.sway += w * 9; P.knee += w * 5; P.lift += P.br * 5; P.tilt += Math.sin(c * 0.47) * 2.5 + Math.sin(c * 1.13);
+    const drift = P.br * 2.5 + Math.sin(c * 1.3) * 1.5; arms([drift + w * 1.5, P.br * 2, 0], [drift - w * 1.5, P.br * 2, 0]);
+    const n = Math.floor(c / 6), k = c % 6, e = k < 2.4 ? Math.sin((Math.PI * k) / 2.4) ** 2 : 0, act = (n * 7 + f.id) % 5, one = (v) => (side > 0 ? arms(v, [0, 0, 0]) : arms([0, 0, 0], v));
+    if (act === 0) { P.tilt += e * 7 * side; P.lean += e * 5 * side; } /* look over there */
+    else if (act === 1) { P.sway += e * 20 * side; P.knee += e * 12 * side; P.tilt -= e * 4 * side; } /* weight onto one hip */
+    else if (act === 2) one([e * 8, e * (26 + Math.sin(clock * 6) * 4), 0]); /* lift a hand */
+    else if (act === 3) { P.lift += e * 16; arms([e * 9, e * 4, 0], [e * 9, e * 4, 0]); P.tilt += e * 3 * side; } /* stretch up */
+    else { P.lift += Math.abs(Math.sin(k * 5)) * e * 9; P.sway += Math.sin(k * 5) * e * 8; } /* a little bounce */
+  }
   /* a drawn pose already has its arms and legs: only breathe */
-  if (posed) { P.sway = P.knee = P.feet = P.crouch = P.lean = 0; P.lift *= 0.2; }
+  if (posed) { P.sway = P.knee = P.feet = P.crouch = P.lean = 0; P.lift *= 0.2; P.tilt += Math.sin((clock + f.seed) * 0.9) * 1.5; }
   const blink = (clock + f.seed) % 3.7 < 0.13;
   const feel = P.feel || (blink ? "blink" : f.feel);
   const face = "face" + DB.heads[f.p.head].s;
