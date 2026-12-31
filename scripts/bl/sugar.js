@@ -20,7 +20,7 @@
     control: { name: "Generous, with strings", hello: "I like people who don't look impressed. You're almost managing it.", yes: "Good. I like clear terms. My driver has your address.", no: "No. I decide what things cost.", call: "I'm free at eight. So you are too.", bye: "Nobody leaves me. ...Fine. Leave the watch." },
     wild: { name: "Fun and wild", hello: "I'm bored of everyone I know. Are you afraid of helicopters?", yes: "Deal! Shake on it! No, a proper one! Champagne!", no: "Ha! Cheeky. I like cheeky. But no.", call: "Pack a bag. Don't ask. Bring sunglasses and one lie.", bye: "Oh, don't be sad! We were ridiculous. That's the best thing to be." },
   });
-  const LIMITS = { own: "My work comes first", space: "No surprise visits", life: "Our lives stay separate" };
+  const LIMITS = { own: "My work comes first", space: "No surprise visits", life: "Our lives stay separate", nights: "Thursdays are mine, all night", dress: "I pick what you wear to bed", texts: "Send me something filthy at work" };
   const PAY = [0.5, 0.75, 1, 1.35, 1.8], PAYNAME = ["Small", "Fair", "Good", "Generous", "Outrageous"];
   const TIME = ["A few evenings a year", "Twice a month", "Whenever they call"];
 

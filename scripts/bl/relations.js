@@ -106,6 +106,21 @@
     ["\"Yes. Obviously\"", "", "A small garden, loud friends, new vows that mention the snoring. The second wedding night is frankly undignified.", "mon-800 spk+25 hap+20 rel+15 relseen+1"],
     ["\"Once was plenty\"", "~tease.5", "{n} laughs. \"Fine. Just the wedding night, then.\"", "spk+18 hap+10", "{n} stays on the knee for a long, quiet moment.", "res+14"]]]));
 
+  /* ================= dates, presents and messages ================= */
+  event("date", 8, 2, partner, (p) => { const d = roll([
+    ["The Fancy Place", "restaurant", "{n} booked somewhere with foam on everything. The bill arrives in a little coffin.", [["Pay it like you're rich", "", "{n} thanks you in the taxi, with both hands.", "mon-250 spk+16 rel+6"], ["Run. Both of you", "~bold.55", "You escape through the kitchen and eat chips in a doorway. Best date in years.", "spk+18 hap+14", "The waiter's faster than you.", "mon-300 hap-6"], ["Split it", "", "{n} counts the olives to be fair.", "mon-120 rel+2"]]],
+    ["Rained Off", "park", "The picnic is now a swimming pool with sandwiches in it.", [["Stay and get soaked", "", "{n}'s shirt is stuck to everything. Home. Quickly.", "spk+20 hap+12"], ["\"I checked the forecast. I lied\"", "~honest.5", "{n} laughs so much a sandwich floats away.", "tru+10 hap+10", "\"You LIED about weather?\"", "res+8"]]],
+    ["Cinema, Back Row", "evening", "The film's terrible. {n}'s hand isn't watching it either.", [["Stay in your seat", "", "You miss the ending, the credits and the lights coming on.", "spk+16 hap+10"], ["\"Home. Now\"", "~bold.7", "You're out before the popcorn lands.", "spk+22 hap+8", "\"I want to know who did the murder.\"", "rel+3"]]]]);
+    scene(p, d); });
+  event("present", 7, 3, partner, (p) => scene(p, ["For You", "livingroom", "{n} hands you a parcel wrapped in far too much tape. It's the ugliest lamp ever made. {n} is shining with pride.", [
+    ["\"I love it\"", "~honest.55", "{n} believes you. The lamp goes by the bed. Forever.", "rel+10 hap+4", "\"You've got your lying face on.\"", "res+6"],
+    ["\"What the fuck is that\"", "~tease.65", "{n} collapses laughing. \"It was on sale! Look at its little face!\"", "tru+10 hap+14 spk+8", "{n} takes the lamp and leaves the room with it.", "rel-8"],
+    ["Give a present back, right now", "", "A kiss, then the rest of the evening. The lamp watches.", "spk+18 hap+10"]]]));
+  event("msg", 9, 2, one((p) => p.kind === "lover" || !!p.obj.blAf), (p) => scene(p, ["1:14 a.m.", "bedroom", "\"You awake?\" writes {n}. Then: \"I've been thinking about your mouth for an hour and it's very inconvenient.\"", [
+    ["\"Which part of my mouth\"", "", "Twenty minutes later there's a knock, and no more typing.", "spk+22 hap+10"],
+    ["Send a voice note, very low", "~bold.65", "\"Jesus Christ,\" writes {n}. \"Do that again. Slower.\"", "spk+18 rel+6", "You drop the phone on your face. It records that too.", "hap+8"],
+    ["\"Go to sleep, you menace\"", "", "\"Cruel.\" Then a row of little knives. Then a heart.", "rel+4"]]]));
+
   /* ================= an affair gets untidy ================= */
   const affair = () => { const p = list((x) => x.obj.blAf)[0], w = T.partner(); return p && w && w.obj !== p.obj ? { p, w } : null; };
   event("clue", 12, 1, affair, ({ p, w }) => { const c = roll([["A hair on your collar. It isn't your colour.", "bedroom"], ["A receipt for two desserts. You've told everyone you hate dessert.", "kitchen"], ["The car seat's been moved. A long way.", "street"], ["Your phone lights up: \"I can still smell you.\"", "livingroom"], ["You said the wrong name. In your sleep. Twice.", "bedroom"]]);
