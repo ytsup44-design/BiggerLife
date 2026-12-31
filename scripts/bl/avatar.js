@@ -210,20 +210,29 @@ const outfitFor = (occ, k) => { const L = DB.bodies[k]; return L.find((b) => b.n
 async function bodyFor(p) {
   const B = outfitFor(p.occ, bodyKeyOf(p)), H = DB.heads[p.head], key = B.file + ":" + p.head;
   if (BODIES.has(key)) return BODIES.get(key);
+  /* grown men sit a little higher so the neck shows under the jaw */
+  const lift = !ownBody(p.a) && p.g === "m" ? 24 : 0;
   const [sheet, skin] = await Promise.all([img(B.file), img(B.file.replace("body_", "skin_"))]);
   const T = {}, M = {};
   for (const n of ["body", "armL", "armR"]) {
     const e = B[n];
     const art = skinned(crop(sheet, e), crop(skin, e), B.skin, H.skin);
     /* the body's neck outline would peek out beside the face, which now covers everything above the chin */
-    if (n === "body") art.getContext("2d").clearRect(0, 0, art.width, (B.chin - 12 - e[5]) * (art.height / e[7]));
+    if (n === "body") art.getContext("2d").clearRect(0, 0, art.width, (B.chin - 12 - lift - e[5]) * (art.height / e[7]));
+    if (n === "body" && lift) {
+      /* raising the head uncovers the square shoulders of the neck strip: keep only the neck there */
+      const x = art.getContext("2d"), kx = art.width / e[6], ky = art.height / e[7];
+      const top = (B.chin - 12 - lift - e[5]) * ky, h = (lift + 22) * ky;
+      x.clearRect(0, top, (505 - e[4]) * kx, h);
+      x.clearRect((621 - e[4]) * kx, top, art.width, h);
+    }
     T[n] = tex(art);
     M[n] = mesh([e[4], e[5], e[6], e[7]], n === "body" ? 18 : 9);
   }
   const hh = H.chin - H.top, size = Math.sqrt(hh * H.sw * (isKid(p.a) ? hh / H.sw : 1.42));
-  const hs = ownBody(p.a) ? B.H / hh : (B.H / (p.g === "m" ? 305 : 286)) * (hh / size) ** 0.5 * 1.01;
+  const hs = ownBody(p.a) ? B.H / hh : (B.H / (p.g === "m" ? 335 : 286)) * (hh / size) ** 0.5 * 1.01;
   const hk = hs * (ownBody(p.a) ? 0.94 : 0.92);
-  M.head = mesh([563 - 450 * hk, B.chin - H.chin * hk, 900 * hk, 1100 * hk], 14);
+  M.head = mesh([563 - 450 * hk, B.chin - lift - H.chin * hk, 900 * hk, 1100 * hk], 14);
   const J = B.joints, mir = J[1].map((q) => [1124 - q[0], q[1]]);
   const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const bones = (j) => { const u = len(j[0], j[1]), m = len(j[1], j[2]); return [[j[0], j[1], -0.14 * u, 0.32 * u], [j[1], j[2], -0.2 * m, 0.2 * m], [j[2], j[3], -0.08 * m, 0.08 * m]]; };
