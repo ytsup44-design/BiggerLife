@@ -990,10 +990,10 @@
                 } else {
                   const t = Math.round(0.1 * e.price);
                   if (state.money < t) return o(t, `for the 10% down payment on the ${carName(e)}`);
-                  if (!chance(state.job ? 0.85 : 0.3))
+                  if (!chance(state.job || (window.BL && BL.star && BL.star.on && BL.star.on()) ? 0.85 : 0.3))
                     return notice(
                       "Loan denied",
-                      `The bank rejected your car loan application${state.job ? "" : " because you have no income"}.`,
+                      `The bank rejected your car loan application${state.job || (window.BL && BL.star && BL.star.on && BL.star.on()) ? "" : " because you have no income"}.`,
                     );
                   (state.money -= t),
                     (e.loanYears = 5),
@@ -1584,10 +1584,10 @@
                     const t = Math.round(0.2 * e.price);
                     if (state.money < t)
                       return show("Insufficient Funds", `You need ${usd(t)} for the 20% down payment.`);
-                    if (!chance(state.job ? 0.8 : 0.3))
+                    if (!chance(state.job || (window.BL && BL.star && BL.star.on && BL.star.on()) ? 0.8 : 0.3))
                       return show(
                         "Mortgage Denied",
-                        `The bank rejected your mortgage application${state.job ? "" : " because you have no income"}.`,
+                        `The bank rejected your mortgage application${state.job || (window.BL && BL.star && BL.star.on && BL.star.on()) ? "" : " because you have no income"}.`,
                       );
                     (state.money -= t), (e.yearsLeft = 30), (e.loan = e.price - t);
                   }

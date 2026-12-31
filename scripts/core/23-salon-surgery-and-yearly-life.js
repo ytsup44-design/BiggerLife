@@ -1274,6 +1274,8 @@
                         ? [state.job.icon || jobIcon(state.job), state.job.t]
                         : spj
                           ? [spj[0], spj[1]]
+                          : window.BL && BL.star && BL.star.on && BL.star.on() && BL.star.c() && !BL.star.c().ended
+                          ? [t("2b50"), BL.star.K[BL.star.c().kind].title(BL.star.c()) || BL.star.K[BL.star.c().kind].n]
                           : state.school && state.school.college
                           ? ["school/apple.png", `${state.school.level} Student`]
                           : e < 6
