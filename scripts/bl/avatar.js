@@ -13,9 +13,9 @@ try {
 const DIR = "bl/av/";
 let DB = null, cur = null, pose_ = "Relaxed", body_ = null;
 const IMG = {}, READY = {};
-const img = (n) => IMG[n] || (IMG[n] = new Promise((ok, no) => { const i = new Image(); i.onload = () => { READY[n] = i; ok(i); }; i.onerror = () => { delete IMG[n]; no(new Error(n)); }; i.src = DIR + n + ".webp?v=3"; }));
+const img = (n) => IMG[n] || (IMG[n] = new Promise((ok, no) => { const i = new Image(); i.onload = () => { READY[n] = i; ok(i); }; i.onerror = () => { delete IMG[n]; no(new Error(n)); }; i.src = DIR + n + ".webp?v=4"; }));
 const cnv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-const ready = fetch(DIR + "data.json?v=11").then((r) => r.json()).then((d) => { d.groups = [...new Set(d.heads.flatMap((h) => h.t))]; return (DB = d); });
+const ready = fetch(DIR + "data.json?v=12").then((r) => r.json()).then((d) => { d.groups = [...new Set(d.heads.flatMap((h) => h.t))]; return (DB = d); });
 const STATES=['blink','smile','wink','laugh','surprised','sad','angry','shy','flirty'];
 const HCOL={Black:[[14,10,12],[26,21,24],[44,37,40],[92,80,82]],'Dark brown':[[30,17,12],[58,34,23],[88,54,36],[148,102,72]],Brown:[[52,28,16],[100,62,38],[142,94,60],[200,150,104]],Auburn:[[52,18,14],[96,38,28],[134,58,40],[196,108,78]],Ginger:[[96,42,16],[170,84,32],[214,120,52],[250,180,110]],Blonde:[[112,74,38],[188,143,84],[226,188,124],[252,230,178]],Grey:null,White:[[140,136,138],[196,192,190],[226,224,220],[252,250,248]],Rose:[[96,44,56],[178,100,118],[218,142,156],[250,200,206]],Blue:[[20,30,66],[44,66,128],[68,104,176],[150,184,232]]};
 const PAL={White:[240,238,234],Black:[52,50,56],Beige:[212,188,148],Brown:[132,92,66],Red:[190,52,54],Pink:[230,140,168],Blue:[72,110,170],Navy:[46,56,92],Green:[64,116,88],Yellow:[232,192,76]};
@@ -56,17 +56,36 @@ const files=p=>{const H=DB.heads[p.head],n=['head'+H.s];if(p.hair>=0)n.push('hai
 const have=p=>files(p).every(n=>READY[n]);
 /* the head picture keeps its own jaw and neck; only its shirt goes. Below the mouth, each row keeps the skin around the middle */
 const CUTS = new Map();
-function cutout(H) {
-  let c = CUTS.get(H);
+/* the head picture without the green screen left on its ears and jaw: olive pixels become skin brown, eyes left alone */
+const CLEAN = new Map();
+function clean(H) {
+  let c = CLEAN.get(H);
   if (c) return c;
   c = cnv(900, 1100);
   const x = c.getContext("2d", { willReadFrequently: true }), b = H.b;
   x.drawImage(READY["head" + H.s], b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
+  const d = x.getImageData(0, 0, 900, 1100), q = d.data;
+  for (let v = 0; v < 1100; v++) for (let u = 0; u < 900; u++) {
+    if (v <= H.mouth && Math.abs(u - 450) <= 90) continue;
+    const i = (v * 900 + u) * 4;
+    q[i + 1] = Math.min(q[i + 1], q[i + 2] + 0.55 * Math.max(0, q[i] - q[i + 2]));
+  }
+  x.putImageData(d, 0, 0);
+  CLEAN.set(H, c);
+  if (CLEAN.size > 40) CLEAN.delete(CLEAN.keys().next().value);
+  return c;
+}
+function cutout(H) {
+  let c = CUTS.get(H);
+  if (c) return c;
+  c = cnv(900, 1100);
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.drawImage(clean(H), 0, 0);
   const d = x.getImageData(0, 0, 900, 1100), q = d.data, [L, R] = H.nk;
   /* H.nk: the edges of this face's own jaw and neck, every 4 rows from the mouth down; everything else there is shirt */
   let nl = 0, nr = 900;
   /* a grown-up's neck stops just past the collar; the body carries it on from there */
-  const end = H.age === "child" || H.age === "teen" ? 1100 : H.jb + 40;
+  const end = H.age === "child" || H.age === "teen" ? 1100 : H.jb + 26;
   for (let v = H.mouth; v < 1100; v++) {
     const t = (v - H.mouth) / 4, n = t | 0, m = Math.min(n + 1, L.length - 1);
     let l = n < L.length ? L[n] + (L[m] - L[n]) * (t - n) - 4 : 900, r = n < L.length ? R[n] + (R[m] - R[n]) * (t - n) + 4 : 0;
@@ -98,13 +117,39 @@ function fitted(H,hr){const sx=H.ew/100*1.012,C=345,A=483,up=(H.ey-H.top+2)/(A-C
 function trim(x,layer,H,q){const d=layer.getContext('2d').getImageData(0,0,layer.width,layer.height).data,W=layer.width,lim=Math.round((H.eye[2]-50)*q),a=Math.round((450-H.sw*.3)*q),b=Math.round((450+H.sw*.3)*q),tops=[];
  for(let i=a;i<=b;i+=2){let y=0;while(y<lim&&d[(y*W+i)*4+3]<120)y++;if(y>=lim)return;tops.push([i/q,y/q])}
  x.save();x.globalCompositeOperation='destination-out';x.beginPath();x.moveTo(tops[0][0],0);tops.forEach(([u,v])=>x.lineTo(u,v+3));x.lineTo(tops[tops.length-1][0],0);x.closePath();x.fill();x.restore()}
+/* the hair behind the head, so no holes show by the ears: each row between the two sides is filled, fading out under the chin */
+const BACKS = new Map();
+function backHair(x, q, H, p, put, hs) {
+  const key = p.head + ":" + p.hair + ":" + p.col;
+  let c = BACKS.get(key);
+  if (!c) {
+    const h = DB.hair[p.hair], src = tinted(hs, h.f, p.col, "f" + p.hair);
+    c = cnv(900, 1100);
+    const g = c.getContext("2d", { willReadFrequently: true });
+    put(g, h.f, src);
+    const d = g.getImageData(0, 0, 900, 1100).data, from = H.eye[2] - 20, to = H.jb + 30, rows = [];
+    for (let v = from; v < to; v += 2) {
+      let l = 0, r = 0;
+      for (let u = 450; u > 120 && !l; u--) if (d[(v * 900 + u) * 4 + 3] > 200) l = u;
+      for (let u = 450; u < 780 && !r; u++) if (d[(v * 900 + u) * 4 + 3] > 200) r = u;
+      if (l && r && r - l < H.sw * 1.6) rows.push([v, l, r]);
+    }
+    g.clearRect(0, 0, 900, 1100);
+    const tone = HCOL[p.col] ? HCOL[p.col][1] : [74, 71, 68];
+    g.fillStyle = "rgb(" + tone.join() + ")";
+    for (const [v, l, r] of rows) { g.globalAlpha = Math.min(1, (to - v) / 45); g.fillRect(l - 3, v, r - l + 6, 2); }
+    BACKS.set(key, c);
+    if (BACKS.size > 40) BACKS.delete(BACKS.keys().next().value);
+  }
+  x.drawImage(c, 0, 0);
+}
 function compose(c,p,f,bust,tears,q=1){const x=c.getContext('2d'),H=DB.heads[p.head];x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.setTransform(q,0,0,q,0,0);
  const put=fitted(H,p.hair>=0?DB.hair[p.hair]:null),full=(ctx,cv_)=>ctx.drawImage(cv_,0,0,900,1100);
  const hr=p.hair>=0?DB.hair[p.hair]:null,hs=hr&&READY['hair'+hr.s];
- /* the dark back layers are hard-edged blocks, so hair is drawn without them */
+ if(hr)backHair(x,q,H,p,put,hs);
  /* the back of the hair goes behind the neck: take the neck's shape out of it (nk is half its width) */
  if(p.nk){const c=H.cx||450,w=p.nk;x.save();x.globalCompositeOperation='destination-out';x.beginPath();x.moveTo(c-w,H.jb-70);x.lineTo(c-w,H.jb+40);x.quadraticCurveTo(c-w,H.jb+90,c-w-30,1100);x.lineTo(c+w+30,1100);x.quadraticCurveTo(c+w,H.jb+90,c+w,H.jb+40);x.lineTo(c+w,H.jb-70);x.fill();x.restore()}
- const[base,bx]=scratch('base',q),b=H.b;bx.drawImage(READY['head'+H.s],b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7]);
+ const[base,bx]=scratch('base',q),b=H.b;bx.drawImage(clean(H),0,0);
  let layer=null;
  if(hr){const[lc,lx]=scratch('hair',q);layer=lc;
   if(hr.f)put(lx,hr.f,tinted(hs,hr.f,p.col,'f'+p.hair));
@@ -255,7 +300,7 @@ async function bodyFor(p, name) {
   const jawY = nk0[2] - 8;
   const hh = H.chin - H.top, size = Math.sqrt(hh * H.sw * (isKid(p.a) ? hh / H.sw : 1.42));
   const hs = ownBody(p.a) ? B.H / hh : (B.H / (p.g === "m" ? 335 : 286)) * (hh / size) ** 0.5 * 1.01;
-  const hk = isKid(p.a) ? hs * 0.94 : man ? 0.86 : 0.82;
+  const hk = isKid(p.a) ? hs * 0.94 : (man ? 0.86 : 0.82) * (H.k || 1);
   for (const n of B.pose ? ["body"] : ["body", "armL", "armR"]) {
     const e = B[n];
     const art = skinned(crop(sheet, e), crop(skin, e), B.skin, H.skin);
@@ -268,11 +313,20 @@ async function bodyFor(p, name) {
       /* bend the top of the body's neck to meet this face's own neck, easing back to the body 36 units down */
       const [L, R] = H.nk, row = Math.min(L.length - 1, Math.max(0, (H.jb + 20 - H.mouth) >> 2));
       const at = (t) => (563 + (t - (H.cx || 450)) * hk);
-      const top = Math.round((y - e[5]) * sy), n = Math.round(36 * sy), img_ = x.getImageData(0, top, W, n), src = img_.data.slice();
+      const top = Math.round((y - e[5]) * sy), n = Math.round(48 * sy), img_ = x.getImageData(0, top, W, n), src = img_.data.slice();
+      let d0 = null;
       for (let v = 0; v < n; v++) {
-        const k = v / n, ease = k * k * (3 - 2 * k);
-        const from = [563 - w - 40, 563 - w, 563 + w, 563 + w + 40];
-        const to = [from[0], at(L[row]) * (1 - ease) + from[1] * ease, at(R[row]) * (1 - ease) + from[2] * ease, from[3]];
+        const k = v / n;
+        let ease = k * k * (3 - 2 * k);
+        const solid = (X) => src[(v * W + Math.round((X - e[4]) * sx)) * 4 + 3] > 120;
+        let a = 563, z = 563;
+        while (a > 563 - 3 * w && solid(a - 2)) a -= 2;
+        while (z < 563 + 3 * w && solid(z + 2)) z += 2;
+        if (z - a < w) continue;
+        /* shift the body's own outline by a shrinking amount, so its shoulder curve keeps its shape */
+        if (!d0) d0 = [at(L[row]) - a, at(R[row]) - z];
+        const from = [a - 40, a, z, z + 40];
+        const to = [from[0], a + d0[0] * (1 - ease), z + d0[1] * (1 - ease), from[3]];
         for (let u = 0; u < W; u++) {
           const X = u / sx + e[4];
           if (X <= to[0] || X >= to[3]) continue;
