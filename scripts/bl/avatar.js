@@ -21,14 +21,14 @@ function trimPictures() {
   if (held <= MAX_PX) return;
   const now = performance.now();
   for (const n of Object.keys(READY).sort((a, b) => USED[a] - USED[b])) {
-    if (held <= MAX_PX || now - USED[n] < 4000) break;
+    if (held <= MAX_PX || now - USED[n] < 600) break;
     held -= READY[n].width * READY[n].height; delete READY[n]; delete IMG[n];
   }
 }
 const free = (map, max) => { while (map.size > max) { const [k, v] = map.entries().next().value; map.delete(k); v.width = v.height = 0; } };
 const img = (n) => (USED[n] = performance.now()) && IMG[n] || (IMG[n] = new Promise((ok, no) => { const i = new Image(); i.onload = () => { READY[n] = i; USED[n] = performance.now(); held += i.width * i.height; trimPictures(); ok(i); }; i.onerror = () => { delete IMG[n]; no(new Error(n)); }; i.src = DIR + n + ".webp?v=5"; }));
 const cnv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-const ready = fetch(DIR + "data.json?v=13").then((r) => r.json()).then((d) => { d.groups = [...new Set(d.heads.flatMap((h) => h.t))]; return (DB = d); });
+const ready = fetch(DIR + "data.json?v=14").then((r) => r.json()).then((d) => { d.groups = [...new Set(d.heads.flatMap((h) => h.t))]; return (DB = d); });
 const STATES=['blink','smile','wink','laugh','surprised','sad','angry','shy','flirty'];
 const HCOL={Black:[[14,10,12],[26,21,24],[44,37,40],[92,80,82]],'Dark brown':[[30,17,12],[58,34,23],[88,54,36],[148,102,72]],Brown:[[52,28,16],[100,62,38],[142,94,60],[200,150,104]],Auburn:[[52,18,14],[96,38,28],[134,58,40],[196,108,78]],Ginger:[[96,42,16],[170,84,32],[214,120,52],[250,180,110]],Blonde:[[112,74,38],[188,143,84],[226,188,124],[252,230,178]],Grey:null,White:[[140,136,138],[196,192,190],[226,224,220],[252,250,248]],Rose:[[96,44,56],[178,100,118],[218,142,156],[250,200,206]],Blue:[[20,30,66],[44,66,128],[68,104,176],[150,184,232]]};
 const PAL={White:[240,238,234],Black:[52,50,56],Beige:[212,188,148],Brown:[132,92,66],Red:[190,52,54],Pink:[230,140,168],Blue:[72,110,170],Navy:[46,56,92],Green:[64,116,88],Yellow:[232,192,76]};
@@ -59,7 +59,7 @@ function everyday(head,g,a,o){const T=o?[o]:DB.heads[head].t,dark=T.includes('b'
  if(!dark)return L;const own=L.filter(i=>DB.hair[i].x!=='s');return own.length>2?[...own,...own,...own,...L]:L}
 function tinted(sheet,e,name,key){const k=key+name;if(HC.has(k))return HC.get(k);const c=crop(sheet,e),r=HCOL[name];
  if(r){const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),p=d.data,xs=[30,100,142,190];for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const L=p[i]*.299+p[i+1]*.587+p[i+2]*.114;let n=0;while(n<2&&L>xs[n+1])n++;const f=Math.min(1,Math.max(0,(L-xs[n])/(xs[n+1]-xs[n])));for(let j=0;j<3;j++)p[i+j]=r[n][j]+(r[n+1][j]-r[n][j])*f}x.putImageData(d,0,0)}
- HC.set(k,c);free(HC,30);return c}
+ HC.set(k,c);if(HC.size>60)HC.delete(HC.keys().next().value);return c}
 function hatTint(sheet,e,name){const c=crop(sheet,e),x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),p=d.data,r=PAL[name];for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const L=(p[i]*.299+p[i+1]*.587+p[i+2]*.114)/228;for(let j=0;j<3;j++)p[i+j]=Math.min(255,r[j]*L)}x.putImageData(d,0,0);return c}
 function earring(x,p,H){const [L,R]=DB.ear[p.ear],img_=READY[(L||R)[8]],y=H.eye[2]+52;
  if(p.ear>=9){const e=L,w=e[6],h=e[7];x.drawImage(img_,e[0],e[1],e[2],e[3],450+(p.ear===9?20:0)-w/2,H.eye[2]+(p.ear===9?48:66)-h/2,w,h);return}
@@ -260,7 +260,7 @@ const FEELS = (m) => (/cry/.test(m) ? "cry" : /ang|mad|fur/.test(m) ? "angry" : 
 async function needsAll(p, feel) {
   const n = files(p);
   if (feel !== "calm") n.push("face" + DB.heads[p.head].s);
-  await Promise.all(n.map(img));
+  do await Promise.all(n.map(img)); while (!n.every((x) => READY[x])); /* one may be dropped while another is still loading */
 }
 /* ---------- faces: the game asks for a 250 x 250 picture */
 const faces = new Map();
@@ -362,8 +362,9 @@ async function bodyFor(p, name) {
   const art = (Math.atan2(J[0][0][0] - J[0][2][0], J[0][2][1] - J[0][0][1]) * 180) / Math.PI;
   const o = { used: performance.now(), key, T, M, info: { B, bones: [bones(J[0]), bones(mir)], off: 23 - art, chin: B.chin, nk: isKid(p.a) ? 0 : (man ? 56 : 45) / hk }, head: "" };
   BODIES.set(key, o);
-  while (BODIES.size > 24) {
+  while (BODIES.size > 16) {
     const [k, v] = [...BODIES].sort((a, b) => a[1].used - b[1].used)[0];
+    if (performance.now() - v.used < 1000) break; /* on screen right now */
     BODIES.delete(k); v.dead = true;
     Object.values(v.T).forEach((t) => gl.deleteTexture(t));
   }
@@ -449,7 +450,7 @@ function tick(ms) {
   const clock = ms / 1000;
   for (const v of VIEWS) {
     const f = v.f;
-    if (!v.isConnected) { f.gone ||= ms; if (ms - f.gone > (f.seen ? 10000 : 60000)) { v.width = v.height = 0; VIEWS.delete(v); } continue; }
+    if (!v.isConnected) { f.gone ||= ms; if (ms - f.gone > (f.seen ? 1500 : 8000)) { v.width = v.height = 0; VIEWS.delete(v); } continue; }
     f.gone = 0;
     f.seen = true;
     const r = v.getBoundingClientRect();
@@ -459,7 +460,7 @@ function tick(ms) {
     if (v.height !== size) { v.width = size / 2; v.height = size; }
     let t = clock - f.t0;
     if (f.anim !== "idle" && ANIMS[f.anim] && t > ANIMS[f.anim]) f.anim = "idle";
-    try { paint(v, t, clock); } catch (e) { console.warn("[av] body", e); VIEWS.delete(v); }
+    try { paint(v, t, clock); f.bad = 0; } catch (e) { console.warn("[av] body", e); if (f.o) f.o.head = ""; if ((f.bad = (f.bad || 0) + 1) > 30) VIEWS.delete(v); }
   }
 }
 if (gl) requestAnimationFrame(tick);

@@ -146,6 +146,7 @@
       add({ ask: kissed ? "You both come up for air." : `${p.obj.first} smiles and doesn't leave.`, reply: [
         mood.into >= 4 && !kissed && { label: "Make out in the corner", tone: "bold", run: () => makeOut(p, mood, () => close(p, mood, drunkard, true), drunkard) },
         { label: "Ask them to come home with you", tone: kissed ? "bold" : "honest", run: ask },
+        mood.into >= 3 && n.drinks <= SOBER && !drunkard && !T.partner() && { label: "Ask to be together", tone: "sweet", run: () => { n.official = p; back(); hub(); }, then: { who: 1, say: "Together? Like, officially? ...Yes. Fuck it. Yes.", act: "cheer", face: "blush" } },
         { label: "Swap numbers", tone: "sweet", run: number, then: { who: 1, say: kissed ? "I already put mine in your phone. Under \"trouble\"." : "Call me. Actually call me. Not in three weeks.", act: "cheer", face: kissed ? "laugh" : "" } },
         { label: "Say good night", tone: "honest", run: () => { back(); hub(); }, then: { who: 1, say: kissed ? "A mystery. Fine. I like a mystery." : "It was nice. Good night, you.", act: "wave" } },
       ].filter(Boolean) });
@@ -245,6 +246,7 @@
         n.met < 2 && !n.partner && { label: "Talk to someone new", tone: "bold", run: meet },
         !n.dancer && ["club", "underground"].includes(key) && { label: "Watch the dancers", tone: "bold", run: dancers },
         n.partner && !n.snog && n.moves > 0 && { label: `Make out with ${friend.obj.first} in the corner`, tone: "bold", run: () => { n.moves++; n.snog = true; makeOut(friend, { into: 5 }, hub, false); } },
+        !n.gold && !n.partner && BL.dig && key !== "karaoke" && { label: "Buy a drink for the one eyeing your watch", tone: "bold", run: () => { n.gold = true; add(tell("They're young, gorgeous, and they've already priced your shoes. You walk over anyway.")); end(); } },
         !n.vip && sp.ok && sp,
         n.moves > 0 && { label: "Call it a night", tone: "honest", run: end },
       ].filter(Boolean) });
@@ -284,7 +286,9 @@
     else { n.fun = 2 + Math.floor(Math.random() * 6); if (Math.random() < 0.35 && !n.partner) n.out.push(["number", M.make()]); }
     if (state.lifeId !== n.life || state.dead) return n;
     N.finish(n);
+    if (n.official) { M.keep(n.official, `You met at ${n.v.log}`); T.together(M.entry(n.official.obj)); renderStats(); }
     if (n.home) M.home(n.home);
+    if (n.gold) void M.calm(() => BL.dig.meet(["sweet", "pro", "influ", "honest"].find((k) => !(state.blDigs || {}).seen?.[k]) || "sweet", BL.dig.next));
     /* a night with someone else comes first; the dinner invitation waits its turn */
     const rich = n.out.find(([kind]) => kind === "sugar");
     if (rich) void M.calm(() => BL.sugar.meet(rich[1]));
