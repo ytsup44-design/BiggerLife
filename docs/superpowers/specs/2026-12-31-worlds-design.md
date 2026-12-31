@@ -27,3 +27,20 @@ Home and street art, daily stories, school, work, family rules, weddings, holida
 ## Rules that still apply
 Romance only between adults; cousin stories as in 2026-12-29-arranged-and-cousins.md.
 Looks and customs are respectful, never caricature. No political figures in stories.
+
+## Romance by country (adults only, the door closes)
+Each country pack sets its own:
+- how you meet (family introductions, matchmakers, apps, cafes, group outings)
+- dating rules (open or secret, chaperones, who moves first)
+- the family's say (approval, visits, negotiations, gossip)
+- weddings, in-laws, married life, divorce
+Strict places: secret romance is sweet and tense (glances, late messages, nearly caught).
+Mixed couples: two families with different rules, language mix-ups and pet names, deciding where to live or
+going long distance.
+Heat: bold and playful. A "no" is still respected, and arranged marriage still needs both to say yes.
+
+| | Meeting | The tense bit | Wedding |
+|---|---|---|---|
+| Egypt | cousin of a friend, university, a mother with a plan | calls on the balcony, "he's just a colleague" | engagement visit, gold, the loud street party |
+| Japan | work drinks, club, matching app | nobody says it until the confession | registry office, then a quiet or themed party |
+| Brazil | carnival street party, a friend's barbecue | whether you're "staying" or dating | church or beach, the whole neighbourhood |
