@@ -46,7 +46,7 @@
       : z.s === "told" ? [["Get a moment alone", use(() => C.alone(p, again)), "alone", no ? tx("Enough for one year") : "", no], ["Ask properly", () => C.ask(p, again), "ask", "", false, "bl-go"], ["End it", () => C.end(p, back), "end", "", false, "bl-plain"]]
       : [["The dowry talks", () => C.dowry(p, again), "dowry", z.dowry ? tx("Settled. With cake") : "", !!z.dowry], ["Henna night", () => C.henna(p, again), "henna", z.henna ? tx("It's still orange") : "", !!z.henna], ["The wedding", () => C.wedding(p), "wed", z.dowry && z.henna ? usd(pr(9000)) : tx("First the talks, and the henna"), !(z.dowry && z.henna) || state.money < pr(9000), "bl-go"], ["Call it off", () => C.end(p, back), "end", "", false, "bl-plain"]]);
   };
-  BL.closeup.extend((p, tab) => { if (!C.live() || p.kind !== "fam" || tab !== "talk") return []; const o = p.obj; if (!o.blCousin && (!okay(o) || !free() || C.mine())) return []; return [{ id: "cousin", label: o.blCousin ? "The Two of You" : "Something's Different", cls: "", fn: () => { BL.closeup.close(); C.page(o); } }]; });
+  BL.closeup.extend((p, tab) => { if (!C.live() || p.kind !== "fam" || tab !== "love") return []; const o = p.obj; if (!o.blCousin && (!okay(o) || !free() || C.mine())) return []; return [{ id: "cousin", label: o.blCousin ? "The Two of You" : "Something's Different", cls: "pink", fn: () => { BL.closeup.close(); C.page(o); } }]; });
 
   /* ================= alone ================= */
   D.ALONE = [

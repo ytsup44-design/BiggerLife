@@ -13,10 +13,22 @@ try {
 document.querySelector(".phone")?.classList.add("bl-night"); /* the night-film Home goes with the new look */
 const DIR = "bl/av/";
 let DB = null, cur = null, pose_ = "Relaxed", body_ = null;
-const IMG = {}, READY = {};
-const img = (n) => IMG[n] || (IMG[n] = new Promise((ok, no) => { const i = new Image(); i.onload = () => { READY[n] = i; ok(i); }; i.onerror = () => { delete IMG[n]; no(new Error(n)); }; i.src = DIR + n + ".webp?v=4"; }));
+const IMG = {}, READY = {}, USED = {};
+/* unpacked pictures are big. Keep about this much, and drop the longest unused (never one in use this moment). */
+const MAX_PX = 45e6;
+let held = 0;
+function trimPictures() {
+  if (held <= MAX_PX) return;
+  const now = performance.now();
+  for (const n of Object.keys(READY).sort((a, b) => USED[a] - USED[b])) {
+    if (held <= MAX_PX || now - USED[n] < 4000) break;
+    held -= READY[n].width * READY[n].height; delete READY[n]; delete IMG[n];
+  }
+}
+const free = (map, max) => { while (map.size > max) { const [k, v] = map.entries().next().value; map.delete(k); v.width = v.height = 0; } };
+const img = (n) => (USED[n] = performance.now()) && IMG[n] || (IMG[n] = new Promise((ok, no) => { const i = new Image(); i.onload = () => { READY[n] = i; USED[n] = performance.now(); held += i.width * i.height; trimPictures(); ok(i); }; i.onerror = () => { delete IMG[n]; no(new Error(n)); }; i.src = DIR + n + ".webp?v=5"; }));
 const cnv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-const ready = fetch(DIR + "data.json?v=12").then((r) => r.json()).then((d) => { d.groups = [...new Set(d.heads.flatMap((h) => h.t))]; return (DB = d); });
+const ready = fetch(DIR + "data.json?v=13").then((r) => r.json()).then((d) => { d.groups = [...new Set(d.heads.flatMap((h) => h.t))]; return (DB = d); });
 const STATES=['blink','smile','wink','laugh','surprised','sad','angry','shy','flirty'];
 const HCOL={Black:[[14,10,12],[26,21,24],[44,37,40],[92,80,82]],'Dark brown':[[30,17,12],[58,34,23],[88,54,36],[148,102,72]],Brown:[[52,28,16],[100,62,38],[142,94,60],[200,150,104]],Auburn:[[52,18,14],[96,38,28],[134,58,40],[196,108,78]],Ginger:[[96,42,16],[170,84,32],[214,120,52],[250,180,110]],Blonde:[[112,74,38],[188,143,84],[226,188,124],[252,230,178]],Grey:null,White:[[140,136,138],[196,192,190],[226,224,220],[252,250,248]],Rose:[[96,44,56],[178,100,118],[218,142,156],[250,200,206]],Blue:[[20,30,66],[44,66,128],[68,104,176],[150,184,232]]};
 const PAL={White:[240,238,234],Black:[52,50,56],Beige:[212,188,148],Brown:[132,92,66],Red:[190,52,54],Pink:[230,140,168],Blue:[72,110,170],Navy:[46,56,92],Green:[64,116,88],Yellow:[232,192,76]};
@@ -47,14 +59,14 @@ function everyday(head,g,a,o){const T=o?[o]:DB.heads[head].t,dark=T.includes('b'
  if(!dark)return L;const own=L.filter(i=>DB.hair[i].x!=='s');return own.length>2?[...own,...own,...own,...L]:L}
 function tinted(sheet,e,name,key){const k=key+name;if(HC.has(k))return HC.get(k);const c=crop(sheet,e),r=HCOL[name];
  if(r){const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),p=d.data,xs=[30,100,142,190];for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const L=p[i]*.299+p[i+1]*.587+p[i+2]*.114;let n=0;while(n<2&&L>xs[n+1])n++;const f=Math.min(1,Math.max(0,(L-xs[n])/(xs[n+1]-xs[n])));for(let j=0;j<3;j++)p[i+j]=r[n][j]+(r[n+1][j]-r[n][j])*f}x.putImageData(d,0,0)}
- HC.set(k,c);if(HC.size>120)HC.delete(HC.keys().next().value);return c}
+ HC.set(k,c);free(HC,30);return c}
 function hatTint(sheet,e,name){const c=crop(sheet,e),x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),p=d.data,r=PAL[name];for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const L=(p[i]*.299+p[i+1]*.587+p[i+2]*.114)/228;for(let j=0;j<3;j++)p[i+j]=Math.min(255,r[j]*L)}x.putImageData(d,0,0);return c}
 function earring(x,p,H){const [L,R]=DB.ear[p.ear],img_=READY[(L||R)[8]],y=H.eye[2]+52;
  if(p.ear>=9){const e=L,w=e[6],h=e[7];x.drawImage(img_,e[0],e[1],e[2],e[3],450+(p.ear===9?20:0)-w/2,H.eye[2]+(p.ear===9?48:66)-h/2,w,h);return}
  [[L,-1],[R,1]].forEach(([e,d])=>{if(!e)return;const c=crop(img_,e),g=c.getContext('2d').getImageData(0,0,c.width,Math.min(6,c.height)).data;let s=0,n=0;for(let i=0;i<g.length;i+=4)if(g[i+3]>90){s+=(i/4)%c.width;n++}
   const ax=(n?s/n:c.width/2)*e[6]/e[2];x.drawImage(c,450+d*(H.ew-13)-ax,y-(e[7]<40?e[7]/2:8),e[6],e[7])})}
 const files=p=>{const H=DB.heads[p.head],n=['head'+H.s];if(p.hair>=0)n.push('hair'+DB.hair[p.hair].s);if(p.beard>=0)n.push(DB.beard[p.beard][8]);if(p.hat>=0)n.push(DB.hat[p.hat][8]);if(p.ear>=0)n.push((DB.ear[p.ear][0]||DB.ear[p.ear][1])[8]);return n};
-const have=p=>files(p).every(n=>READY[n]);
+const have=p=>files(p).every(n=>(USED[n]=performance.now(),READY[n]));
 /* the head picture keeps its own jaw and neck; only its shirt goes. Below the mouth, each row keeps the skin around the middle */
 const CUTS = new Map();
 /* the head picture without the green screen left on its ears and jaw: olive pixels become skin brown, eyes left alone */
@@ -73,7 +85,7 @@ function clean(H) {
   }
   x.putImageData(d, 0, 0);
   CLEAN.set(H, c);
-  if (CLEAN.size > 40) CLEAN.delete(CLEAN.keys().next().value);
+  free(CLEAN, 8);
   return c;
 }
 function cutout(H) {
@@ -103,7 +115,7 @@ function cutout(H) {
   }
   x.putImageData(d, 0, 0);
   CUTS.set(H, c);
-  if (CUTS.size > 40) CUTS.delete(CUTS.keys().next().value);
+  free(CUTS, 8);
   return c;
 }
 const POOL={};
@@ -140,7 +152,7 @@ function backHair(x, q, H, p, put, hs) {
     g.fillStyle = "rgb(" + tone.join() + ")";
     for (const [v, l, r] of rows) { g.globalAlpha = Math.min(1, (to - v) / 45); g.fillRect(l - 3, v, r - l + 6, 2); }
     BACKS.set(key, c);
-    if (BACKS.size > 40) BACKS.delete(BACKS.keys().next().value);
+    free(BACKS, 8);
   }
   x.drawImage(c, 0, 0);
 }
@@ -348,11 +360,11 @@ async function bodyFor(p, name) {
   const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const bones = (j) => { const u = len(j[0], j[1]), m = len(j[1], j[2]); return [[j[0], j[1], -0.14 * u, 0.32 * u], [j[1], j[2], -0.2 * m, 0.2 * m], [j[2], j[3], -0.08 * m, 0.08 * m]]; };
   const art = (Math.atan2(J[0][0][0] - J[0][2][0], J[0][2][1] - J[0][0][1]) * 180) / Math.PI;
-  const o = { T, M, info: { B, bones: [bones(J[0]), bones(mir)], off: 23 - art, chin: B.chin, nk: isKid(p.a) ? 0 : (man ? 56 : 45) / hk }, head: "" };
+  const o = { used: performance.now(), key, T, M, info: { B, bones: [bones(J[0]), bones(mir)], off: 23 - art, chin: B.chin, nk: isKid(p.a) ? 0 : (man ? 56 : 45) / hk }, head: "" };
   BODIES.set(key, o);
-  if (BODIES.size > 60) {
-    const [k, v] = BODIES.entries().next().value;
-    BODIES.delete(k);
+  while (BODIES.size > 24) {
+    const [k, v] = [...BODIES].sort((a, b) => a[1].used - b[1].used)[0];
+    BODIES.delete(k); v.dead = true;
     Object.values(v.T).forEach((t) => gl.deleteTexture(t));
   }
   return o;
@@ -360,7 +372,12 @@ async function bodyFor(p, name) {
 function paint(view, t, clock) {
   const f = view.f;
   let o = f.o;
-  if (!o || !have(f.p)) return;
+  if (!o) return;
+  if (o.dead || !have(f.p)) { /* dropped to save memory: fetch it again */
+    if (!f.again) { f.again = true; Promise.all([needsAll(f.p, f.feel), bodyFor(f.p)]).then(([, b]) => { f.o = b; }).catch((e) => console.warn("[av] body", e)).finally(() => { f.again = false; }); }
+    return;
+  }
+  o.used = performance.now();
   cur = f.p; pose_ = f.pose;
   const anim = f.anim === "idle" || !ANIMS[f.anim] ? "idle" : f.anim;
   const want = view.closest(".bl-world[data-pose=sofa], .bl-world[data-pose=table]") ? "sit" : f.gesture === "kneel" ? "kneel" : anim === "wave" ? "wave"
@@ -392,11 +409,11 @@ function paint(view, t, clock) {
     const c = clock + f.seed * 5, side = f.id % 2 ? 1 : -1, w = Math.sin(c * 0.8) + Math.sin(c * 0.33) * 0.6;
     P.sway += w * 9; P.knee += w * 5; P.lift += P.br * 5; P.tilt += Math.sin(c * 0.47) * 2.5 + Math.sin(c * 1.13);
     const drift = P.br * 2.5 + Math.sin(c * 1.3) * 1.5; arms([drift + w * 1.5, P.br * 2, 0], [drift - w * 1.5, P.br * 2, 0]);
-    const n = Math.floor(c / 6), k = c % 6, e = k < 2.4 ? Math.sin((Math.PI * k) / 2.4) ** 2 : 0, act = (n * 7 + f.id) % 5, one = (v) => (side > 0 ? arms(v, [0, 0, 0]) : arms([0, 0, 0], v));
+    const n = Math.floor(c / 6), k = c % 6, e = k < 2.4 ? Math.sin((Math.PI * k) / 2.4) ** 2 : 0, act = (n * 7 + f.id) % 5;
     if (act === 0) { P.tilt += e * 7 * side; P.lean += e * 5 * side; } /* look over there */
     else if (act === 1) { P.sway += e * 20 * side; P.knee += e * 12 * side; P.tilt -= e * 4 * side; } /* weight onto one hip */
-    else if (act === 2) one([e * 8, e * (26 + Math.sin(clock * 6) * 4), 0]); /* lift a hand */
-    else if (act === 3) { P.lift += e * 16; arms([e * 9, e * 4, 0], [e * 9, e * 4, 0]); P.tilt += e * 3 * side; } /* stretch up */
+    else if (act === 2) { P.tilt -= e * 6 * side; P.br += e * 0.8; } /* a deep breath, head to one side. No arm lifts: sleeves tear */
+    else if (act === 3) { P.lift += e * 16; arms([e * 4, 0, 0], [e * 4, 0, 0]); P.tilt += e * 3 * side; } /* stretch up */
     else { P.lift += Math.abs(Math.sin(k * 5)) * e * 9; P.sway += Math.sin(k * 5) * e * 8; } /* a little bounce */
   }
   /* a drawn pose already has its arms and legs: only breathe */
@@ -432,12 +449,13 @@ function tick(ms) {
   const clock = ms / 1000;
   for (const v of VIEWS) {
     const f = v.f;
-    if (!v.isConnected) { if (f.seen) VIEWS.delete(v); continue; }
+    if (!v.isConnected) { f.gone ||= ms; if (ms - f.gone > (f.seen ? 10000 : 60000)) { v.width = v.height = 0; VIEWS.delete(v); } continue; }
+    f.gone = 0;
     f.seen = true;
     const r = v.getBoundingClientRect();
     if (!r.width || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
     const tall = Math.min(r.height, r.width * 2) * Math.min(3, window.devicePixelRatio || 1);
-    const size = [400, 800, 1200, 1600].find((n) => n >= tall * 0.95) || 1600;
+    const size = [400, 800, 1200].find((n) => n >= tall * 0.95) || 1200;
     if (v.height !== size) { v.width = size / 2; v.height = size; }
     let t = clock - f.t0;
     if (f.anim !== "idle" && ANIMS[f.anim] && t > ANIMS[f.anim]) f.anim = "idle";
@@ -445,6 +463,7 @@ function tick(ms) {
   }
 }
 if (gl) requestAnimationFrame(tick);
+BL.avStats = () => ({ pictureMB: Math.round((held * 4) / 1e6), bodies: BODIES.size, views: VIEWS.size });
 /* which of their own outfits fits this moment */
 function occasion(p, q) {
   const k = bodyKeyOf(q), has = (n) => DB.bodies[k].some((b) => b.name === n);
