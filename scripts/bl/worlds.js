@@ -37,7 +37,7 @@
     steps: [
       ["{n} from the building opposite is hanging washing at one in the morning. So are you. Neither of you does washing.", [
         ["\"Your sock's escaped\"", "~tease.75", "It's on the baker's awning. {n} laughs so loudly that three windows light up.", "spk+10 hap+5", "{n} says it isn't {n}'s sock and goes in. It's definitely {n}'s sock.", "spk-3"],
-        ["\"I've been waiting an hour for you\"", "~bold.55", "{n} drops the pegs. \"An HOUR? With that one shirt?\"", "spk+14 hap+6", "{n} shuts the balcony door. The light stays on.", "spk-2"],
+        ["\"I've been waiting an hour for you\"", "~bold.55", "{n} drops the pegs. \"An HOUR? In that shitty shirt?\"", "spk+14 hap+6", "{n} shuts the balcony door. The light stays on.", "spk-2"],
         ["Lower a note in the basket", "~sweet.8", "The basket comes back up with your note and half a mango.", "spk+12 hap+5", "The doorman intercepts the basket and eats whatever was in it.", "hap-2"],
         only("Shy", ["Wave with two fingers", "", "{n} waves back with two fingers. It goes on for a week, and neither of you says one word.", "spk+11 hap+4"]),
       ], { jump: (i, r) => (r.ok ? null : "end") }],
@@ -49,7 +49,7 @@
       ["You meet by the river. Twenty minutes in, your uncle's taxi pulls up at the kerb.", [
         ["Introduce {n} as a colleague", "~tease.6", "\"What work?\" \"Very important work,\" says {n}. Your uncle drives off doubting it.", "spk+10", "\"You don't have a job,\" says your uncle. Everyone knows by sunset.", "hap-5 spk+6"],
         ["Hide behind a corn seller", "", "The corn seller charges you for the corn AND for the hiding.", "spk+9 hap+4"],
-        ["Stand your ground", "~bold.65", "\"Uncle, this is {n}.\" He looks for a long time. \"Get in. Both of you. I'm not leaving you here.\"", "spk+14 hap+6", "He says nothing at all, which is the worst thing he's ever said.", "hap-6"],
+        ["Stand your ground", "~bold.65", "\"Uncle, this is {n}.\" He looks for a long time. \"Get in, both of you, before I change my damn mind.\"", "spk+14 hap+6", "He says nothing at all, which is the worst thing he's ever said.", "hap-6"],
         only("Stubborn", ["\"I'm not getting in the taxi\"", "", "He waits with the meter running. After nine minutes he gives up and buys you both juice.", "spk+13 hap+5"]),
       ]],
       ["{n}'s family is coming on Thursday. Your mother has cleaned the ceiling.", [

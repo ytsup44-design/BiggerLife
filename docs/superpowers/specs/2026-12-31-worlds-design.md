@@ -44,3 +44,15 @@ Heat: bold and playful. A "no" is still respected, and arranged marriage still n
 | Egypt | cousin of a friend, university, a mother with a plan | calls on the balcony, "he's just a colleague" | engagement visit, gold, the loud street party |
 | Japan | work drinks, club, matching app | nobody says it until the confession | registry office, then a quiet or themed party |
 | Brazil | carnival street party, a friend's barbecue | whether you're "staying" or dating | church or beach, the whole neighbourhood |
+
+## Romance answers (31 Dec, five sets). Adults only, both say yes, very flirty, never graphic.
+- Flirting: tap choices, text chat, touch/gestures. Town, work/study, parties, home. They flirt first, each has a type,
+  jealousy, they can say no.
+- Making love: set the mood, slow build, spontaneous, they start it. Home, getaways, risky spots, special nights.
+  Morning after, closer or distant, babies. Long love: keep the spark, rough patches, affairs with consequences, vows.
+- Cousin (traditional): families suggest, met again, secret first, childhood promise. Taboo: hide, tell, move, let go.
+- Arranged: matchmaker, negotiations, getting to know, love after. Saying no depends on the family.
+- Play: faces react, heat meter, phone screen, surprise moments. Romance turns up often. Build everything together.
+Adults swear naturally in new dialogue; children and teens never.
+Features already in the game (flirting, messages, Make Love, hook-ups, cheating, gold diggers, affairs, arranged, cousins)
+are expanded only, never changed or removed.
