@@ -90,6 +90,9 @@
     const look = { ...(p.look || {}) }, tint = LK.TINT[p.era || key]; if (tint && age < 60 && !me) look.hair = tint[hash(p.seed) % tint.length];
     if (age >= 62) look.hair = "#c9c9c9";
     LK.cut(look, style.hair, p.g, age); Object.assign(look, { accRoll: 1, hatRoll: 1, scarRoll: 1, npcAcc: { eyewear: null, headwear: null, mask: null, scar: null, patch: null } });
-    const r = f0({ ...p, look }), body = r.firstChild, [b, f] = LK.layer(style); body.prepend(b); body.append(f); r.classList.add("er-fig"); return r;
+    const r = f0({ ...p, look });
+    /* these hats are drawn for the old heads, and would swamp the new ones */
+    if (r.classList.contains("bl-av")) return r;
+    const body = r.firstChild, [b, f] = LK.layer(style); body.prepend(b); body.append(f); r.classList.add("er-fig"); return r;
   };
 })();
