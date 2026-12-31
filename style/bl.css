@@ -943,3 +943,23 @@ html.bl-fit .phone.bl { max-width: none !important; }
 .phone.bl.bl-night #blActions #ageBtn::before, .phone.bl.bl-night #blActions #ageBtn::after { display: none !important; }
 .phone.bl.bl-night #blRings { top: 126px !important; gap: 4px !important; }
 .phone.bl.bl-night #blActions #ageBtn { border-image: none !important; box-shadow: none !important; }
+
+/* ===== design C on the other screens: People, Work, Assets, Town and story pages ===== */
+.phone.bl.bl-night :is(#blPeople, #blStory, #blTown) { background: radial-gradient(120% 60% at 50% 0, #2a1d52, #0b0618 70%) !important; }
+.phone.bl.bl-night :is(#blPeople, #blStory, #blTown) > header { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+.phone.bl.bl-night :is(#blPeople, #blStory, #blTown) > header::before, .phone.bl.bl-night :is(#blPeople, #blStory, #blTown) > header::after { display: none !important; }
+.phone.bl.bl-night :is(#blPeople, #blStory, #blTown) > header h2 { color: #fff !important; text-shadow: none !important; }
+.phone.bl.bl-night :is(#blPeople, #blStory, #blTown) > header button { background: #ffffff26 !important; border: 0 !important; border-radius: 26px !important; color: #fff !important; box-shadow: none !important; }
+.phone.bl.bl-night :is(.bl-schoolbody, .bl-townbody, .es) { background-color: transparent !important; background-image: none !important; }
+.phone.bl.bl-night :is(.bl-schoolbody, .bl-townbody) { padding-bottom: 76px !important; }
+.phone.bl.bl-night .bl-peoplefoot { background: transparent !important; border: 0 !important; padding-bottom: 72px !important; }
+/* list buttons and cards: dark glass */
+.phone.bl.bl-night :is(.bl-schoolacts > button, .bl-needs, .bl-needs button, .bl-filters button, .es-penny p, .es-plate) { background: #ffffff1a !important; border: 1px solid #ffffff33 !important; border-radius: 18px !important; box-shadow: none !important; color: #fff !important; }
+.phone.bl.bl-night :is(.bl-schoolacts > button, .bl-needs, .bl-needs button, .bl-filters button, .es-penny p, .es-plate) * { color: #fff !important; text-shadow: none !important; }
+.phone.bl.bl-night .es-plate { background: #0b0618cc !important; }
+/* the main action and the picked filter: the white pill */
+.phone.bl.bl-night :is(.bl-dosome, .bl-schoolacts > button.bl-go, #blStory button.bl-go, .bl-filters button.on, .bl-filters button[aria-pressed="true"]) { background: #fff !important; border: 0 !important; border-radius: 28px !important; box-shadow: none !important; color: #1a0f33 !important; }
+.phone.bl.bl-night :is(.bl-dosome, .bl-schoolacts > button.bl-go, #blStory button.bl-go, .bl-filters button.on, .bl-filters button[aria-pressed="true"]) * { color: #1a0f33 !important; }
+.phone.bl.bl-night :is(.bl-roomview, .bl-map) { border-color: #ffffff33 !important; border-radius: 18px !important; }
+.phone.bl.bl-night { background: #0b0618 !important; }
+.phone.bl.bl-night #blStory .es-plate { background: #0b0618e6 !important; }
