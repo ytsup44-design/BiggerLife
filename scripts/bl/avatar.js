@@ -45,7 +45,7 @@ const BALDING=[290,291,293,297,299];
 function hairsOf(s,g,a){return DB.hair.map((h,i)=>i).filter(i=>{const h=DB.hair[i];return h.s===s&&!h.cut&&(h.w===g||h.w===(g==='f'?'g':'b'))})}
 const mix=(a,b,e)=>a.map((v,i)=>v+(b[i]-v)*e);
 const ease=(t,a,b,d)=>sm(a,a+d,t)*(1-sm(b-d,b,t));
-const ANIMS={wave:3.4,jump:2.1,dance:6};
+const ANIMS={wave:2.4,jump:2.1,dance:6};
 const isKid=a=>a==='child'||a==='teen';
 const ownBody=a=>a==='child'||a==='teen'||a==='old';
 const bodyKeyOf=p=>p.a==='child'?'c'+p.g:p.a==='teen'?'t'+p.g:p.a==='old'?'o'+p.g:p.g;
@@ -196,14 +196,19 @@ function warp(x,y,P,head){const c0=body_.chin,h=(1900-c0)/1495,Y=1900-(1900-y)/h
 function pose(M,P){for(const n of['body','head','armL','armR']){const m=M[n];if(!m)continue;const r=m.rest,o=m.pos;
   if(n[0]==='a'){const side=n==='armR'?1:0,a=side?P.ar:P.al,J=body_.bones[side][0][0],s0=side?1124-J[0]:J[0],q=warp(s0,J[1],P,false),ox=q[0]-s0,oy=q[1]-J[1];
    for(let i=0;i<r.length;i+=2){const p=armVertex(r[i],r[i+1],a,side);o[i]=p[0]+ox;o[i+1]=p[1]+oy}}
-  else for(let i=0;i<r.length;i+=2){const p=warp(r[i],r[i+1],P,n==='head');o[i]=p[0];o[i+1]=p[1]}}}
+  else for(let i=0;i<r.length;i+=2){let x=r[i],y=r[i+1];if(n==='body'&&P.fore)[x,y]=forearm(x,y,P.fore);const p=warp(x,y,P,n==='head');o[i]=p[0];o[i+1]=p[1]}}}
+/* the drawn wave pose: everything past the elbow swings around it. [elbow x, y, picture left, top] */
+const FORE={m:[50,560,151,-18],f:[40,405,172,89]};
+function forearm(x,y,F){const [ex,ey,left,top]=F.at,ix=x-left,iy=y-top,w=sm(0,150,ey-iy)*(1-sm(-10,10,ix-(iy<ey-230?250:105)));if(!w)return[x,y];return rot(x,y,left+ex,top+ey,F.a*w*Math.PI/180)}
 const POSES={Relaxed:{sway:0,tilt:0,knee:0},Easy:{sway:-16,tilt:-4,knee:-18},Shy:{sway:-6,tilt:6,knee:-10},Chic:{sway:14,tilt:4,knee:14}};
 function state_(name,t,clock){const kid=isKid(cur.a),Q=POSES[pose_]||POSES.Relaxed,o=kid?0:body_.off,s=Math.sin(clock*2.1),sh=v=>[v[0]+o,v[1],v[2]];
  /* some outfits are drawn with arms held out: let them hang, about 7 degrees from the side */
  const A=body_.bones&&body_.bones[0],rest=A?-Math.max(0,Math.atan2(A[0][0][0]-A[2][0][0],A[2][0][1]-A[0][0][1])*57.3-7):0;
  const P={br:(s+1)/2,sway:Q.sway,lean:0,crouch:0,lift:0,tilt:Q.tilt+Math.sin(clock*.7)*.8,al:[rest,0,0],ar:[rest,0,0],feet:0,knee:Q.knee*.5,feel:null};
  const up=v=>[v[0]+o,v[1],v[2]];
- if(name==='wave'){const e=ease(t,0,3.4,.55),w=Math.sin(t*9)*ease(t,.45,2.95,.3);P.al=mix(P.al,kid?[34,92+w*16,w*6]:up([46,104+w*18,w*8]),e);P.tilt+=5*e;P.lean=-6*e;if(t>.3&&t<3)P.feel='smile'}
+ if(name==='wave'){const e=ease(t,0,2.4,.45),w=Math.sin(t*10)*ease(t,.2,2.2,.3);
+  /* a small hello: lifting a mesh arm any higher tears the sleeve. The drawn wave pose swings its own forearm instead */
+  P.al=mix(P.al,kid?[14,32+w*14,w*8]:up([14,32+w*14,w*8]),e);P.tilt+=5*e;P.lean=-5*e;P.wave=w*13-4-26*(1-ease(t,0,2.4,.28));if(t>.2&&t<2.2)P.feel='smile'}
  if(name==='jump'){const down=ease(t,0,.6,.25),air=t>.45&&t<1.35?Math.sin(Math.PI*(t-.45)/.9):0,land=t>1.33&&t<1.85?Math.sin(Math.PI*(t-1.33)/.52):0;
   const u=sm(.4,.75,t)*(1-sm(1.05,1.45,t)),j=sm(.3,.6,t)*(1-sm(1.2,1.6,t)),a=kid?[52,8,0]:up([80,16,4]);P.crouch=down*(kid?60:85)+land*(kid?50:70);P.lift=air*(kid?150:180);P.al=mix(P.al,a,u);P.ar=mix(P.ar,a,u);P.knee*=1-j;P.feet*=1-j;P.sway*=1-j;if(t>.45&&t<1.6)P.feel='laugh'}
  if(name==='dance'){const e=ease(t,0,6,.5),k=t*Math.PI*1.6,q=Math.sin(k),m=kid?.7:1;P.sway=P.sway*(1-e)+q*30*m*e;P.lean=-q*16*m*e;P.crouch=Math.abs(Math.cos(k))*24*m*e;P.tilt=q*6*e;
@@ -418,6 +423,7 @@ function paint(view, t, clock) {
     else { P.lift += Math.abs(Math.sin(k * 5)) * e * 9; P.sway += Math.sin(k * 5) * e * 8; } /* a little bounce */
   }
   /* a drawn pose already has its arms and legs: only breathe */
+  if (posed && anim === "wave") P.fore = { a: P.wave || 0, at: FORE[f.p.g === "f" ? "f" : "m"] };
   if (posed) { P.sway = P.knee = P.feet = P.crouch = P.lean = 0; P.lift *= 0.2; P.tilt += Math.sin((clock + f.seed) * 0.9) * 1.5; }
   const blink = (clock + f.seed) % 3.7 < 0.13;
   const feel = P.feel || (blink ? "blink" : f.feel);
