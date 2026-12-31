@@ -49,6 +49,35 @@
   /* every grown-up cousin gets the Romance tab; if something's in the way, the button says what */
   BL.closeup.extend((p, tab) => { if (!C.live() || tab !== "love") return []; const o = p.obj; if (!o.blCousin && (o.kind !== "cousin" || o.dead || age(o) < 18 || o.g !== other())) return []; const why = o.blCousin ? "" : !free() ? "You're with somebody. One person at a time." : C.mine() ? "There's already a cousin in your life." : o.married ? `${o.first} is married.` : o.blCzNo ? `${o.first} said no. That's that.` : Math.abs(o.ageOffset || 0) > 12 ? "There are too many years between you." : ""; return [{ id: "cousin", label: o.blCousin ? "The Two of You" : "Something's Different", cls: "pink", fn: () => { if (why) return void notice(BL.text("Not now"), BL.text(why), null, true); BL.closeup.close(); C.page(o); } }]; });
 
+  /* your own grown cousin gets the same romance as anybody you're seeing, and a say in who finds out */
+  const sweet = (p) => { const o = p && p.obj; return !!o && C.live() && !o.dead && (o.kind === "cousin" || !!o.blCousin) && age(o) >= 18 && o.g === other() && !o.blCzNo && Math.abs(o.ageOffset || 0) <= 12 && (!C.mine() || C.mine() === o); };
+  /* the other files offer flirting and dates to a "friend", so that's what the Romance tab is told */
+  C.asFriend = (p) => (p.kind === "fam" && sweet(p) ? { ...p, kind: "friend" } : p);
+  const rom0 = S.romantic; S.romantic = (p) => sweet(p) || rom0(p);
+  const voice0 = S.voice; S.voice = (p) => (p.kind === "fam" && sweet(p) ? "friend" : voice0(p));
+  C.hide = (p) => {
+    const z = start(p.obj, "secret"), say = (line, n) => { z.talk = cl(z.talk + n); BL.closeup.open(BL.people.find(p.obj) || p); BL.closeup.reply({ ok: n <= 0, line, act: "nod" }); };
+    BL.closeup.open(BL.people.find(p.obj) || p);
+    BL.closeup.ask(`${tx("Keeping it quiet. Family whispering")}: ${z.talk}%`, [
+      { id: "cz-act", label: "Act like cousins in public", fn: () => say("Cousin. Pass the rice, cousin. God, that's hard.", -20) },
+      { id: "cz-lie", label: "Invent a cover story", fn: () => (P() < 0.7 ? say("We're planning your mother's surprise party. Obviously.", -30) : say("Your aunt asked which surprise party. There is no party.", 15)) },
+      { id: "cz-one", label: "Tell one person you trust", fn: () => (P() < 0.6 ? say("They swore on their mother. Their mother's your aunt.", -10) : say("They told the group chat. THE group chat.", 25)) },
+      ...(z.s === "secret" ? [{ id: "cz-tell", label: "Tell the family", cls: "pink", fn: () => { BL.closeup.close(); C.tell(p, T.close); } }] : []),
+      { id: "cz-back", label: "Not now", fn: () => BL.closeup.redraw() }]);
+  };
+  BL.closeup.extend((p, tab) => (tab === "love" && sweet(p) && (!p.obj.blCousin || p.obj.blCousin.s === "secret") ? [{ id: "czhide", label: "Keep It Secret", cls: "pink", fn: () => C.hide(p) }] : []));
+  if (BL.love && BL.love.after) { const after0 = BL.love.after; BL.love.after = (p, plan) => {
+    const r = after0(p, plan), o = p.obj; if (!sweet(p) || plan.interrupted) return r;
+    const z = start(o, "secret"); if (z.s !== "secret") return r;
+    z.heart = cl(z.heart + 8); z.talk = cl(z.talk + 12);
+    BL.love.then = { obj: o, fn: () => (z.talk >= 45 && P() < z.talk / 130 ? C.caught(T.person(o), T.close) : C.hide(T.person(o))) };
+    return r;
+  }; }
+  /* with a cousin it goes through the family, never straight into "partner" */
+  const quiet = (p) => { if (!p || !p.obj || p.obj.kind !== "cousin") return false; start(p.obj, "secret"); C.hide(p); return true; };
+  const tog0 = T.together; T.together = (p) => (quiet(p) ? undefined : tog0(p));
+  if (BL.love && BL.love.promote) { const up0 = BL.love.promote; BL.love.promote = (p) => (quiet(p) ? undefined : up0(p)); }
+
   /* ================= alone ================= */
   D.ALONE = [
     ["rooftop", "The roof, during the family party. Below you forty people are singing the same song in three different keys. It's cold. {n} has brought one blanket. \"Everybody thinks I'm getting ice,\" says {n}.", [["Share the blanket", "", "It's an ordinary blanket. It's the warmest you've ever been. The ice has melted by the time {n} brings it down. Nobody asks. Your grandmother looks at the water. She looks at you.", "czh+15 hap+9 cztalk+7"], ["\"What are we doing?\"", "~honest.65", "\"I don't know,\" says {n}. \"I've looked it up. I looked it up at WORK.\" You laugh until somebody downstairs says \"What's that?\"", "czh+16 tru+8 cztalk+5", "\"Getting ice,\" says {n}, very quietly, and doesn't move.", "czh+10"], ["Find the river from up here. The one from the summers", "", "It's a thin line of light, far out. \"You pushed me in,\" says {n}. \"You pushed ME in,\" you say. You'll never agree about that.", "czh+14 hap+11"]]],

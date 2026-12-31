@@ -26,7 +26,8 @@
   T.partner = () => (T.free() ? BL.people.list().filter((p) => p.kind === "lover" && p.age >= 18 && S.romantic(p) && !(p.obj.jail && p.obj.jail.until > state.age)).sort((a, b) => (b.obj.married ? 2 : 0) + (b.obj.main ? 1 : 0) - (a.obj.married ? 2 : 0) - (a.obj.main ? 1 : 0))[0] || null : null);
   T.near = (p) => !!p && !(p.obj.livesIn && p.obj.livesIn !== state.country);
   T.make = (e = {}) => { let p = M.make(e); for (let i = 0; i < 8 && BL.people.list().some((x) => x.name === p.name); i++) p = M.make(e); return p; };
-  T.keepFriend = (p) => { if (!T.find(p.obj)) { p.obj.rel = Math.max(45, p.obj.rel || 0); state.friends.push(p.obj); } };
+  /* classmates and faculty are only listed while you study, so keeping one means really adding them */
+  T.keepFriend = (p) => { const k = T.find(p.obj); if (!state.friends.includes(p.obj) && !state.lovers.includes(p.obj) && (!k || k.kind === "mate" || k.kind === "staff")) { p.obj.rel = Math.max(45, p.obj.rel || 0); state.friends.push(p.obj); } };
   T.together = (p) => { if (state.lovers.includes(p.obj)) return; const i = state.exes.findIndex((x) => nameOf(x) === p.name); if (i >= 0) { const o = state.exes.splice(i, 1)[0]; delete o.exAt; delete o.blWarm; } if (p.obj.married) { p.obj.married = false; p.obj.blTaken = true; } p.obj.rel = Math.max(65, p.obj.rel || 0); p.obj.since = state.age; addLover(p.obj); T.log(`${p.name} and I are together now.`); };
   T.breakUp = (p, line) => { const o = p.obj; if (o.married && window.MARRIAGE && MARRIAGE.settle) { const r = MARRIAGE.settle(o); T.log(line || `${p.name} and I got divorced.`); return r; } if (state.lovers.includes(o)) toEx(o); T.log(line || `${p.name} and I broke up.`); return null; };
 
