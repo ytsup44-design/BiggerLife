@@ -4,6 +4,10 @@
   <head>
     <meta name="google" content="notranslate" />
     <meta charset="utf-8" />
+    <script>
+      /* sounds download when first played, not all at start (about 30 MB) */
+      window.Audio = ((A) => { const L = function (src) { const a = new A(); a.preload = "none"; if (src) a.src = src; return a; }; L.prototype = A.prototype; return L; })(window.Audio);
+    </script>
     <script src="scripts/tools/fit.js?v=1"></script>
     <!-- game files live in unsorted/ for now: every relative path starts there -->
     <base href="unsorted/" />
@@ -587,7 +591,7 @@
     <script src="../scripts/core/23-salon-surgery-and-yearly-life.js?v=9"></script>
     <script src="../scripts/core/24-life-and-family-events.js?v=8"></script>
     <script src="../scripts/core/25-diseases-data.js?v=1"></script>
-    <script src="../scripts/core/25-health-and-event-picker.js?v=8"></script>
+    <script src="../scripts/core/25-health-and-event-picker.js?v=9"></script>
     <script src="../scripts/core/26-menus-and-saves.js?v=16"></script>
     <script src="../scripts/core/27-family-tree-data.js?v=14"></script>
     <script src="../scripts/core/28-family-tree-view.js?v=3"></script>

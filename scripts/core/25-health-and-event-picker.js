@@ -1930,7 +1930,8 @@
             ));
         },
         warmSounds = () => {
-          for (const e in SND) clip(sndSrc(SND[e])).catch(() => {});
+          /* only the button sounds; the rest download the first time they play */
+          for (const e of ["age", "choice", "dismiss", "menu"]) SND[e] && clip(sndSrc(SND[e])).catch(() => {});
         };
       AC &&
         (document.addEventListener(
