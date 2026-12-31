@@ -21,6 +21,19 @@
   const NAMES = { talk: "Conversation", compliment: "Praise", movie: "Movies", gift: "Give a Gift", deal: "Sell Something", wedding: "Plan the Wedding", gmail: "Send an Email", ask_gift: "Ask for a Gift", date: "Quick Date", prof: "Profile", mess: "Mess With Them", actup: "Act Up in Class", disrespect: "Disrespect", suckup: "Suck Up" };
   /* BiggerLife has its own fuller version of these */
   const REPLACED = { makelove: "makelove", hookup: "makelove", reconcile: "reunite", prank: "prank", propose: "bigask", wedding: "bigday" };
+  const TWINS = [
+    ["Write to Them", /^(write a love note|write a love letter|a letter by hand|write late at night|write at three|hide a note|send them a poem)/],
+    ["Ring Them", /^ring /],
+    ["The Two of Us", /^(our page|our list|the two of you|this year together)$/, true],
+  ];
+  /* what comes first for each sort of person */
+  const PICKS = {
+    lover: [/^make love/, /^kiss$/, /^plan a date/, /^flirt$/, /^(conversation|talk about something)/, /^give a gift/, /^hug$/],
+    friend: [/^(keep it secret|your secret)/, /^conversation/, /^flirt$/, /^make love/, /^(see where|ask out)/, /^(spend time|hang out)/, /^give a gift/, /^praise/],
+    ex: [/^(try again|reconcile)/, /^conversation/, /^flirt$/, /^make love/, /^apolog/, /message/],
+    parent: [/^conversation/, /^spend time/, /^hug$/, /^give a gift/, /^ask for advice/, /^praise/, /money/],
+    child: [/^conversation/, /^(spend time|play)/, /^hug$/, /^praise/, /^give a gift/, /money/],
+  };
   let tab = "talk";
   const extras = [], decor = [];
   const DID = { talk: "You talked", time: "You spent time together", compliment: "You said something kind", gift: "You gave a gift", date: "You went on a date", movie: "You went to the movies" };
@@ -94,6 +107,10 @@
     const m = memories(p)[0];
     if (m) notes.append(BL.el("p", "", `${state.birthYear + m.a}: ${plain(m.t)}`));
     const gap = p.obj.seenAt == null ? null : state.age - p.obj.seenAt;
+    const wants = BL.people && BL.people.want ? BL.people.want(p) : null;
+    if (wants) notes.prepend(BL.el("p", "", `${wants[0]} ${wants[1]}`));
+    const traits = p.age >= 6 && BL.bonds ? BL.bonds.model(p).traits : [];
+    if (traits.length) notes.append(BL.el("p", "", `${BL.text("Personality")}: ${traits.map((x) => BL.text(x)).join(", ")}`));
     notes.append(BL.el("p", "", gap === 0 ? "Spent time together this year" : gap > 1 ? `Has not seen you in ${gap} years` : "You haven't spent time together this year"));
     card.append(notes);
     const grid = BL.el("div", "bl-grid");
@@ -115,40 +132,84 @@
       if (young && g === "love") return t === "hang" && (id === "date" || id === "askout" || id === "flirt");
       return g === t;
     });
-    const tabs = TABS.filter(([t]) => t === "more" || own(t).length || more(t).length);
+    /* one of each button, near-twins behind one, the six that fit this person up top and the rest in closed groups */
+    const key = (x) => BL.text(x.label).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(), seen = new Set();
+    let all = [];
+    TABS.forEach(([t]) => [...own(t).map(([a, l]) => ({ id: a, label: l, fn: () => doIt(a) })), ...more(t)].forEach((x) => { const k = key(x); if (!seen.has(k)) { seen.add(k); all.push({ ...x, t }); } }));
+    TWINS.forEach(([label, re, choose]) => {
+      const m = all.filter((x) => re.test(key(x)));
+      if (m.length < 2) return;
+      const one = { ...m[0], id: `twin-${label.toLowerCase().replace(/ /g, "-")}`, label, fn: choose
+        ? () => BL.closeup.ask(label, [...m.map((x) => ({ id: x.id, label: x.label, fn: x.fn })), { id: "back", label: "Back", fn: drawCard }])
+        : () => pick(m).fn() };
+      all.splice(all.indexOf(m[0]), 1, one);
+      all = all.filter((x) => !m.includes(x));
+    });
+    const want = BL.people && BL.people.want ? BL.people.want(p) : null;
+    const kind = p.kind === "lover" || p.kind === "ex" || p.kind === "parent" ? p.kind : p.kind === "fam" && /child/.test(p.obj.kind || "") ? "child" : p.kind === "fam" && p.obj.kind !== "cousin" ? "parent" : "friend";
+    const order6 = [...(want && want[0] === "💢" ? [/apolog|make up|sorry/] : []), ...(want && want[0] === "💬" ? [/message/] : []), ...PICKS[kind]];
+    const picks = [];
+    order6.forEach((re) => { const x = picks.length < 6 && all.find((y) => !picks.includes(y) && re.test(key(y))); if (x) picks.push(x); });
+    all.forEach((x) => picks.length < 6 && !picks.includes(x) && x.sub === "What Fits Now" && picks.push(x));
+    all.forEach((x) => picks.length < 4 && !picks.includes(x) && picks.push(x));
+    const rest = all.filter((x) => !picks.includes(x));
+    const tintOf = (t) => (t === "love" ? "pink" : t === "drama" ? "red" : t === "more" ? "plain" : "");
+    const go = (x) => () => { tab = x.t; x.fn(); };
+    picks.forEach((x) => add(x.id, x.label, go(x), x.cls || tintOf(x.t)));
+    const tabs = TABS.filter(([t]) => t === "more" || rest.some((x) => x.t === t));
     if (!tabs.some(([t]) => t === tab)) tab = tabs.length ? tabs[0][0] : "talk";
     const strip = BL.el("div", "bl-tabs");
     tabs.forEach(([t, label]) => {
       const b = BL.el("button", t === tab ? "on" : "", BL.text(label));
       b.type = "button";
       b.dataset.tab = t;
-      b.onclick = () => { tab = t; mark(); jump(); };
+      b.onclick = () => { tab = t; mark(); };
       strip.append(b);
     });
     decor.forEach((f) => { const e = f(p); e && card.append(e); });
     card.dataset.tab = tab;
-    card.append(strip);
-    const mark = () => { card.dataset.tab = tab; strip.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab)); const on = strip.querySelector(".on"); if (on) strip.scrollLeft = on.offsetLeft - 60; };
-    const jump = () => { const h = grid.querySelector(`[data-cat="${tab}"]`); if (h) card.scrollTop = Math.max(0, h.offsetTop - strip.offsetHeight - 4); };
+    /* only the open tab's buttons show; the six on top always do */
+    const mark = () => {
+      card.dataset.tab = tab;
+      strip.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+      const on = strip.querySelector(".on"); if (on) strip.scrollLeft = on.offsetLeft - 60;
+      let at = "";
+      [...grid.children].forEach((e) => { if (e.dataset.cat) at = e.dataset.cat; e.hidden = !!at && (at !== tab || !!e.dataset.cat); });
+    };
+    let first = true;
     tabs.forEach(([t, label]) => {
       const h = BL.el("h4", "bl-cat", BL.text(label));
       h.dataset.cat = t;
+      if (first) { grid.append(strip); first = false; }
       grid.append(h);
-      const group = t, tint = t === "love" ? "pink" : t === "drama" ? "red" : t === "more" ? "plain" : "";
-      const go = (fn) => () => { tab = group; fn(); };
-      const basics = own(t).map(([a, l]) => ({ id: a, label: l, fn: () => doIt(a) }));
-      /* small groups with a picture: tap one to open it. The first one's open, and it remembers what you opened */
-      const sets = new Map(), l = more(t); l.forEach((x) => { const k = x.sub || ""; sets.has(k) || sets.set(k, []); sets.get(k).push(x); }); const plain = sets.get("") || []; sets.delete(""); let first = true;
-      /* the everyday buttons come right after "What Fits Now" */
-      const TOP = ["jwin-love", "jwin-talk", "jmakeup", "trybaby", "makelove"], rank = (x) => (TOP.includes(x.id) ? TOP.indexOf(x.id) : 9), base = [...basics, ...plain].sort((a, b) => rank(a) - rank(b)), order = []; if (sets.has("What Fits Now")) { order.push(["What Fits Now", sets.get("What Fits Now")]); sets.delete("What Fits Now"); } const many = sets.size > 2; if (base.length && many) order.push(["The Usual", base.map((x) => ({ ...x, icon: "🏡" }))]); else base.forEach((x) => add(x.id, x.label, go(x.fn), x.cls || tint)); order.push(...sets.entries());
-      order.forEach(([k, xs]) => { const key = `${t}|${k}`, one = first && k === "What Fits Now"; first = false; const on = folds[key] ?? (one || k === "The Usual" || xs.length <= 2 || l.length <= 8), h5 = BL.el("button", `bl-fold${on ? " open" : ""}`), box = BL.el("div", `bl-foldbox${on ? " open" : ""}`); h5.type = "button"; h5.dataset.fold = k; h5.setAttribute("aria-expanded", String(on)); const pic = xs.find((x) => x.icon); h5.append(BL.el("i", "", pic ? pic.icon : "•"), BL.el("span", "", BL.text(k)), BL.el("small", "", String(xs.filter((x) => !/^(deal|surprise)-/.test(x.id)).length))); h5.onclick = () => { const o = (folds[key] = !box.classList.contains("open")); box.classList.toggle("open", o); h5.classList.toggle("open", o); h5.setAttribute("aria-expanded", String(o)); }; grid.append(h5, box); xs.forEach((x) => { add(x.id, x.label, go(x.fn), x.cls || tint); box.append(grid.lastElementChild); }); });
+    });
+    tabs.forEach(([t]) => {
+      const tint = tintOf(t), before = grid.querySelector(`[data-cat="${t}"]`).nextElementSibling, put = (e) => grid.insertBefore(e, before);
+      const sets = new Map();
+      rest.filter((x) => x.t === t).forEach((x) => { const k = !x.sub || x.sub === "What Fits Now" ? "" : x.sub; sets.has(k) || sets.set(k, []); sets.get(k).push(x); });
+      const loose = sets.get("") || []; sets.delete("");
+      const usual = sets.size > 1 && loose.length > 4;
+      if (usual) sets.set("The Usual", loose.map((x) => ({ ...x, icon: "🏡" })));
+      else loose.forEach((x) => { add(x.id, x.label, go(x), x.cls || tint); put(grid.lastElementChild); });
+      sets.forEach((xs, k) => {
+        const fk = `${t}|${k}`, on = folds[fk] ?? (sets.size === 1 && !loose.length), h5 = BL.el("button", `bl-fold${on ? " open" : ""}`), box = BL.el("div", `bl-foldbox${on ? " open" : ""}`);
+        h5.type = "button"; h5.dataset.fold = k; h5.setAttribute("aria-expanded", String(on));
+        const pic = xs.find((x) => x.icon);
+        h5.append(BL.el("i", "", pic ? pic.icon : "•"), BL.el("span", "", BL.text(k)), BL.el("small", "", String(xs.length)));
+        h5.onclick = () => { const o = (folds[fk] = !box.classList.contains("open")); box.classList.toggle("open", o); h5.classList.toggle("open", o); h5.setAttribute("aria-expanded", String(o)); };
+        put(h5); put(box);
+        xs.forEach((x) => { add(x.id, x.label, go(x), x.cls || tint); box.append(grid.lastElementChild); });
+      });
       if (t !== "more") return;
       add("memories", "Memories", showMemories, tint);
       if (ownMenu(p)) add("more", "Classic List", () => { loadMenu(); tuck(); }, tint);
     });
+    mark();
+    /* other files add their own buttons once the card is up */
+    setTimeout(() => grid.isConnected && mark());
     card.append(grid);
     /* after an action the card is drawn again: stay where the player was */
-    if (stay) { stay = false; jump(); }
+    stay = false;
   };
   const showMemories = () => {
     const list = memories(cur);

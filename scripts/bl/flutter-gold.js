@@ -4,7 +4,7 @@
   "use strict";
   const BL = window.BL, T = BL && BL.story, S = BL && BL.social, R = BL && BL.romance, M = BL && BL.meet, X = BL && BL.stars, A = BL && BL.app;
   if (!T || !X || !A) return;
-  const G = (BL.gold = {}), { roll, btn } = T, PRICE = { gold: 900, black: 12000 }, YEAR = { gold: 6, black: 9 };
+  const G = (BL.gold = {}), { roll, btn } = T, PRICE = { gold: 900, black: 12000 }, YEAR = { gold: 1e9, black: 1e9 };
   const db = () => (state.blApp ||= { v: 1, goal: "", line: "", age: state.age, n: 0, list: [] });
   G.club = () => { const c = db().club; return c && c.until >= state.age ? c : null; };
   const fresh = (c) => { if (c.age !== state.age) Object.assign(c, { age: state.age, used: 0, seen: 0, party: 0 }); return c; };
@@ -85,7 +85,7 @@
       return;
     }
     const left = YEAR[c.level] - c.used, box = BL.el("div", "bl-schoolacts"), add = (label, id, fn, sub, off) => { const b = btn(label, "", fn, id); if (sub) b.append(BL.el("small", "", BL.text(sub))); b.disabled = !!off; box.append(b); };
-    body.append(BL.el("p", "bl-hint", left > 0 ? `${left} ${BL.text("profiles left this year")}` : BL.text("That's everyone for this year. Even stars run out.")));
+    body.append(BL.el("p", "bl-hint", BL.text("Look as long as you like.")));
     add("Who liked you", "likes", G.likes, c.seen ? "You've looked this year" : "Somebody has. Have a look", c.seen);
     Object.entries(KIND).forEach(([k, x]) => add(x.n, `find-${k}`, () => G.card(k), x.tier === "black" && c.level !== "black" ? "Only in Black" : "", left <= 0 || (x.tier === "black" && c.level !== "black")));
     if (c.level === "black") add("The private party", "party", G.party, c.party ? "You were there this year" : "An address, a time, no phones", c.party); else { const p = localPrice(PRICE.black - PRICE.gold); add("Change to Black", "upgrade", () => { if (state.money < p) return; state.money -= p; c.level = "black"; renderStats(); G.open(); }, usd(p), state.money < p); }

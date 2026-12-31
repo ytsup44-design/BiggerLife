@@ -97,7 +97,6 @@
   act("memories", "Memories", () => (window.FL_LW && FL_LW.openJournal ? (FL_LW.openJournal(), screenEl.classList.add("open")) : BL.history.open()));
   const meet = act("meet", "Meet Someone New", () => {
     const m = (state.blMet = state.blMet && state.blMet.age === state.age ? state.blMet : { age: state.age, n: 0 });
-    if (m.n >= 4) return notice(BL.text("Quiet night"), BL.text("You've met everyone worth meeting this year. Try again next year."), null, true);
     m.n++;
     BL.closeup.open(P.stranger());
   });

@@ -109,7 +109,6 @@
   D.go = async (p, k) => {
     const v = V[k], price = cost(v.cost), ob = p.obj;
     const n = ob.blDates && ob.blDates.age === state.age ? ob.blDates.n : 0;
-    if (n >= 3) return BL.closeup.reply({ ok: false, line: "I need a quiet week! Soon, okay?", act: "nod" });
     if (Math.random() >= D.accepts(p, k)) { ob.blDates = { age: state.age, n: n + 1 }; return BL.closeup.reply({ ok: false, line: R.pick("date.no", ["I can't this time. Ask me again?", "That's sweet, but no.", "I'm not up for going out right now.", "Let me think about it. ...No. But thank you."]), act: "nod" }); }
     state.money -= price;
     ob.blDates = { age: state.age, n: n + 1 };

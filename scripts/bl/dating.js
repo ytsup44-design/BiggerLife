@@ -8,7 +8,7 @@
   const D = (BL.app = {});
   const cl = (v) => Math.max(0, Math.min(100, v));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const YEAR = 10, KEEP = 5;
+  const KEEP = 5;
   const o = (label, tone, warm, cool) => ({ label, tone, warm, cool });
   D.can = () => state.age >= 18 && !R.old() && state.birthYear + state.age >= 2012 && !BL.confined();
   const db = () => {
@@ -76,7 +76,6 @@
   /* returns true on a match */
   D.swipe = (p, how) => {
     const a = db();
-    if (a.n >= YEAR) return false;
     a.n++;
     a.now = null;
     if (how === "no") return false;
@@ -198,7 +197,6 @@
       const a = db();
       body.replaceChildren(tabs("find"));
       if (D.mode() === "three" && BL.flutter3) return BL.flutter3.feed(body, tabs("find"));
-      if (a.n >= YEAR) return body.append(BL.el("p", "bl-hint big", BL.text("That's everyone near you. New people join every year.")));
       const ob = a.now && loverAge(a.now) >= 18 ? a.now : (a.now = D.make().obj), p = M.entry(ob), x = ob.blApp;
       const c = BL.el("div", "bl-profile"), pic = BL.el("div", "bl-photo");
       pic.append(BL.figure({ look: ob.look, g: p.g, age: p.age, seed: p.name, mood: "happy" }));
@@ -208,7 +206,7 @@
       const act = (how) => () => { if (row.dataset.used) return; row.dataset.used = 1; c.classList.add(how); const hit = D.swipe(p, how); setTimeout(() => { if (!sheet.root.isConnected) return; hit ? match(p) : feed(); }, 260); };
       const b = (label, icon, how) => { const e = btn(icon, how, act(how), how); e.setAttribute("aria-label", BL.text(label)); return e; };
       row.append(b("No", "✕", "no"), b("Super like", "★", "star"), b("Yes", "♥", "yes"));
-      body.append(c, row, BL.el("p", "bl-hint", `${YEAR - a.n} ${BL.text("profiles left this year")}`));
+      body.append(c, row);
       /* a real swipe works too */
       let x0 = null;
       c.onpointerdown = (e) => { x0 = e.clientX; c.setPointerCapture(e.pointerId); };
