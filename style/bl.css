@@ -981,3 +981,9 @@ html.bl-fit .phone.bl { max-width: none !important; }
 @media (prefers-reduced-motion: reduce) { .phone.bl.bl-night *, .phone.bl.bl-night *::before { animation: none !important; } }
 .bl-grid > [hidden] { display: none !important; }
 .bl-grid > .bl-tabs { grid-column: 1 / -1; }
+/* the partner stands tallest, and anybody waiting for you can't be missed */
+#blPeople .bl-person:has(em.tie.main) .bl-stand { transform: scale(1.08); transform-origin: bottom center; }
+#blPeople .bl-want { animation: bl-want 1.2s ease-in-out infinite; }
+@keyframes bl-want { 50% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { #blPeople .bl-want { animation: none; } }
+#blPeople .bl-filters i { font-style: normal; margin-left: 6px; padding: 0 6px; border-radius: 9px; background: #e6b35a; color: #3a2400; }
