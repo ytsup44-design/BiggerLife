@@ -15,7 +15,7 @@ let DB = null, cur = null, pose_ = "Relaxed", body_ = null;
 const IMG = {}, READY = {};
 const img = (n) => IMG[n] || (IMG[n] = new Promise((ok, no) => { const i = new Image(); i.onload = () => { READY[n] = i; ok(i); }; i.onerror = () => { delete IMG[n]; no(new Error(n)); }; i.src = DIR + n + ".webp"; }));
 const cnv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-const ready = fetch(DIR + "data.json?v=2").then((r) => r.json()).then((d) => { d.groups = [...new Set(d.heads.flatMap((h) => h.t))]; return (DB = d); });
+const ready = fetch(DIR + "data.json?v=3").then((r) => r.json()).then((d) => { d.groups = [...new Set(d.heads.flatMap((h) => h.t))]; return (DB = d); });
 const STATES=['blink','smile','wink','laugh','surprised','sad','angry','shy','flirty'];
 const HCOL={Black:[[14,10,12],[26,21,24],[44,37,40],[92,80,82]],'Dark brown':[[30,17,12],[58,34,23],[88,54,36],[148,102,72]],Brown:[[52,28,16],[100,62,38],[142,94,60],[200,150,104]],Auburn:[[52,18,14],[96,38,28],[134,58,40],[196,108,78]],Ginger:[[96,42,16],[170,84,32],[214,120,52],[250,180,110]],Blonde:[[112,74,38],[188,143,84],[226,188,124],[252,230,178]],Grey:null,White:[[140,136,138],[196,192,190],[226,224,220],[252,250,248]],Rose:[[96,44,56],[178,100,118],[218,142,156],[250,200,206]],Blue:[[20,30,66],[44,66,128],[68,104,176],[150,184,232]]};
 const PAL={White:[240,238,234],Black:[52,50,56],Beige:[212,188,148],Brown:[132,92,66],Red:[190,52,54],Pink:[230,140,168],Blue:[72,110,170],Navy:[46,56,92],Green:[64,116,88],Yellow:[232,192,76]};
@@ -308,7 +308,12 @@ function occasion(p, q) {
   const k = bodyKeyOf(q), has = (n) => DB.bodies[k].some((b) => b.name === n);
   const worn = (BL.clothes && p.age >= 3 ? BL.clothes.resolve(p) : p.outfit) || {};
   const look = JSON.stringify(p.bedOutfit || "") + " " + (p.setting || "") + " " + JSON.stringify(worn);
-  const want = /sleep|pyjama|bed|night/i.test(look) ? ["Sleep"]
+  /* the game names most moments (beach, clinic...); closet choices are matched by their pieces below */
+  const named = (p.bedOutfit || p.outfit || {}).look || (typeof p.outfit === "string" ? p.outfit : p.outfit ? "" : p.setting);
+  const NAMED = { beach: ["Swim"], lovebeach: ["Beach"], wedding: ["Wedding", "Party"], clinic: ["Scrubs", "Work"], work: ["Office", "Work"],
+    sleep: [String(p.seed).length % 2 ? "Robe" : "Pyjama", "Sleep"], club: ["Party"], sparkle: ["Party"], formal: ["Party"],
+    party: ["Party"], smart: ["Date"], gym: ["Gym", "Sport"], kit: ["Gym", "Sport"], school: ["School", "Casual"] };
+  const want = NAMED[named] || (/sleep|pyjama|bed|night/i.test(look) ? ["Sleep"]
     : /gym|sport|swim|jersey/i.test(look) ? ["Gym", "Sport"]
     : /dress|gown|formal|club|tux|party/i.test(look) ? ["Party", "Smart", "Date"]
     : /smart|blazer|suit|date/i.test(look) ? ["Date", "Smart", "Work"]
@@ -316,7 +321,7 @@ function occasion(p, q) {
     : /school|class/i.test(look) ? ["School", "Casual"]
     : /coat|winter|sweater|hoodie/i.test(look) ? ["Winter", "Cardigan", "Home"]
     : /home|cozy/i.test(look) ? ["Home", "Cardigan", "Casual"]
-    : ["Casual"];
+    : ["Casual"]);
   return want.find(has) || "Casual";
 }
 const ACTS = { wave: "wave", cheer: "jump", jump: "jump", groove: "dance", dance: "dance" };
