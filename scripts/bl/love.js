@@ -215,6 +215,20 @@
     plan.interrupted = x < (risky ? 0.24 : 0.07);
     plan.trouble = !!risky && !plan.interrupted && x < 0.34;
   };
+  /* short: you decide who leads, your move and what you whisper. The other questions go, and the talk between is thinned */
+  const KEEP = /^(Who's in charge|Your move|You\.\.\.|You put your mouth|Nobody's breathing|It's up to you)|is looking at you\. Waiting/;
+  V.short = (sc, plan) => {
+    if (plan.interrupted || !sc || !sc.beats) return sc;
+    const out = []; let run = [];
+    const flush = (end) => {
+      const must = new Set([run[0], ...(end ? run.slice(-2) : [])]), extra = run.filter((b) => !must.has(b));
+      if (extra.length) must.add(extra[Math.floor(Math.random() * extra.length)]);
+      out.push(...run.filter((b) => must.has(b) || b.run || b.fade)); run = [];
+    };
+    sc.beats.forEach((b) => { if (!b.ask) run.push(b); else if (KEEP.test(b.ask)) { flush(); out.push(b); } });
+    flush(true);
+    return { ...sc, beats: out };
+  };
   V.ask = (p, plan) => {
     if (!V.can(p)) return { ok: false };
     const o = p.obj, m = S.mind(p), price = V.price(plan);
@@ -227,7 +241,7 @@
       return { ok: false, line: R.fill(R.pick(`no.${S.voice(p)}`), p) };
     }
     V.fate(plan);
-    return { ok: true, scene: V.scene(p, plan) };
+    return { ok: true, scene: V.short(V.scene(p, plan), plan) };
   };
   V.after = (p, plan) => {
     const o = p.obj, m = S.mind(p), v = S.voice(p), risky = PLACES[plan.place][7];
@@ -274,20 +288,36 @@
 
   /* ---- the card ---- */
   V.open = (p, theirIdea = false, quick = false) => {
-    const plan = { place: "home", touches: [], outfit: "casual", safe: true, theirIdea };
+    const last = state.blBed || {};
+    const plan = { place: "home", touches: [...(last.touches || [])], outfit: last.outfit || "casual", safe: last.safe !== false, theirIdea };
     const price = (n) => (cost(n) ? ` (${usd(cost(n))})` : "");
     const back = (fn) => ({ id: "back", label: "Back", cls: "", fn: fn || (() => BL.closeup.redraw()) });
     const loves = (k) => (R.model(p).known.includes(k) ? " ♥" : "");
-    const where = () => BL.closeup.ask("Where?", [
-      ...Object.entries(PLACES).filter(([k, x]) => !(k === "theirs" && (S.voice(p) === "spouse" || R.model(p).home)) && (!x[6] || x[6]())).map(([k, x]) => ({ id: `place-${k}`, label: x[0] + price(x[1]) + loves(k), off: cost(x[1]) > state.money, half: true, fn: () => { plan.place = k; quick ? (V.babyPossible(p) ? careful() : go()) : dress(); } })), quick ? { id: "back", label: "Say good night instead", cls: "", fn: () => { p.obj.rel = cl(p.obj.rel + 2); BL.closeup.reply({ ok: true, line: "Good night, then. Get home safe.", act: "wave", mood: "happy" }); } } : back()]);
+    const open = () => Object.entries(PLACES).filter(([k, x]) => !(k === "theirs" && (S.voice(p) === "spouse" || R.model(p).home)) && (!x[6] || x[6]()));
+    const place = ([k, x]) => ({ id: `place-${k}`, label: x[0] + price(x[1]) + loves(k), off: cost(x[1]) > state.money, half: true, fn: () => { plan.place = k; quick || !plan.change ? ready() : dress(); } });
+    const ready = () => (V.babyPossible(p) && !(state.blBed && "safe" in state.blBed && !plan.change) ? careful() : go());
+    /* four that fit: what they like, home, theirs, somewhere risky, then whatever else */
+    const four = () => {
+      const all = open(), pick = [], add = (x) => x && pick.length < 4 && !pick.includes(x) && pick.push(x), has = (k) => all.find((x) => x[0] === k);
+      R.model(p).known.forEach((k) => add(has(k))); add(has("home")); add(has("theirs"));
+      const risky = all.filter((x) => x[1][7]); add(risky[Math.floor(Math.random() * risky.length)]);
+      [...all].sort(() => Math.random() - 0.5).forEach(add);
+      return pick;
+    };
+    const where = (every) => BL.closeup.ask("Where?", [
+      ...(every === true ? open() : four()).map(place),
+      ...(every === true ? [] : [{ id: "place-more", label: "Somewhere else...", cls: "", fn: () => where(true) }, { id: "setup", label: "Change clothes, mood or protection", cls: "", fn: () => { plan.change = true; dress(); } }]),
+      quick ? { id: "back", label: "Say good night instead", cls: "", fn: () => { p.obj.rel = cl(p.obj.rel + 2); BL.closeup.reply({ ok: true, line: "Good night, then. Get home safe.", act: "wave", mood: "happy" }); } } : back()]);
     const dress = () => BL.closeup.ask("What do you wear?", [...Object.entries(OUTFITS).map(([k, [label]]) => ({ id: `outfit-${k}`, label: label + loves(k), fn: () => { plan.outfit = k; mood(); } })), back(where)]);
     const mood = () => BL.closeup.ask("Set the mood. Pick up to two.", [
-      { id: "ask", label: V.babyPossible(p) ? "Next" : theirIdea ? "Ready" : `Ask ${p.obj.first}`, cls: "pink", fn: () => (V.babyPossible(p) ? careful() : go()) },
+      { id: "ask", label: V.babyPossible(p) ? "Next" : theirIdea ? "Ready" : `Ask ${p.obj.first}`, cls: "pink", fn: () => ready() },
       ...Object.entries(TOUCHES).map(([k, [label, c]]) => ({ id: `touch-${k}`, label: label + price(c) + loves(k), half: true, cls: plan.touches.includes(k) ? "picked" : "", fn: () => { plan.touches = plan.touches.includes(k) ? plan.touches.filter((x) => x !== k) : [...plan.touches, k].slice(-2); mood(); } })), back(dress)]);
     const careful = () => BL.closeup.ask("Use protection?", [
       { id: "safe", label: "Use protection", cls: "pink", fn: () => { plan.safe = true; go(); } },
       { id: "unsafe", label: p.kind === "lover" && p.obj.married ? "No, let's try for a baby" : "Don't use protection", cls: "pink", fn: () => { plan.safe = false; go(); } }, back(quick ? where : mood)]);
     const go = async () => {
+      while (plan.touches.length && V.price(plan) > state.money) plan.touches.pop();
+      state.blBed = { outfit: plan.outfit, touches: plan.touches, safe: plan.safe };
       const r = V.ask(p, plan);
       if (r.broke) return BL.closeup.reply({ ok: false, line: "Can we even afford that?", act: "nod" });
       if (!r.ok) {
