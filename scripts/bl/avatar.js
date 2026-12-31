@@ -73,6 +73,8 @@ function compose(c,p,f,bust,tears,q=1){const x=c.getContext('2d'),H=DB.heads[p.h
  const put=fitted(H,p.hair>=0?DB.hair[p.hair]:null),full=(ctx,cv_)=>ctx.drawImage(cv_,0,0,900,1100);
  const hr=p.hair>=0?DB.hair[p.hair]:null,hs=hr&&READY['hair'+hr.s];
  if(hr&&hr.b)put(x,hr.b,tinted(hs,hr.b,p.col,'b'+p.hair));
+ /* the back of the hair goes behind the neck: take the neck's shape out of it (nk is half its width) */
+ if(p.nk){const c=H.cx||450,w=p.nk;x.save();x.globalCompositeOperation='destination-out';x.beginPath();x.moveTo(c-w,H.jb-70);x.lineTo(c-w,H.jb+40);x.quadraticCurveTo(c-w,H.jb+90,c-w-30,1100);x.lineTo(c+w+30,1100);x.quadraticCurveTo(c+w,H.jb+90,c+w,H.jb+40);x.lineTo(c+w,H.jb-70);x.fill();x.restore()}
  const[base,bx]=scratch('base',q),b=H.b;bx.drawImage(READY['head'+H.s],b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7]);
  let layer=null;
  if(hr){const[lc,lx]=scratch('hair',q);layer=lc;
@@ -218,13 +220,13 @@ async function bodyFor(p) {
     const e = B[n];
     const art = skinned(crop(sheet, e), crop(skin, e), B.skin, H.skin);
     /* the body's neck outline would peek out beside the face, which now covers everything above the chin */
-    if (n === "body") art.getContext("2d").clearRect(0, 0, art.width, (B.chin - 12 - lift - (p.a === "old" && p.g === "m" ? 30 : 0) - e[5]) * (art.height / e[7]));
+    if (n === "body") art.getContext("2d").clearRect(0, 0, art.width, (B.chin - (isKid(p.a) ? 12 : 46) - lift - e[5]) * (art.height / e[7]));
     if (n === "body" && !isKid(p.a)) {
       /* redraw the neck as a mirrored pair of sides that stay inside the jaw */
-      const x = art.getContext("2d"), half = p.g === "m" ? (p.a === "old" ? 62 : 49) : 41, y0 = B.chin - 12 - lift - (p.a === "old" && p.g === "m" ? 30 : 0), y1 = B.chin + 14;
+      const x = art.getContext("2d"), half = p.g === "m" ? (p.a === "old" ? 45 : 50) : 43, y0 = B.chin - 46 - lift, y1 = B.chin + (p.g === "m" ? (p.a === "old" ? -12 : 8) : -4);
       x.save(); x.scale(art.width / e[6], art.height / e[7]); x.translate(-e[4], -e[5]);
       for (const d of [-1, 1]) {
-        const side = () => { x.moveTo(563 + d * half, y0); x.lineTo(563 + d * half, y1 - 16); x.quadraticCurveTo(563 + d * half, y1 - 4, 563 + d * (half + 9), y1); };
+        const side = () => { x.moveTo(563 + d * (half - 16), y0); x.quadraticCurveTo(563 + d * half, y0 + 14, 563 + d * half, y0 + 34); x.lineTo(563 + d * half, y1 - 24); x.quadraticCurveTo(563 + d * half, y1 - 6, 563 + d * (half + 12), y1); };
         x.globalCompositeOperation = "destination-out"; x.beginPath(); side(); x.lineTo(563 + d * 120, y1); x.lineTo(563 + d * 120, y0); x.fill();
         x.globalCompositeOperation = "source-atop"; x.beginPath(); side(); x.strokeStyle = "rgba(70,38,30,.75)"; x.lineWidth = 7; x.stroke();
       }
@@ -235,13 +237,13 @@ async function bodyFor(p) {
   }
   const hh = H.chin - H.top, size = Math.sqrt(hh * H.sw * (isKid(p.a) ? hh / H.sw : 1.42));
   const hs = ownBody(p.a) ? B.H / hh : (B.H / (p.g === "m" ? 335 : 286)) * (hh / size) ** 0.5 * 1.01;
-  const hk = hs * (isKid(p.a) ? 0.94 : p.a === "old" ? 0.87 : 0.92);
+  const hk = hs * (isKid(p.a) ? 0.94 : p.a === "old" ? 0.73 : H.age === "mid" ? 0.85 : 0.92);
   M.head = mesh([563 - (H.cx || 450) * hk, B.chin - lift - H.chin * hk, 900 * hk, 1100 * hk], 14);
   const J = B.joints, mir = J[1].map((q) => [1124 - q[0], q[1]]);
   const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const bones = (j) => { const u = len(j[0], j[1]), m = len(j[1], j[2]); return [[j[0], j[1], -0.14 * u, 0.32 * u], [j[1], j[2], -0.2 * m, 0.2 * m], [j[2], j[3], -0.08 * m, 0.08 * m]]; };
   const art = (Math.atan2(J[0][0][0] - J[0][2][0], J[0][2][1] - J[0][0][1]) * 180) / Math.PI;
-  const o = { T, M, info: { B, bones: [bones(J[0]), bones(mir)], off: 23 - art, chin: B.chin }, head: "" };
+  const o = { T, M, info: { B, bones: [bones(J[0]), bones(mir)], off: 23 - art, chin: B.chin, nk: isKid(p.a) ? 0 : (p.g === "m" ? (p.a === "old" ? 45 : 50) : 43) / hk }, head: "" };
   BODIES.set(key, o);
   if (BODIES.size > 24) {
     const [k, v] = BODIES.entries().next().value;
@@ -278,7 +280,7 @@ function paint(view, t, clock) {
   if (feel !== "calm" && !READY[face]) img(face).catch(() => {});
   const sig = feel + (feel === "cry" ? Math.floor(clock * 10) : "") + !!READY[face];
   if (sig !== o.head || o.who !== f.id) {
-    compose(headC, f.p, feel, false, clock);
+    compose(headC, { ...f.p, nk: body_.nk }, feel, false, clock);
     if (o.T.head) gl.deleteTexture(o.T.head);
     o.T.head = tex(headC);
     o.head = sig; o.who = f.id;
