@@ -1820,7 +1820,7 @@
           Fish: ["Orange", "Red", "Blue", "Purple", "Gold"],
           Snake: ["Brown", "Orange", "Green", "Yellow", "Black", "Striped"],
         },
-        petSprite = (e) => (window.BL && BL.petArt ? BL.petArt(e) : `pets/${e.sprite}.png`),
+        petSprite = (e) => `pets/${e.sprite}.png`,
         petWord = (e) =>
           "Mutt" === e.breed ? "mutt" : ("Dog" === e.species || e.species, e.breed.toLowerCase()),
         petAgeLabel = (e) =>

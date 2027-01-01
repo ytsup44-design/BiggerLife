@@ -1,4 +1,4 @@
-/* BiggerLife pets: the pets you already have become characters, with a cartoon face, a personality and their own stories.
+/* BiggerLife pets: the pets you already have become characters, with a personality and their own stories.
    Built on state.pets and the existing shelter, breeders and pet page. Test link only (?newlook=1). */
 (() => {
   "use strict";
@@ -9,34 +9,13 @@
   const live = () => typeof state !== "undefined" && !!state.lifeId && !state.dead && !BL.confined();
   const mine = () => (live() ? (state.pets || []).filter((p) => !p.dead && (p.status ?? "home") === "home") : []);
 
-  /* ================= cartoon faces, drawn here ================= */
-  const KIND = (s) => (/dog/i.test(s) ? "dog" : /big cat/i.test(s) ? "big" : /cat/i.test(s) ? "cat" : /rabbit/i.test(s) ? "bunny" : /fish|platypus/i.test(s) ? "fish" : /bird|parrot/i.test(s) ? "bird" : /horse|zebra/i.test(s) ? "horse" : /snake|lizard|pangolin/i.test(s) ? "snake" : /primate|monkey|sloth/i.test(s) ? "ape" : "round");
-  const COL = { black: "#3b3a40", white: "#f4efe6", brown: "#9a6a44", golden: "#d9a441", gray: "#9ba0a8", grey: "#9ba0a8", orange: "#e08a3c", red: "#c4603a", cream: "#ead7b4", tan: "#c99b6a", blue: "#7f93ad", yellow: "#e8c34f", green: "#6fae6a" };
-  const hue = (p) => COL[Object.keys(COL).find((c) => new RegExp(c, "i").test(p.color || ""))] || ["#d9a441", "#9a6a44", "#3b3a40", "#e08a3c", "#c99b6a"][T.hash(p.name) % 5];
-  const art = (p) => {
-    const k = KIND(p.species), c = hue(p), d = "#2a2230";
-    const ears = { dog: `<ellipse cx="24" cy="50" rx="13" ry="25" fill="${c}" stroke="${d}" stroke-width="3"/><ellipse cx="96" cy="50" rx="13" ry="25" fill="${c}" stroke="${d}" stroke-width="3"/>`,
-      cat: `<path d="M24 52L28 12L54 30ZM96 52L92 12L66 30Z" fill="${c}" stroke="${d}" stroke-width="3"/>`,
-      bunny: `<ellipse cx="42" cy="24" rx="10" ry="30" fill="${c}" stroke="${d}" stroke-width="3"/><ellipse cx="78" cy="24" rx="10" ry="30" fill="${c}" stroke="${d}" stroke-width="3"/>`,
-      horse: `<path d="M34 40L34 8L52 30ZM86 40L86 8L68 30Z" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M52 24q8-16 20 0l-10 14z" fill="${d}"/>`,
-      big: `<circle cx="28" cy="32" r="15" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="92" cy="32" r="15" fill="${c}" stroke="${d}" stroke-width="3"/>`,
-      ape: `<circle cx="18" cy="62" r="15" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="102" cy="62" r="15" fill="${c}" stroke="${d}" stroke-width="3"/>`,
-      round: `<circle cx="32" cy="30" r="13" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="88" cy="30" r="13" fill="${c}" stroke="${d}" stroke-width="3"/>`,
-      fish: `<path d="M94 64l24-24v48z" fill="${c}" stroke="${d}" stroke-width="3"/>`, bird: `<path d="M50 24q4-22 18-18-8 6-4 16z" fill="${c}" stroke="${d}" stroke-width="3"/>`, snake: "" }[k];
-    const nose = k === "bird" ? `<path d="M48 72h24L60 92z" fill="#f0a830" stroke="${d}" stroke-width="3"/>` : k === "snake" ? `<path d="M60 84v14l-6 8m6-8l6 8" stroke="#e0485a" stroke-width="4" fill="none"/>`
-      : `<ellipse cx="60" cy="82" rx="${k === "horse" ? 22 : 17}" ry="13" fill="#fff" opacity=".55"/><ellipse cx="60" cy="77" rx="7" ry="5" fill="${d}"/><path d="M50 87q10 9 20 0" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-    return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">${ears}<circle cx="60" cy="64" r="40" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="44" cy="58" r="9" fill="#fff"/><circle cx="76" cy="58" r="9" fill="#fff"/><circle cx="45" cy="60" r="5.5" fill="${d}"/><circle cx="75" cy="60" r="5.5" fill="${d}"/><circle cx="47" cy="58" r="1.8" fill="#fff"/><circle cx="77" cy="58" r="1.8" fill="#fff"/>${nose}</svg>`)}`;
-  };
-  BL.petArt = art;
+  const KIND = (s) => (/big cat/i.test(s) ? "big" : /horse|zebra/i.test(s) ? "horse" : /fish|platypus/i.test(s) ? "fish" : /snake|lizard|pangolin/i.test(s) ? "snake" : /primate|monkey|sloth/i.test(s) ? "ape" : "");
   const NATURE = { cuddly: "A soft idiot who needs to be on you", chaos: "Pure chaos with a face", snob: "Judges everyone, you included", brave: "Would fight a lorry for you" };
   const nature = (p) => (p.blNature ||= Object.keys(NATURE)[T.hash(p.name) % 4]);
-  const img = (p, cls) => { const i = BL.el("img", cls); i.src = art(p); i.alt = p.name; return i; };
-
   /* ================= stories ================= */
   const put = (t, p) => String(t).split("{pet}").join(p.name);
   const scene = (p, s, who, done = T.close) => {
-    const a = T.play({ title: put(s[0], p), bg: s[1], who: who || undefined, text: put(s[2], p), choices: s[3].map((c) => c.map((x, i) => (i === 1 || i === 3 || i === 5 ? x : x && put(x, p)))) }, done);
-    a.el.append(img(p, "bl-petin"));
+    T.play({ title: put(s[0], p), bg: s[1], who: who || undefined, text: put(s[2], p), choices: s[3].map((c) => c.map((x, i) => (i === 1 || i === 3 || i === 5 ? x : x && put(x, p)))) }, done);
   };
   const event = (id, w, gap, find, run) => T.event({ id: `pet-${id}`, w, gap, modern: 1, when: () => find() || null, run });
   const any = (f = () => true) => () => { const l = mine().filter(f); return l.length ? roll(l) : null; };
@@ -70,25 +49,11 @@
   T.fx.petrel = (n) => { mine().forEach((p) => bump(p, n)); return null; };
 
   /* ================= where you see them ================= */
-  const css = document.createElement("style");
-  css.textContent = ".bl-petin{position:absolute;bottom:6px;right:8%;width:74px;z-index:3}.bl-petrow{position:absolute;left:70px;bottom:34%;display:flex;gap:4px;z-index:4}.bl-petrow button{border:0;background:none;padding:0;width:54px;height:54px}.bl-petrow img{width:100%}.bl-petface{display:block;width:120px;margin:0 auto}";
-  document.head.append(css);
-  /* the home screen: your pets sit with you */
-  const home = () => {
-    const host = document.querySelector(".bl-home, #blHome, .bl-hero") || document.querySelector(".phone");
-    let row = document.querySelector(".bl-petrow"); const l = BL.current() === "home" ? mine().slice(0, 3) : [];
-    if (!l.length) return row?.remove();
-    if (!row) { row = BL.el("div", "bl-petrow"); host.append(row); }
-    const key = l.map((p) => p.name + p.species).join(); if (row.dataset.k === key) return; row.dataset.k = key;
-    row.replaceChildren(...l.map((p) => { const b = BL.el("button"); b.type = "button"; b.setAttribute("aria-label", p.name); b.append(img(p)); b.onclick = () => openPet(state.pets.indexOf(p)); return b; }));
-  };
-  BL.onChange(() => setTimeout(home, 100)); setInterval(home, 1500);
-
-  /* their own page: the same one, with a face, a nature, and a choice about babies */
+  /* their own page: the same one, with a nature, and a choice about babies */
   const open0 = window.openPet;
   if (open0) window.openPet = (i) => {
     open0(i); const p = state.pets[i], list = document.getElementById("sList"); if (!p || !list) return;
-    const top = BL.el("div"), face = img(p, "bl-petface"); top.append(face, BL.el("p", "bl-hint big", `${NATURE[nature(p)]}.`)); list.prepend(top);
+    list.prepend(BL.el("p", "bl-hint big", `${NATURE[nature(p)]}.`));
     if (p.age >= 1 && p.age < (p.life || 14) * 0.6 && !p.blLitter && /dog|cat|rabbit|horse/i.test(p.species)) {
       const b = BL.el("button", "row sm", `Let ${p.name} have babies`); b.type = "button"; list.append(b);
       b.onclick = () => { p.blLitter = state.age; scene(p, ["Tiny Ones", "livingroom", "{pet} is now in charge of a box of small, blind potatoes.", [["Keep one", "", "The smallest one. Obviously.", "hap+16 petkeep+1"], ["Find them all good homes", "~honest.7", "Good people, long goodbyes.", "hap+10 mon+200", "One home falls through, so one stays.", "petkeep+1"]]], null); const kid = { ...p, name: roll(["Dot", "Pip", "Nugget", "Tig"]), age: 0, rel: 70, blNature: undefined, blLitter: 0, blFame: 0 }; T.fx.petkeep = () => { state.pets.push(kid); return null; }; };
