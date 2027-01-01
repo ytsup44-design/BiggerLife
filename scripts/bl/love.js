@@ -45,7 +45,7 @@
     if (p.obj.blNo === state.age) c -= 0.35;
     return Math.max(0.02, Math.min(0.96, c));
   };
-  V.price = (plan) => cost(PLACES[plan.place][1]) + (plan.touches || []).reduce((n, k) => n + cost(TOUCHES[k][1]), 0);
+  V.price = (plan) => (plan.free ? 0 : cost(PLACES[plan.place][1])) + (plan.touches || []).reduce((n, k) => n + cost(TOUCHES[k][1]), 0);
 
   /* the game's own rules for babies, on a person it can read */
   const asPartner = (p) => (Number.isFinite(p.obj.ageOffset) ? p.obj : { first: p.obj.first, last: p.obj.last, g: p.g, look: p.obj.look, ageOffset: p.age - state.age, rel: p.obj.rel });
@@ -139,7 +139,7 @@
     if (TK) { const w = ["sweet", "bold", "filthy"].map((k) => [k, TK.pick(`whisper.${k}`, TK.SAY[k])]); add({ ask: "You put your mouth to their ear.", reply: w.map(([k, [label, them2]]) => ({ label, tone: k === "sweet" ? "sweet" : "bold", run: () => { R.add(p, k === "filthy" ? 6 : 4); TK.keep(p, { said: k }); }, then: line(R.fill(them2, p), { hearts: 8, face: "blush" }) })) }); }
     add({ ask: "Do you...", reply: [["slow", "Slow it right down", "sweet"], ["tease", "Tease them. Stop. Start again", "tease"], ["lead", TK ? "Faster" : "Take the lead", "bold"]].map(([k, label, tone]) => ({ label, tone, run: () => { if (TK) TK.keep(p, { pace: k === "lead" ? "fast" : k }); const n = R.fits(p, tone); R.add(p, n ? 5 : 2); o.rel = cl(o.rel + (n ? 1 : 0)); }, then: line(B(`${k}.say`), { hearts: 6 }) })) });
     add(line(B(`during.${style()}`), { hearts: 8 }), Math.random() < 0.6 && tell(B("narrate"), { hearts: 9 }));
-    if (Math.random() < 0.22) add(line(L(old ? "funny.giggles" : `funny.${R.pick("funny", ["giggles", "phone"])}`), { act: "cheer", face: "laugh" }));
+    if (Math.random() < 0.1) add(line(L(old ? "funny.giggles" : `funny.${R.pick("funny", ["giggles", "phone"])}`), { act: "cheer", face: "laugh" }));
 
     /* after */
     const off = bed ? { under: false, bg: room, pose: "bed" } : { hide: false, bg: room };
@@ -234,7 +234,7 @@
     const o = p.obj, m = S.mind(p), price = V.price(plan);
     if (price > state.money) return { ok: false, broke: true };
     if (price) state.money -= price;
-    if (!plan.theirIdea && Math.random() >= V.chance(p, plan)) {
+    if (!plan.theirIdea && !plan.sure && Math.random() >= V.chance(p, plan)) {
       o.blNo = state.age;
       if (p.kind === "work") { m.resentment = cl(m.resentment + 10); S.gossip(p, 0.35); }
       renderStats();
@@ -335,7 +335,9 @@
       const now = BL.people.find(p.obj);
       const nx = BL.love.then; BL.love.then = null; if (nx && nx.obj === p.obj) { BL.closeup.close(); return nx.fn(); } now ? BL.closeup.open(now) : BL.closeup.close();
     };
-    where();
+    /* some people have a usual place (usual.js): no question, the door just shuts */
+    const u = V.usual && V.usual(p);
+    if (u) { plan.place = u.place; plan.sure = u.sure; plan.free = u.free; ready(); } else where();
   };
   BL.closeup.extend((p, tab) => (tab === "love" && V.can(p) ? [{ id: "makelove", label: "Make Love", cls: "pink", fn: () => V.open(p) }] : []));
 

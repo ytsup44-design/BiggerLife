@@ -49,7 +49,7 @@
     const r = p.obj.blRich, them = r.side === "them";
     const base = them ? { lonely: 1.6, control: 0.4, wild: 1.1 }[r.type] : { gold: -0.4, real: 1.4, grow: 0.6 }[r.heart];
     const money = (d.pay - 2) * (them ? -1 : 1), time = (d.time - 1) * (them ? 1.1 : -0.9);
-    return base + money + time + (d.quiet ? (them ? 0.7 : -0.3) : 0) - d.limits.length * (them ? (r.type === "control" ? 0.8 : 0.35) : 0) + ((state.stats.Looks || 50) - 50) / 60 + (them && r.type === "control" ? -0.2 : 0);
+    return base + money + time + (d.quiet ? (them ? 0.7 : -0.3) : 0) - d.limits.length * (them ? (r.type === "control" ? 0.8 : 0.35) : 0) + ((state.stats.Looks || 50) - 50) / 60 + (them && r.type === "control" ? -0.2 : 0) + (d.charm || 0);
   };
   G.allowance = (p, d) => Math.round((cost(LEVEL[p.obj.blRich.side === "them" ? p.obj.blRich.level : 0][1]) * PAY[d.pay]) / 100) * 100;
   G.agree = (p, d) => {
@@ -78,7 +78,7 @@
       body.append(top, BL.el("p", "bl-hint", `${p.obj.first}, ${p.age}. ${them ? BL.text(TYPE[r.type].name) : ""}`));
       const step = (label, value, key, max) => {
         const row = BL.el("div", "bl-step");
-        const b = (t, by) => { const e = BL.el("button", "", t); e.type = "button"; e.dataset.deal = `${key}${by}`; e.setAttribute("aria-label", `${label} ${t}`); e.disabled = d[key] + by < 0 || d[key] + by > max; e.onclick = () => { d[key] += by; draw(talk.textContent); }; return e; };
+        const b = (t, by) => { const e = BL.el("button", "", t); e.type = "button"; e.dataset.deal = `${key}${by}`; e.setAttribute("aria-label", `${label} ${t}`); e.disabled = d[key] + by < 0 || d[key] + by > max; e.onclick = () => { d[key] += by; draw((!them && G.haggle && G.haggle(p, key, by)) || talk.textContent); }; return e; };
         const mid = BL.el("div"); mid.append(BL.el("small", "", BL.text(label)), BL.el("b", "", value));
         row.append(b("−", -1), mid, b("+", 1));
         body.append(row);
@@ -89,6 +89,7 @@
       const chip = (label, on, fn) => { const b = BL.el("button", on ? "on" : "", BL.text(label)); b.type = "button"; b.setAttribute("aria-pressed", String(!!on)); b.onclick = () => { fn(); draw(talk.textContent); }; chips.append(b); };
       chip("Keep it secret", d.quiet, () => (d.quiet = !d.quiet));
       if (them) Object.entries(LIMITS).forEach(([k, label]) => chip(label, d.limits.includes(k), () => (d.limits = d.limits.includes(k) ? d.limits.filter((x) => x !== k) : [...d.limits, k])));
+      if (!them && G.charm) G.charm(body, p, d, draw);
       const m = G.mood(p, d), bar = BL.el("div", "bl-spark"), u = BL.el("u");
       bar.append(BL.el("span", "", BL.text(m >= 0.8 ? "Very happy" : m >= 0 ? "Interested" : m > -1 ? "Doubtful" : "Offended")), u);
       bar.style.setProperty("--sp", `${Math.round(cl(50 + m * 25))}%`);
@@ -145,14 +146,14 @@
     if (me) state.money -= cost(t.price);
     let feel = 1;
     BL.closeup.hide();
-    const beats = [tell(t.open), ...((me && t.mine) || t.asks).flatMap(([q, opts]) => [/^"/.test(q) ? { who: 1, say: q.replace(/^"|"$/g, ""), act: "talk" } : tell(q), { ask: "What do you do?", reply: opts.map((x) => ({ label: x.label, tone: x.tone, run: () => { feel += x.feel + R.fits(p, x.tone); }, then: { who: 1, say: x.say, act: "cheer", face: "laugh" } })) }]), { who: 1, say: roll([me ? "I keep thinking somebody will ask me to leave. Thank you." : "You're the only person who doesn't want something. Well. You do. But you're honest about it.", "I'd forgotten evenings could be this short.", "Stay for one more song. Not because of the deal."]), act: "shy", face: "blush" }];
+    const beats = [tell(t.open), ...((me && t.mine) || t.asks).flatMap(([q, opts]) => [/^"/.test(q) ? { who: 1, say: q.replace(/^"|"$/g, ""), act: "talk" } : tell(q), { ask: "What do you do?", reply: opts.map((x) => ({ label: x.label, tone: x.tone, run: () => { feel += x.feel + R.fits(p, x.tone); }, then: { who: 1, say: x.say, act: "cheer", face: "laugh" } })) }]), ...(G.hot ? G.hot(p, k, (n) => (feel += n)) : []), { who: 1, say: roll([me ? "I keep thinking somebody will ask me to leave. Thank you." : "You're the only person who doesn't want something. Well. You do. But you're honest about it.", "I'd forgotten evenings could be this short.", "Stay for one more song. Not because of the deal."]), act: "shy", face: "blush" }];
     if (BL.cinema.enabled()) await BL.cinema.play({ key: "trip", title: BL.text(t.label), bg: t.bg, near: "in", music: t.music, cast: [M.me({ look: "formal" }), M.actor(p)], beats });
     if (state.lifeId !== life || state.dead) return;
     s.feel += feel;
     R.tried(p, `trip:${k}`);
     p.obj.rel = cl(p.obj.rel + 6);
     fx({ Happiness: 5 }, "");
-    BL.remember(p, (me && { shopping: "The shop that closed just for the two of you", penthouse: "You watched the city from the top floor" }[k]) || { shopping: "The shop that closed just for you", jet: "You picked a city from the sky", gala: "The night of the winter gala", penthouse: "They gave you your own key" }[k]);
+    BL.remember(p, (me && { shopping: "The shop that closed just for the two of you", penthouse: "You watched the city from the top floor" }[k]) || { shopping: "The shop that closed just for you", jet: "You picked a city from the sky", gala: "The night of the winter gala", penthouse: "They gave you your own key" }[k] || t.mem);
     const got = me ? "" : t.gift();
     say(`${esc(p.name)} and I had an evening money can buy: ${t.label.toLowerCase()}${got ? `. I came home with ${got}` : ""}.`);
     renderStats();

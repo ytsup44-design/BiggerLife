@@ -102,7 +102,7 @@
     const bar = BL.el("div", "bl-relbar");
     bar.style.setProperty("--rel", `${rel}%`);
     bar.append(BL.el("b", "", `${rel}%`));
-    card.append(x, BL.el("h3", "", p.name), BL.el("p", "bl-sub", `${role(p)}, ${p.age} ${p.age === 1 ? "year" : "years"} old${p.obj.blFrom && BL.names && BL.names.where(p.obj.blFrom) ? `. ${BL.text("From")} ${BL.names.where(p.obj.blFrom)}` : ""}`), bar);
+    card.append(x, BL.el("h3", "", p.name), BL.el("p", "bl-sub", `${role(p)}, ${p.age} ${p.age === 1 ? "year" : "years"} old${p.obj.blFrom && BL.names && BL.names.where(p.obj.blFrom) ? `. ${BL.text("From")} ${BL.names.where(p.obj.blFrom)}` : ""}${BL.love && BL.love.note ? BL.love.note(p) : ""}`), bar);
     const notes = BL.el("div", "bl-notes");
     const m = memories(p)[0];
     if (m) notes.append(BL.el("p", "", `${state.birthYear + m.a}: ${plain(m.t)}`));

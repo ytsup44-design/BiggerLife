@@ -37,7 +37,6 @@
   const job = () => !!state.job && !R.old();
   Object.assign(V.PLACES, {
     supply: ["The supply room", 0, 0.03, () => "office", () => "office", "", job, 1],
-    lift: ["The lift, stopped between floors", 0, 0.02, () => "office", () => "office", "", job, 1],
   });
   const WORK = (p) => ["coworker", "boss", "employee"].includes(p.post);
   BL.closeup.extend((p, tab) => (tab === "love" && WORK(p) && V.can(p) ? [{ id: "workdirty", label: "\"Stay Late Tonight?\"", cls: "pink", fn: () => (P() < 0.45 + (p.obj.rel || 0) / 220

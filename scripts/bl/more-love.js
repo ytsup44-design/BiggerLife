@@ -27,11 +27,11 @@
     const p = make0(), o = p.obj, a = o.blApp;
     if (a.sugar || (a.kind !== "married" && P() > 0.15)) return p;
     const k = roll(Object.keys(WED));
-    a.kind = "married"; a.goal = "fun"; o.blTaken = true; o.blWed = { k };
+    a.kind = "married"; a.goal = "fun"; o.blTaken = true; o.blMarr = { k };
     a.bio = roll(WED[k]).split("{s}").join(p.g === "f" ? "husband" : "wife");
     return p;
   };
-  const wed = (p) => !!p.obj.blWed && !p.obj.blWed.over && p.obj.lovedAt != null;
+  const wed = (p) => !!p.obj.blMarr && !p.obj.blMarr.over && p.obj.lovedAt != null;
   event("home", 9, 1, one(wed), (p) => scene(p, ["A Key in the Lock", "love-theirs", "You're at {n}'s. Neither of you is dressed for visitors. A key turns in the door. \"That's my {s},\" says {n}. \"Shit. Shit, shit.\"", [
     ["Under the bed", "~bold.6", "You lie in the dust for forty minutes, holding one shoe. {n} is a brilliant liar. That should probably worry you.", "spk+12 hap+6", "You sneeze. \"Who the fuck is that?\" You leave through the kitchen, mostly clothed.", "hap-6 res+6"],
     ["Out of the window", "~tease.65", "You land in a rose bush and limp home grinning. {n} texts: \"You absolute idiot. Come back Tuesday.\"", "spk+14 hap+8 hea-3", "The window sticks. {n}'s {s} holds it open for you, very politely. It's the worst moment of your life.", "hap-12"],
@@ -44,9 +44,9 @@
     ["Take the suitcase inside", "", "{n} cries, laughs, and asks where the towels are. You're not a secret any more.", "spk+20 hap+12 mlmine+1"],
     ["\"Not like this. Not yet\"", "~honest.5", "\"Okay,\" says {n}, and means it. {n} takes a flat two streets away. It's closer than you'd think.", "spk+6 tru+8", "{n} picks up the suitcase. \"Right. I was a Tuesday to you.\"", "res+18 spk-12"],
     ["\"Go home to your {s}\"", "", "{n} looks at you for a long time and walks to the taxi without crying. You watch the whole way.", "res+25 hap-8 mlend+1"]]]));
-  T.fx.mlmine = (n, p) => { if (p) { p.obj.blWed.over = 1; p.obj.blTaken = false; if (!state.lovers.length) T.together(p); } return null; };
-  T.fx.mlend = (n, p) => { if (p) p.obj.blWed.over = 1; return null; };
-  BL.closeup.extend((p, tab) => (tab === "love" && p.obj.blWed && !p.obj.blWed.over && V.can(p) ? [{ id: "mx-text", label: "\"Is your place empty?\"", cls: "pink", fn: () => (P() < 0.7 ? offer(p, roll(["\"Empty till six. Run.\"", "\"Door's open. I'm not wearing much. Hurry the fuck up.\""])) : BL.closeup.reply({ ok: false, line: "Not today. We've got visitors. Miss you.", act: "nod" })) }] : []));
+  T.fx.mlmine = (n, p) => { if (p) { p.obj.blMarr.over = 1; p.obj.blTaken = false; if (!state.lovers.length) T.together(p); } return null; };
+  T.fx.mlend = (n, p) => { if (p) p.obj.blMarr.over = 1; return null; };
+  BL.closeup.extend((p, tab) => (tab === "love" && p.obj.blMarr && !p.obj.blMarr.over && V.can(p) ? [{ id: "mx-text", label: "\"Is your place empty?\"", cls: "pink", fn: () => (P() < 0.7 ? offer(p, roll(["\"Empty till six. Run.\"", "\"Door's open. I'm not wearing much. Hurry the fuck up.\""])) : BL.closeup.reply({ ok: false, line: "Not today. We've got visitors. Miss you.", act: "nod" })) }] : []));
 
   /* ================= gold diggers: a gift gets a proper thank you ================= */
   if (G) {
