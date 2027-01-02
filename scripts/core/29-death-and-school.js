@@ -516,7 +516,7 @@
           }),
           evWrap.classList.add("open");
       }
-      const personAge = (e) => Math.max(0, state.age + e.ageOffset);
+      const personAge = (e) => Math.max(0, state.age + ageOff(e));
       function personRows(e, t) {
         return e
           .map(

@@ -1027,7 +1027,7 @@
           },
         });
       const PICON = { Mother: "1f469", Father: "1f468" },
-        relAge = (e) => state.age + e.ageOffset,
+        relAge = (e) => state.age + ageOff(e),
         EXT_KINDS = ["grandparent", "auntuncle", "cousin", "cousinkid"],
         famOn = (e) => !EXT_KINDS.includes(e.kind) || !!mods.extFamily,
         famMember = (e, t, a, o) => {

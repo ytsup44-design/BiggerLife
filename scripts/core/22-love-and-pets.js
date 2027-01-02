@@ -38,7 +38,7 @@
           "Peru",
           "Belarus",
         ],
-        loverAge = (e) => state.age + e.ageOffset,
+        loverAge = (e) => state.age + ageOff(e),
         genderWord = (e) => ({ m: "Male", f: "Female" })[e.gLabel] || e.gLabel,
         LOOKS_MOD = [
           [10, -0.3],

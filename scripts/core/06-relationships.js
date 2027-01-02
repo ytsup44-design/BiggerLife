@@ -211,7 +211,15 @@
         }
       }),
         (state.friends = []);
-      const friendAge = (e) => Math.max(0, state.age + e.ageOffset),
+      /* years older than you. Coworkers, bosses and parents keep their age differently: work it out once, or they'd turn into a baby aged NaN */
+      function ageOff(e) {
+        if (!Number.isFinite(e.ageOffset)) {
+          const a = Number(e.age), b = Number(e.ageAtBirth);
+          e.ageOffset = e.age != null && Number.isFinite(a) ? a - state.age : e.ageAtBirth != null && Number.isFinite(b) ? b : ["child", "nibling"].includes(e.kind) ? Math.max(0, state.age - 25) - state.age : Math.max(18, state.age) - state.age;
+        }
+        return e.ageOffset;
+      }
+      const friendAge = (e) => Math.max(0, state.age + ageOff(e)),
         moodOf = (e) => (e < 25 ? "sad" : e < 40 ? "angry" : "happy"),
         relGain = (e, t, a) => Math.max(1, Math.round(rint(t, a) * (1 + (55 - clamp(e.rel)) / 90)));
       function fillFriendFaces() {

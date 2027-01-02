@@ -148,7 +148,7 @@
     if (kind === "married") { card(p, "The Ring", `${p.obj.first} is charming, funny, and has a pale line where a ring should be. "It's complicated," they say, before you've asked.`, [["Leave", () => { fx({ Happiness: 1 }, ""); say(`I walked out on ${esc(p.obj.first)}, who turned out to be married.`); }], ["Tell their partner", () => { say(`I told ${esc(p.obj.first)}'s partner the truth.`); notice(BL.text("The other end of the phone"), BL.text("A long silence. \"Thank you. I knew. I just needed somebody to say it.\""), null, true); }], ["Stay for one drink", () => { /* "married" on a partner would mean married to you */ p.obj.blTaken = true; BL.remember(p, "They turned out to be married"); delete p.obj.blApp; BL.closeup.open(p); }]], "sad"); return "married"; }
     if (kind === "fake") {
       p.obj.look = randomLook(p.g, p.age + 6);
-      p.obj.ageOffset += 6; p.age += 6;
+      p.obj.ageOffset = ageOff(p.obj) + 6; p.age += 6;
       card(p, "Someone Else's Face", `The person who waves at you isn't the person in the photos. "Okay. I can explain. I used my cousin's pictures. Everything I wrote was me, though."`, [["Stay. The messages were real", () => { p.obj.rel = cl(p.obj.rel + 8); open(); }], ["Leave. A lie is a lie", leave]], "sad");
       return "fake";
     }
