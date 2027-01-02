@@ -14,13 +14,17 @@
   const visit = (S.visit = () => (typeof state !== "undefined" && state.blVisit) || null);
   S.on = () => has() && !state.dead && state.age >= 18 && !visit() && !!state.blShift && !!state.blShift.on;
   const COL = ["first", "last", "g", "look"], who = (o, g, age) => ({ first: o.first, last: o.last || SURNAME, g, look: o.look ? { ...o.look } : null, age });
-  const me = () => who({ first: state.first, last: SURNAME, look: state.blShift && state.blShift.own ? state.blShift.own.look : state.look }, PG(), state.age);
+  const me = () => who({ first: state.first, last: SURNAME, look: { ...S.worn(), blSeed: state.lifeId } }, PG(), state.age);
+  /* a look with the haircut and colour from the salon in it, so that you look the same from outside */
+  S.worn = () => { const m = state.mod || {}, x = typeof myXHair === "function" ? myXHair() : m.xHair; return { ...state.look, ...(visit() && m.style == null && !m.xHair ? {} : { blCut: `|${m.style ?? ""}|${JSON.stringify(x || "")}` }), ...(m.color ? { blCol: m.color } : {}) }; };
   const sub = (S.sub = (t, v = visit()) => String(t).split("{x}").join(v ? state.first : "").split("{me}").join(v ? v.me.first : state.first));
 
   /* ================= blue ================= */
   S.blueNow = false;
   const blue = (l) => ({ ...l, blBlue: 1 });
   S.fig = (wear, mood) => BL.figure({ look: { ...blue(state.look), blMine: 1 }, g: PG(), age: state.age, seed: state.lifeId, setting: wear || "street", mood: mood || "happy" });
+  /* clothes and pose come from a name: you go on wearing theirs in there, and your own on the you they can see. Something chosen in the closet still wins */
+  const fg0 = BL.figure; BL.figure = (p, ...r) => { const v = visit(), l = p && p.look; if (!l) return fg0(p, ...r); if (v && p.seed === state.lifeId && !Object.keys(state.blCloset || {}).length && !(state.wardrobe && (state.wardrobe.top || state.wardrobe.bottom))) return fg0({ ...p, seed: v.name }, ...r); return fg0(l.blSeed && l.blSeed !== state.lifeId ? { ...p, seed: l.blSeed } : p, ...r); };
   const me0 = T.me; T.me = (wear, age) => { if (S.blueNow) return S.fig(wear); if (S.mask) return BL.figure({ look: S.mask.look, g: S.mask.g, age: S.mask.age, seed: S.mask.first, setting: wear || "smart", outfit: { look: wear || "smart" } }); const a = S.look && S.looksAge(); return a ? me0(wear, a) : age === undefined ? me0(wear) : me0(wear, age); };
   const ac0 = T.actor; T.actor = (p, ...r) => (S.blueNow && p.obj.blShifter ? ac0({ ...p, obj: { ...p.obj, look: blue(p.obj.look) } }, ...r) : ac0(p, ...r));
 /* blue water runs up the screen, stays until everything behind it is done, and runs off again. Nothing is ever loaded again */
@@ -31,9 +35,16 @@
 
   /* ================= who are they, to you? ================= */
   S.kind = (p) => { const o = p.obj, k = p.kind; if (o.blOutKind) return o.blOutKind; if (k === "lover") return o.blSweet ? "parent" : visit() ? (o.married ? "married" : "single") : "partner"; if (k === "ex") return "ex"; if (k === "parent") return "parent"; if (k === "fam") return o.kind === "sibling" ? "sibling" : o.kind === "grandparent" ? "old" : S.spouseOf(p) ? "married" : "single"; if (p.post === "boss") return "boss"; if (o.celeb || o.blStar) return "star"; return S.spouseOf(p) ? "married" : "single"; };
-  S.spouseOf = (p) => { const o = p.obj; if (["lover", "parent"].includes(p.kind) || p.age < 23) return null; if (o.blShSp !== undefined) return o.blShSp || null; let s = (BL.ties && BL.ties.spouse && p.kind === "friend" && BL.ties.spouse(p)) || o.blSp || null;
+  /* the other half of a couple you know: both of them are real people already */
+  const street = () => (state.blStreet && state.blStreet.list ? state.blStreet.list.filter((h) => !h.divorced) : []);
+  S.half = (o) => { const n = nm(o), is = (x) => x && (x === o || nm(x) === n); for (const h of street()) { if (h.m && is(h.o)) return h.m; if (h.m && is(h.m)) return h.o; } return (state.friends || []).find((f) => !f.dead && f.blSp && is(f.blSp)) || null; };
+  /* grown-ups who aren't on any list: the whole street, and the ones your friends are married to */
+  S.around = () => [...street().flatMap((h) => [h.o, h.m]), ...(state.friends || []).map((f) => !f.dead && f.blSp)].filter((o) => o && !o.dead).map((o) => T.person(o));
+  S.spouseOf = (p) => { const o = p.obj, h = S.half(o); if (h) return h; if (["lover", "parent"].includes(p.kind) || p.age < 23) return null; if (o.blShSp !== undefined) return o.blShSp || null; let s = (BL.ties && BL.ties.spouse && p.kind === "friend" && BL.ties.spouse(p)) || o.blSp || null;
     if (!s && (o.married || o.blTaken || o.blNb || p.kind === "neighbor" || (p.kind === "fam" && p.age > 27 && hash(p.name) % 3) || (["work", "ex"].includes(p.kind) && hash(p.name) % 2))) { const x = makeLover({ g: p.g === "f" ? "m" : "f", ages: [Math.max(21, p.age - 3), Math.max(23, p.age + 4)], real: 1 }); s = { first: x.first, last: o.last || SURNAME, g: x.g, look: x.look, ageOffset: x.ageOffset, rel: 50 }; }
     o.blShSp = s || 0; return s; };
+  /* only somebody you've really flirted with has got feelings */
+  S.sparks = (p) => S0.romantic(p) && (!!p.obj.intimate || R.model(p).spark >= 40);
   S.can = (p) => has() && !state.dead && !!p && p.age >= 18 && !p.obj.dead && !p.obj.blMe && !p.obj.blShifter && !p.obj.blFang && !p.obj.fur && (S.on() || !!visit());
 
   /* ================= going in ================= */
@@ -50,7 +61,7 @@
     const { x, done } = pend, h = w.heir; pend = null; h.notice = null; h.intro = []; if (x.sp && !h.spouse) h.spouse = { ...x.sp, married: !x.sp.date };
     if (x.kind === "star") h.money = Math.max(h.money || 0, 2400000); if (x.kind === "rich" || x.kind === "poor" || x.kind === "student") h.money = x.kind === "student" ? 40 : 6; if (x.kind === "boss") h.money = Math.max(h.money || 0, 90000); if (x.kind === "face") h.money = 900;
     const ok = startLifeHere({ ...w, heir: null, era: null, species: "human" });
-    if (ok) { if (w.era) { state.era = w.era; state.birthYear = w.birthYear; state.famClass = x.kind === "lord" ? "rich" : x.kind === "servant" || x.kind === "soldier" ? "poor" : "middle"; state.respect = { poor: 25, middle: 45, rich: 70 }[state.famClass]; } delete state.lookLater; state.look = { ...randomLook(w.g, h.age), ...w.look }; state.bankOpen = h.age >= 13; applyHeir(w); window.dispatchEvent(new Event("bl-life-ready")); applyTheme(liveTheme()); jailUI(); fresh(); }
+    if (ok) { if (w.era) { state.era = w.era; state.birthYear = w.birthYear; state.famClass = x.kind === "lord" ? "rich" : x.kind === "servant" || x.kind === "soldier" ? "poor" : "middle"; state.respect = { poor: 25, middle: 45, rich: 70 }[state.famClass]; } delete state.lookLater; /* nothing random may be added: every extra field changes the face */ state.look = { beard: 0, wantBeard: 0, ...w.look }; state.bankOpen = h.age >= 13; applyHeir(w); window.dispatchEvent(new Event("bl-life-ready")); applyTheme(liveTheme()); jailUI(); fresh(); }
     done(ok); return ok;
   };
   /* whoever dies while you're in there: no grave, you're simply thrown out */
@@ -62,7 +73,7 @@
   const nowAge = () => { const v = visit(); return v ? v.root + v.years + state.age - v.age0 : state.age; };
   S.become = (p, kind) => {
     if (!S.can(p)) return; const k = kind || S.kind(p), b = been()[p.name]; BL.closeup.close(); T.close();
-    const rel = Number(p.obj.rel) || 50, sp = S.spouseOf(p), c = carry(), x = { ...c, name: p.name, first: p.obj.first, kind: k, rel, g: p.g, age: p.age, was: p.kind, dad: p.obj.blSweet || p.kind === "parent" || /grandparent|child/.test(p.obj.kind || "") ? 1 : 0, crush: k === "single" && p.kind === "friend" && p.g !== c.me.g && rel >= 60 && hash(p.name) % 3 === 0 && !p.obj.blCousin && !p.obj.blShNo ? 1 : 0, sly: hash(`${p.name}sly`) % 3 === 0 ? 1 : 0, job: typeof p.obj.job === "string" ? p.obj.job : (p.obj.job && p.obj.job.t) || "", st: { S: state.stats.Smarts, L: state.stats.Looks }, sp: sp ? { first: sp.first, last: sp.last || SURNAME, g: sp.g, look: sp.look, age: Math.max(20, state.age + (sp.ageOffset || 0)), rel: 45 + (hash(p.name) % 45) } : null, seen: seenLite() };
+    const rel = Number(p.obj.rel) || 50, sp = S.spouseOf(p), c = carry(), x = { ...c, name: p.name, first: p.obj.first, kind: k, rel, g: p.g, age: p.age, was: p.kind, dad: p.obj.blSweet || p.kind === "parent" || /grandparent|child/.test(p.obj.kind || "") ? 1 : 0, crush: k === "single" && p.kind === "friend" && p.g !== c.me.g && S.sparks(p) && !p.obj.blCousin && !p.obj.blShNo ? 1 : 0, sly: hash(`${p.name}sly`) % 3 === 0 ? 1 : 0, job: typeof p.obj.job === "string" ? p.obj.job : (p.obj.job && p.obj.job.t) || "", st: { S: state.stats.Smarts, L: state.stats.Looks }, sp: sp ? { first: sp.first, last: sp.last || SURNAME, g: sp.g, look: sp.look, age: Math.max(20, state.age + (sp.ageOffset || 0)), rel: 45 + (hash(p.name) % 45) } : null, seen: seenLite() };
     /* what you did here is already on its way home in x.back, so it isn't brought home twice */
     const v = visit(), d = v && v.deeds, n = v && v.sent; if (v) { v.deeds = []; v.sent = 0; } const fail = () => { if (v) { v.deeds = d; v.sent = n; } sorry(); };
     S.ripple(async () => {
@@ -86,7 +97,7 @@
       [...state.parents, ...state.family].forEach((o) => { const a = o.ageOffset === undefined ? o.ageAtBirth + state.age : o.ageOffset + state.age; if (!o.dead && a > 98) { o.dead = true; o.diedAge = rint(70, 92); o.diedAt = state.age - (a - o.diedAge); } });
       if (x.kind === "newmum") state.family.push({ kind: "child", g: roll(["f", "m"]), first: uname("f"), last: SURNAME, ageOffset: -state.age, look: randomLook("f", 0), rel: 90, otherParent: "", smarts: 50, looks: 60 });
     }
-    v.age0 = state.age; const real = find(`${m.first} ${m.last}`); if (real) real.blMe = 1;
+    v.age0 = state.age; const real = find(`${m.first} ${m.last}`); if (real) { real.blMe = 1; real.look = m.look; }
     const sp = S.mate(); if (sp) { v.spouse = 1; if (v.dad) sp.obj.blSweet = 1; v.married = sp.obj.married ? 1 : 0;
       /* you've been the other one, too, and it's over from that side */
       const o = (x.seen || {})[sp.name]; if (o && o.over === x.name) { T.breakUp(sp, `${sp.name} and I aren't together any more.`); v.spouse = 0; } }
@@ -116,13 +127,13 @@
   S.sendPage = () => { const v = visit(), b = T.page(tx("Send Money Home"), S.hub); T.stage(b, "bank", []); acts(b, [0.1, 0.5, 1].map((f) => { const n = Math.floor(state.money * f); return [usd(n), () => { state.money -= n; v.sent = (v.sent || 0) + n; renderStats(); T.finish(tx("Sent"), sub(f === 1 ? "That's all of it. {x} is going to stand in front of the cash machine for a very long time." : "An envelope, and no name on it. {x} will call it a strange phase."), [], S.hub); }, `sh-send-${f}`, tx({ 0.1: "Nobody'll notice", 0.5: "They'll notice", 1: "Everything" }[f]), n < 1]; })); };
 
   /* ================= back to me ================= */
-  S.sum = () => { const v = visit(), sp = S.mate(), sent = v.sent || 0, deeds = [...v.deeds]; return { name: v.name, id: state.lifeId, first: state.first, last: SURNAME, g: PG(), look: { ...state.look }, age: state.age, kind: v.kind, y: v.years + state.age - v.age0, stay: state.age - v.age0, dead: state.dead ? 1 : 0, job: state.job ? state.job.t : "", sp: sp ? sp.name : "", spo: sp && !sp.obj.blMe ? who(sp.obj, sp.g, sp.age) : null, wed: sp && sp.obj.married ? 1 : 0, was: v.spouse, over: v.over || 0, kids: state.family.filter((o) => o.kind === "child" && !o.dead).length, deeds, sent, skill: state.job && state.age - v.age0 >= 1 ? state.job.t : "" }; };
+  S.sum = () => { const v = visit(), sp = S.mate(), sent = v.sent || 0, deeds = [...v.deeds]; return { name: v.name, id: state.lifeId, first: state.first, last: SURNAME, g: PG(), look: S.worn(), age: state.age, kind: v.kind, y: v.years + state.age - v.age0, stay: state.age - v.age0, dead: state.dead ? 1 : 0, job: state.job ? state.job.t : "", sp: sp ? sp.name : "", spo: sp && !sp.obj.blMe ? who(sp.obj, sp.g, sp.age) : null, wed: sp && sp.obj.married ? 1 : 0, was: v.spouse, over: v.over || 0, kids: state.family.filter((o) => o.kind === "child" && !o.dead).length, deeds, sent, skill: state.job && state.age - v.age0 >= 1 ? state.job.t : "" }; };
   S.leave = () => { const v = visit(); if (!v) return; const last = sub(v.kind === "partner" ? (v.rel >= 65 ? "{me}. Always {me}. Even with the socks." : v.rel >= 35 ? "I do love {me}. I'd just like to be asked how I am." : "I don't know how to tell {me} that I'm lonely.") : roll(["Huh. I feel like I've just put down something heavy.", "Where was I? Ah. Yes. Toast.", "What a strange phase that was."])); T.finish(tx("Back to Me"), sub("The last thing you hear, before you let go of {x}:"), [], go, (b) => { T.stage(b, "sh-mirror", []); b.append(el("p", "sh-think", last)); }); };
   const go = () => { const v = visit(), r = S.sum(), x = { home: v.home, kind: "home", years: r.y, back: [...v.back, r] }; T.close(); S.ripple(async () => { const d = v.deeds, n = v.sent; v.deeds = []; v.sent = 0; if (!(await swap(v.home))) { v.deeds = d; v.sent = n; return sorry(); } outAt = 0; await S.landHome(x); }); };
   S.go = go;
 
   /* ================= at home again ================= */
-  const at = (r) => T.find(find(r.name)) || BL.people.work().find((p) => p.name === r.name) || null;
+  const at = (r) => T.find(find(r.name)) || BL.people.work().find((p) => p.name === r.name) || S.around().find((p) => p.name === r.name) || null;
   S.landHome = async (x) => {
     const d = db(), m0 = state.money, j0 = state.job && state.job.t, had = T.partner() && T.partner().name, kids0 = state.family.filter((o) => o.kind === "child").length, was = state.age, notes = [];
     const finish = () => {
@@ -138,6 +149,7 @@
     const d = db(), b = (d.been[r.name] ||= { n: 0, deeds: [], good: 0 }), p = at(r), o = p && p.obj; b.n++; Object.assign(b, { id: r.id || b.id, kind: r.kind, first: r.first, last: r.last, g: r.g, look: r.look, age: r.age, a, job: r.job, sp: r.sp, over: r.over, dead: r.dead, kids: r.kids });
     if (r.dead) { notes.push(`${r.name} ${tx("died while you were in there. You were thrown out like a cork.")}`); if (o) S.bury(p); }
     if (o && !r.dead) { if (r.job && o !== state.job?.boss) o.job = r.job; if (r.look) { o.look = { ...r.look }; if (o.prof && r.job) o.prof.job = r.job; }
+      if (r.was && !r.sp) street().forEach((h) => { if (h.m && (h.o === o || h.m === o)) { h.divorced = 1; h.o.married = false; h.m = null; } });
       if (p.kind !== "lover" && p.kind !== "parent") { if (r.spo) { const s = r.spo; o.blShSp = { first: s.first, last: s.last, g: s.g, look: s.look, ageOffset: s.age - state.age, rel: 60 }; if (r.wed && p.kind === "friend") o.blSp = o.blShSp; } else if (r.was && !r.sp) { o.blShSp = 0; if (o.blSp) o.blSp = 0; } } }
     r.deeds.forEach((c) => { const q = D.DEED[c]; if (!q) return; b.deeds.push(c); if (!/affair|found|over|crash|wreck|hid|s:/.test(c + (q[2] || ""))) b.good++; if (q[2] === "crash" || c === "wreck") b.bad = 1; if (c === "fixed") b.bad = 0; notes.push(`${r.first}: ${tx(q[0])}.`); T.apply(q[1], o && !r.dead ? p : null); if (q[2] && S.HOME[q[2].split(":")[0]]) S.HOME[q[2].split(":")[0]](p, b, r, q[2].split(":")[1]); });
     if (r.sent) { state.money += r.sent; notes.push(`${tx("An envelope on the mat. No name on it.")} ${usd(r.sent)}.`); }
@@ -183,7 +195,7 @@
   T.fx.shon = () => { db().on = state.age || 1; T.log("I looked into a mirror, and somebody blue looked back. I can be anybody now."); return [tx("Shapeshifter"), 1]; };
   S.page = () => { if (!S.on()) return S.start(); const d = db(), b = T.page(tx("The Blue Room"), T.close); S.blueNow = true; T.stage(b, "sh-attic", []); S.blueNow = false; b.append(el("p", "bl-hint big", tx("That's you, with nobody on. Everybody else is hanging in the hall.")));
     acts(b, [["Become somebody you know", S.pick, "sh-known", tx("Or tap them in People"), false, "bl-go"], ["Somebody out there", S.out, "sh-out", tx(old() ? "A lord, a servant, a soldier" : "A surgeon, a pilot, a star")], ["Everybody you've been", () => S.list(), "sh-list", `${Object.keys(d.been).length}`, !Object.keys(d.been).length], ...(S.extra ? S.extra() : [])]); };
-  S.pick = () => { const b = T.page(tx("Who?"), S.page), g = el("div", "sh-grid"), seen = new Set(); T.stage(b, "sh-faces", []); [...BL.people.list(), ...BL.people.work()].filter((p) => S.can(p) && !seen.has(p.name) && seen.add(p.name)).slice(0, 40).forEach((p) => { const c = el("button"); c.type = "button"; c.dataset.pick = p.name; c.append(npcFace(p.obj.look, p.g, p.age, "happy", "face"), el("b", "", p.obj.first), el("small", "", tx(KNAME[S.kind(p)] || "Family"))); c.onclick = () => S.ask(p, S.pick); g.append(c); }); if (!g.children.length) b.append(el("p", "bl-hint big", tx("There's nobody grown up in your life at the moment."))); b.append(g); };
+  S.pick = () => { const b = T.page(tx("Who?"), S.page), g = el("div", "sh-grid"), seen = new Set(); T.stage(b, "sh-faces", []); [...BL.people.list(), ...BL.people.work(), ...S.around()].filter((p) => S.can(p) && !seen.has(p.name) && seen.add(p.name)).slice(0, 60).forEach((p) => { const c = el("button"); c.type = "button"; c.dataset.pick = p.name; c.append(npcFace(p.obj.look, p.g, p.age, "happy", "face"), el("b", "", p.obj.first), el("small", "", p.obj.blNb && S.half(p.obj) ? `${tx("Next door, with")} ${S.half(p.obj).first}` : tx(KNAME[S.kind(p)] || "Family"))); c.onclick = () => S.ask(p, S.pick); g.append(c); }); if (!g.children.length) b.append(el("p", "bl-hint big", tx("There's nobody grown up in your life at the moment."))); b.append(g); };
   S.out = () => { const d = db(); if (!d.out || d.out.a !== state.age || d.out.e !== old()) { const l = T.mix(D.OUT.filter((o) => (old() ? o[4] : o[4] !== 1))).slice(0, 7); d.out = { a: state.age, e: old(), l: l.map((o) => { const g = o[0] === "newmum" ? "f" : o[0] === "soldier" ? "m" : roll(["f", "m"]), q = T.make({ g, real: 1, ages: o[2] }).obj; q.blOutKind = o[0]; q.blShSp = 0; return q; }) }; }
     const b = T.page(tx("Somebody Out There"), S.page), g = el("div", "sh-grid"); T.stage(b, "sh-faces", []); d.out.l.forEach((o) => { const p = T.person(o), c = el("button"); c.type = "button"; c.dataset.out = o.blOutKind; c.append(npcFace(o.look, o.g, p.age, "happy", "face"), el("b", "", `${o.first}, ${p.age}`), el("small", "", tx(D.OUT.find((x) => x[0] === o.blOutKind)[1]))); c.onclick = () => S.ask(p, S.out); g.append(c); }); b.append(g); };
   S.ask = (p, back) => { const b = T.page(p.name, back); T.stage(b, "sh-faces", [p]); b.append(el("p", "bl-hint big", T.fill("You'll be {n}, for as long as you like. {n} will remember it all, and think that it was {n}'s own idea. Your own life goes on by itself. The small blue button brings you back.", p))); acts(b, [[`${tx("Become")} ${p.obj.first}`, () => S.become(p), "sh-go", "", false, "bl-go"], ["Not today", back, "sh-no"]]); };

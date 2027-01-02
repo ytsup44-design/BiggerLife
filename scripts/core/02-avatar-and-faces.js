@@ -1975,7 +1975,8 @@ function zodiacSign() {
           (state.look.pinkEye ? "pink" : "") +
           t +
           a +
-          state.look.beard +
+          PG() +
+          JSON.stringify(state.look) +
           JSON.stringify(s) +
           dyeKey() +
           (window.FL_JEWEL_KEY ? window.FL_JEWEL_KEY() : "") +

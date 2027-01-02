@@ -249,11 +249,12 @@ function person(look, g, stage, acc, opts) {
     /* the salon previews a style in opts before it is chosen */
     const style = opts && opts.hair != null ? opts.hair : state.mod.style;
     const extra = opts && "xHair" in opts ? opts.xHair : typeof myXHair === "function" ? myXHair() : state.mod.xHair;
-    cut += "|" + (style ?? "") + "|" + JSON.stringify(extra || "");
-  }
+    /* somebody you have become keeps their own hair until the salon changes it */
+    cut += state.blVisit && style == null && !(opts && "xHair" in opts ? extra : state.mod.xHair) ? look.blCut || "" : "|" + (style ?? "") + "|" + JSON.stringify(extra || "");
+  } else if (look.blCut) cut += look.blCut;
   const h = hash(cut + "|" + a);
   const all = everyday(head, g, a, DB.groups.includes(look.ethnicity) ? look.ethnicity : '');
-  const col = mine(look) && typeof state !== "undefined" && state.mod?.color ? state.mod.color : look.hair;
+  const col = mine(look) && typeof state !== "undefined" && state.mod?.color ? state.mod.color : look.blCol || look.hair;
   const p = { g, a, head, hair: all.length ? all[h % all.length] : -1, col: hairColour(col, a, k), beard: -1, hat: -1, hatC: "Black", ear: -1, occ: "Casual" };
   if (g === "m" && ["young", "mid", "old"].includes(a) && look.beard) p.beard = (Number(look.beard) - 1 + DB.beard.length) % DB.beard.length;
   if (p.beard === 7 || p.beard === 8) p.beard = 9; /* loose sideburns look stuck on */
