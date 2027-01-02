@@ -5,7 +5,6 @@
 .sh-me { position: absolute; left: 50%; margin-left: -24px; top: 3px; z-index: 40; width: 48px; height: 48px; border-radius: 50%; border: 3px solid #bfe0ff; background: #12408f; padding: 0; overflow: hidden; box-shadow: 0 0 0 3px #2f7fe055, 0 0 18px #3f9dff; animation: shGlow 2.6s infinite alternate; }
 .sh-me[hidden] { display: none; } .sh-me > * { width: 100% !important; height: 100% !important; object-fit: cover; }
 @keyframes shGlow { to { box-shadow: 0 0 0 4px #2f7fe088, 0 0 28px #6fc0ff; } }
-button.sh-blue { display: block; width: 100%; margin: 10px 0 12px; min-height: 48px; border: 0; border-radius: 14px; color: #fff; font: 700 17px Inter, sans-serif; background: linear-gradient(100deg, #0f3f9a, #2c86ee 55%, #0f3f9a); box-shadow: 0 3px 10px #1c5fc066; }
 .sh-ripple { position: absolute; inset: 0; z-index: 9800; overflow: hidden; background: linear-gradient(160deg, #0b2f86, #2c86ee 45%, #7cc4ff 55%, #1c5fd0 70%, #0b2f86) 0 0 / 100% 240%; clip-path: inset(0 0 0 0); animation: shUp .3s ease-out both, shFlow 2.4s linear infinite alternate; }
 .sh-ripple b { position: absolute; inset: auto 0 46%; text-align: center; color: #fff; font: 400 34px Oleo Script Swash Caps, Inter, sans-serif; text-shadow: 0 2px 8px #06206088; }
 .sh-ripple.out { animation: shOff .4s ease-in both; }
@@ -18,9 +17,7 @@ button.sh-blue { display: block; width: 100%; margin: 10px 0 12px; min-height: 4
 .sh-out .bl-fig { height: 42%; } .sh-out p { font-size: 17px; line-height: 1.4; margin: 0; } .sh-out button { width: 100%; }
 @media (prefers-reduced-motion: reduce) { .sh-me, .sh-ripple, .sh-ripple b { position: absolute; inset: auto 0 46%; text-align: center; color: #fff; font: 400 34px Oleo Script Swash Caps, Inter, sans-serif; text-shadow: 0 2px 8px #06206088; }
 .sh-ripple.out { animation: none; } }
-/* a thought you'd never say out loud */
-button.dk-btn { display: block; margin: 2px auto 14px; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 12px; background: #2b2236; color: #e9dff2; font: 600 14px Inter, sans-serif; }
 /* the one your friend is married to */
-button.sh-pair { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin: 8px 0; padding: 6px 12px; border: 0; border-radius: 14px; background: #fff7; color: #3a1c2d; text-align: left; }
-.sh-pair > :first-child { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; flex: none; } .sh-pair b, .sh-pair small { display: block; } .sh-pair b { font: 700 16px Inter, sans-serif; } .sh-pair small { font: 500 13px Inter, sans-serif; }
+button.sh-pair { display: flex; align-items: center; gap: 12px; min-height: 64px; text-align: left; }
+.sh-pair > :first-child { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; flex: none; } .sh-pair b, .sh-pair small { display: block; } .sh-pair small { font-size: 13px; font-weight: 500; }
 #blStory .bl-minis.two, #blStory .bl-minis.two * { color: #3a1c2d; }

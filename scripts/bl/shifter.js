@@ -200,7 +200,7 @@
   S.ask = (p, back) => { const b = T.page(p.name, back); T.stage(b, "sh-faces", [p]); b.append(el("p", "bl-hint big", T.fill("You'll be {n}, for as long as you like. {n} will remember it all, and think that it was {n}'s own idea. Your own life goes on by itself. The small blue button brings you back.", p))); acts(b, [[`${tx("Become")} ${p.obj.first}`, () => S.become(p), "sh-go", "", false, "bl-go"], ["Not today", back, "sh-no"]]); };
   (BL.townRows ||= []).push(["shifter", "self", "act/profile.png", "The Blue Room", "The last room in the Strange House. There's a mirror in it", () => has() && !state.dead && state.age >= 18 && !visit() && !(state.vamp && state.vamp.on) && !BL.confined(), () => { screen.classList.remove("open"); S.on() ? S.page() : S.start(); }]);
   if (window.BL_TOWN) window.BL_TOWN.ACTS.shifter = "strange";
-  BL.closeup.decorate((p) => (S.can(p) ? T.btn(`${tx("Become")} ${p.obj.first}`, "sh-blue", () => { const o = p.obj; BL.closeup.close(); S.ask(T.find(o) || p, () => { T.close(); const q = T.find(o); q && BL.closeup.open(q); }); }, "become") : null));
+  BL.closeup.decorate((p) => (S.can(p) ? T.btn(`${tx("Become")} ${p.obj.first}`, "", () => { const o = p.obj; BL.closeup.close(); S.ask(T.find(o) || p, () => { T.close(); const q = T.find(o); q && BL.closeup.open(q); }); }, "become") : null));
 
   /* ================= what never happens ================= */
   const r0 = S0.romantic; S0.romantic = (p) => !(p && p.obj && (p.obj.blMe || p.obj.blSweet)) && r0(p);

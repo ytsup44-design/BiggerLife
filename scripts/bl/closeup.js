@@ -166,7 +166,7 @@
       b.onclick = () => { tab = t; mark(); };
       strip.append(b);
     });
-    decor.forEach((f) => { const e = f(p); e && card.append(e); });
+    decor.forEach((f) => { const e = f(p); e && (e.tagName === "BUTTON" ? grid : card).append(e); }); /* buttons belong with the other buttons */
     card.dataset.tab = tab;
     /* only the open tab's buttons show; the six on top always do */
     const mark = () => {
