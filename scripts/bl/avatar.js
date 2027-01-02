@@ -232,7 +232,7 @@ const hairColour = (hex, a, k) => {
   if (Math.max(...c) - Math.min(...c) < 22 && c[0] > 110) return c[0] > 200 ? "White" : "Grey";
   return best;
 };
-const mine = (look) => look === window.state?.look || look === (typeof state !== "undefined" && state.look);
+const mine = (look) => !!(look && look.blMine) || look === window.state?.look || look === (typeof state !== "undefined" && state.look);
 function person(look, g, stage, acc, opts) {
   look = look || {};
   const a = ageOf(stage), k = hash([look.seed, look.skin, look.eyes, g].join("|"));
@@ -259,7 +259,20 @@ function person(look, g, stage, acc, opts) {
   if (p.beard === 7 || p.beard === 8) p.beard = 9; /* loose sideburns look stuck on */
   if (g === "f" && ["young", "mid", "old"].includes(a) && k % 4 === 0) p.ear = k % 9;
   if (acc && acc.headwear) { p.hat = hash(acc.headwear) % DB.hat.length; p.hatC = Object.keys(PAL)[hash(acc.headwear + "c") % Object.keys(PAL).length]; }
+  if (look.blBlue) p.blue = 1;
   return p;
+}
+/* a shapeshifter's true form: everything above the collar turns blue, and the eyes are two small lamps */
+const BLUE = [44, 116, 214];
+function blueHead(c, p, f, bust, q) {
+  const H = DB.heads[p.head], x = c.getContext("2d"), k = document.createElement("canvas"); k.width = c.width; k.height = c.height; k.getContext("2d").drawImage(c, 0, 0);
+  const cut = bust ? H.chin + 26 : 1100;
+  x.save(); x.setTransform(q, 0, 0, q, 0, 0); x.globalCompositeOperation = "color"; x.fillStyle = "#1c7ff0"; x.fillRect(0, 0, 900, cut); x.globalCompositeOperation = "multiply"; x.fillStyle = "#a9ccff"; x.fillRect(0, 0, 900, cut);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "destination-in"; x.drawImage(k, 0, 0); x.restore();
+  if (f === "blink") return;
+  x.save(); x.setTransform(q, 0, 0, q, 0, 0); x.globalCompositeOperation = "lighter";
+  for (const e of [H.eye[0], H.eye[1]]) { const g = x.createRadialGradient(e, H.eye[2], 1, e, H.eye[2], 27); g.addColorStop(0, "rgba(255,250,190,1)"); g.addColorStop(0.3, "rgba(255,226,90,.85)"); g.addColorStop(1, "rgba(255,200,40,0)"); x.fillStyle = g; x.fillRect(e - 34, H.eye[2] - 34, 68, 68); }
+  x.restore();
 }
 const FEELS = (m) => (/cry/.test(m) ? "cry" : /ang|mad|fur/.test(m) ? "angry" : /sad|hurt|scared|worr|sick/.test(m) ? "sad" : /surpr|shock/.test(m) ? "surprised" : /love|flirt/.test(m) ? "flirty" : /shy|blush|embar/.test(m) ? "shy" : /laugh|excit|joy/.test(m) ? "laugh" : /neutral|calm|sleep|tired/.test(m) ? "calm" : "smile");
 async function needsAll(p, feel) {
@@ -276,7 +289,7 @@ async function faceCanvas(look, g, stage, mood, acc, opts) {
   if (faces.has(key)) return faces.get(key);
   await needsAll(p, feel);
   const q = 0.42, [t] = scratch("face", q);
-  compose(t, p, feel, true, 0.4, q);
+  compose(t, p, feel, true, 0.4, q); if (p.blue) blueHead(t, p, feel, true, q);
   const H = DB.heads[p.head], h = H.chin - H.top, s = h * 1.62, c = cnv(250, 250);
   c.getContext("2d").drawImage(t, (450 - s / 2) * q, (H.top - h * 0.24) * q, s * q, s * q, 0, 0, 250, 250);
   faces.set(key, c);
@@ -311,7 +324,7 @@ const poseOf = (p, name) => p.occ === "Casual" && DB.poses?.[bodyKeyOf(p)]?.[nam
 const LOADING = new Set();
 /* name picks one of the owner's pose pictures: one flat body, no moving arms */
 async function bodyFor(p, name) {
-  const B = name ? poseOf(p, name) : outfitFor(p.occ, bodyKeyOf(p)), H = DB.heads[p.head], key = B.file + ":" + p.head;
+  const B = name ? poseOf(p, name) : outfitFor(p.occ, bodyKeyOf(p)), H = DB.heads[p.head], key = B.file + ":" + p.head + (p.blue ? "b" : "");
   if (BODIES.has(key)) return BODIES.get(key);
   const [sheet, skin] = await Promise.all([img(B.file), img(B.file.replace("body_", "skin_"))]);
   const T = {}, M = {};
@@ -323,7 +336,7 @@ async function bodyFor(p, name) {
   const hk = isKid(p.a) ? hs * 0.94 : (man ? 0.86 : 0.82) * (H.k || 1);
   for (const n of B.pose ? ["body"] : ["body", "armL", "armR"]) {
     const e = B[n];
-    const art = skinned(crop(sheet, e), crop(skin, e), B.skin, H.skin);
+    const art = skinned(crop(sheet, e), crop(skin, e), B.skin, p.blue ? BLUE : H.skin);
     if (n === "body" && isKid(p.a)) art.getContext("2d").clearRect(0, 0, art.width, (B.chin - 12 - e[5]) * (art.height / e[7]));
     /* the flat neck block goes: the head brings its own neck */
     if (n === "body" && !isKid(p.a)) {
@@ -390,7 +403,7 @@ function paint(view, t, clock) {
     : anim === "jump" ? "cheer" : f.gesture === "no" || f.feel === "angry" ? "cross" : f.feel === "sad" || f.feel === "cry" ? "sad" : "";
   let posed = false;
   if (want && poseOf(f.p, want)) {
-    const key = poseOf(f.p, want).file + ":" + f.p.head, ready_ = BODIES.get(key);
+    const key = poseOf(f.p, want).file + ":" + f.p.head + (f.p.blue ? "b" : ""), ready_ = BODIES.get(key);
     if (ready_) { o = ready_; posed = true; }
     else if (!LOADING.has(key)) { LOADING.add(key); bodyFor(f.p, want).catch((e) => console.warn("[av] pose", e)).finally(() => LOADING.delete(key)); }
   }
@@ -431,7 +444,7 @@ function paint(view, t, clock) {
   if (feel !== "calm" && !READY[face]) img(face).catch(() => {});
   const sig = feel + (feel === "cry" ? Math.floor(clock * 10) : "") + !!READY[face];
   if (sig !== o.head || o.who !== f.id) {
-    compose(headC, { ...f.p, nk: body_.nk }, feel, false, clock);
+    compose(headC, { ...f.p, nk: body_.nk }, feel, false, clock); if (f.p.blue) blueHead(headC, f.p, feel, false, 1);
     if (o.T.head) gl.deleteTexture(o.T.head);
     o.T.head = tex(headC);
     o.head = sig; o.who = f.id;

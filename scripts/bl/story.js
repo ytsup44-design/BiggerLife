@@ -102,7 +102,7 @@
     const body = T.page(BL.text(e.title), null), art = T.stage(body, e.bg || "livingroom", folk, e.wear, e.mood, e.myWear);
     if (e.sound) BL.sound(e.sound);
     if (e.note) body.append(BL.el("p", "bl-again", BL.text(e.note)));
-    const card = BL.el("div", "bl-schoolcard"), list = BL.el("div", "bl-schoolacts"); card.append(BL.el("p", "", T.fill(e.text, p, q)), list);
+    const card = BL.el("div", "bl-schoolcard"), list = BL.el("div", "bl-schoolacts"); card.append(BL.el("p", "", T.fill(e.text, p, q)), ...(e.think ? [BL.el("p", "sh-think", T.fill(e.think, p, q))] : []), list);
     e.choices.filter((c) => c && (!c.when || c.when())).forEach((c, i) => {
       const [label, check, good, goodFx, bad, badFx] = c, odds = check ? T.odds(check, p) : 1;
       const b = T.btn(T.fill(label, p, q), "", () => {

@@ -1,0 +1,20 @@
+/* BiggerLife: the shapeshifter */
+.sh-think { font-style: italic; font-weight: 700; color: #1f5fd0; background: #e6f0ff; border-left: 4px solid #3f8cff; border-radius: 10px; padding: 9px 12px; margin: 8px 0 10px; }
+.phone #blStory p.sh-think, .phone.bl.bl-night #blStory .bl-schoolcard p.sh-think { color: #1f5fd0 !important; }
+.bl-schoolbody > .sh-think { font-size: 16px; line-height: 1.4; }
+.sh-me { position: absolute; left: 50%; margin-left: -24px; top: 3px; z-index: 40; width: 48px; height: 48px; border-radius: 50%; border: 3px solid #bfe0ff; background: #12408f; padding: 0; overflow: hidden; box-shadow: 0 0 0 3px #2f7fe055, 0 0 18px #3f9dff; animation: shGlow 2.6s infinite alternate; }
+.sh-me[hidden] { display: none; } .sh-me > * { width: 100% !important; height: 100% !important; object-fit: cover; }
+@keyframes shGlow { to { box-shadow: 0 0 0 4px #2f7fe088, 0 0 28px #6fc0ff; } }
+button.sh-blue { display: block; width: 100%; margin: 10px 0 12px; min-height: 48px; border: 0; border-radius: 14px; color: #fff; font: 700 17px Inter, sans-serif; background: linear-gradient(100deg, #0f3f9a, #2c86ee 55%, #0f3f9a); box-shadow: 0 3px 10px #1c5fc066; }
+.sh-ripple { position: absolute; inset: 0; z-index: 9800; overflow: hidden; background: linear-gradient(160deg, #0b2f86, #2c86ee 45%, #7cc4ff 55%, #1c5fd0 70%, #0b2f86) 0 0 / 100% 240%; clip-path: inset(0 0 0 0); animation: shUp .3s ease-out both, shFlow 2.4s linear infinite alternate; }
+.sh-ripple b { position: absolute; inset: auto 0 46%; text-align: center; color: #fff; font: 400 34px Oleo Script Swash Caps, Inter, sans-serif; text-shadow: 0 2px 8px #06206088; }
+.sh-ripple.out { animation: shOff .4s ease-in both; }
+@keyframes shUp { from { clip-path: inset(100% 0 0 0); } } @keyframes shOff { to { clip-path: inset(0 0 100% 0); } } @keyframes shFlow { to { background-position: 0 100%; } }
+.sh-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 10px 0; }
+.sh-grid button { min-width: 0; min-height: 124px; background: #fff; color: #16233f; border: 2px solid #9cc4f5; border-radius: 15px; padding: 7px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.sh-grid button > :first-child { width: 66px !important; height: 66px !important; border-radius: 50%; } .sh-grid b { font-size: 14.5px; line-height: 1.15; } .sh-grid small { font-size: 12.5px; line-height: 1.2; color: #4a5a78; }
+.sh-list { display: grid; gap: 6px; margin: 10px 0; } .sh-list p { margin: 0; background: #fff; color: #16233f; border-radius: 11px; padding: 9px 12px; font-size: 15px; line-height: 1.35; }
+.sh-out { position: absolute; inset: 0; z-index: 9500; background: #0a1a3cf2 url(../unsorted/bl/scene-sh-attic.webp) center/cover; background-blend-mode: multiply; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; padding: 20px 20px 44px; text-align: center; }
+.sh-out .bl-fig { height: 42%; } .sh-out p { font-size: 17px; line-height: 1.4; margin: 0; } .sh-out button { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .sh-me, .sh-ripple, .sh-ripple b { position: absolute; inset: auto 0 46%; text-align: center; color: #fff; font: 400 34px Oleo Script Swash Caps, Inter, sans-serif; text-shadow: 0 2px 8px #06206088; }
+.sh-ripple.out { animation: none; } }

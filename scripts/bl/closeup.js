@@ -124,8 +124,8 @@
     const menu = [];
     rows().forEach((r) => { const id = keyOf(r); menu.some((m) => m[0] === id) || menu.push([id, NAMES[id] || (r.querySelector("b") || r).textContent.trim(), groupOf[id] || "more"]); });
     /* teenagers keep the game's innocent date, without a Romance tab */
-    const young = state.age < 18 || p.age < 18;
-    const added = Object.fromEntries(TABS.map(([t]) => [t, extras.flatMap((f) => f(t === "love" && BL.cousins && BL.cousins.asFriend ? BL.cousins.asFriend(p) : p, t) || [])])), have = new Set(Object.values(added).flat().map((x) => x.id));
+    const young = state.age < 18 || p.age < 18 || p.obj.blMe || p.obj.blSweet;
+    const added = Object.fromEntries(TABS.map(([t]) => [t, t === "love" && (p.obj.blMe || p.obj.blSweet) ? [] : extras.flatMap((f) => f(t === "love" && BL.cousins && BL.cousins.asFriend ? BL.cousins.asFriend(p) : p, t) || [])])), have = new Set(Object.values(added).flat().map((x) => x.id));
     const more = (t) => added[t];
     const own = (t) => menu.filter(([id, , g]) => {
       if (id === "makelove" || id === "hookup" || (REPLACED[id] && have.has(REPLACED[id]))) return false;

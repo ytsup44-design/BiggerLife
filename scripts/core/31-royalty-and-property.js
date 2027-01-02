@@ -222,7 +222,8 @@
         ),
           setTimeout(royalFanfare, 700);
       }
-      if (PICK && PICK.heir) {
+      // [BiggerLife] also used by scripts/bl/shifter.js, which builds such a life without reloading the page
+      function applyHeir(PICK) {
         const ke = PICK.heir;
         if (((state.age = ke.age), (state.birthYear = ke.birthYear), (state.birthInfo = !0), ke.parents)) {
           (state.parents = ke.parents.map((e) => {
@@ -453,6 +454,7 @@
           setTimeout(Ee, 1400);
         }
       }
+      PICK && PICK.heir && applyHeir(PICK);
       {
         const He = (e) => {
             const t = document.getElementById(e);
