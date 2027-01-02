@@ -118,7 +118,7 @@
     const bars = BL.el("div", "bl-minis two"); bars.append(BL.school.ui.bar(p.obj.first, p.obj.rel)); if (N.may(p) && R.model(p).spark >= 8) bars.append(BL.school.ui.bar("Spark", R.model(p).spark)); body.append(bars);
     body.append(BL.el("p", "bl-hint", `${p.obj.first}, ${p.age}, ${BL.text(p.obj.job || "")}${T.partner() && T.partner().name === p.name ? ` · ${BL.text("You two are together")}` : ""}`));
     const box = BL.el("div", "bl-schoolacts"), off = false, add = (label, id, fn, sub, no) => { const b = btn(label, "", () => { use(); fn(); }, id); if (sub) b.append(BL.el("small", "", BL.text(sub))); b.disabled = off || !!no; box.append(b); };
-    const sh = BL.shift; if (sh) [p, mate].forEach((q) => q && sh.can(q) && box.append(btn(`${BL.text("Become")} ${q.obj.first}`, "sh-blue", () => sh.ask(q, here), `become-${q === p ? "o" : "m"}`)));
+    const sh = BL.shift; if (sh) [p, mate].forEach((q) => q && sh.can(q) && box.append(btn(`${BL.text("Become")} ${q.obj.first}`, "", () => sh.ask(q, here), `become-${q === p ? "o" : "m"}`)));
     const play = (title, s, more = {}) => T.play({ title, bg: s.length > 2 ? s[0] : HOUSE[h.role], who: p, other: mate && more.both !== false ? mate : null, text: s[s.length - 2], choices: s[s.length - 1], ...more }, here);
     add("Knock and visit", "visit", () => { const s = pickScene(h.role, D.TALK[h.role]); play(NAME[h.role], s, { both: !/away|barefoot|taps on/.test(s[1]) }); });
     add("Borrow or help out", "help", () => play("Neighbors", pickScene("help", D.HELP), { both: false }));

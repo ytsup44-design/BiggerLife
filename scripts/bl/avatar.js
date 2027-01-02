@@ -297,6 +297,9 @@ async function faceCanvas(look, g, stage, mood, acc, opts) {
   if (faces.size > 250) faces.delete(faces.keys().next().value);
   return c;
 }
+/* a hat that's only in the portrait makes somebody look like two people: other people's bodies never wear one */
+const gameAcc = npcAcc;
+npcAcc = (look, s) => { const a = gameAcc(look, s); return a && a.headwear && look !== state.look && !look.crown ? { ...a, headwear: null } : a; };
 const gameCompose = composeFace;
 composeFace = function (stage, mood, look, g, acc, opts) {
   const split = opts && opts.split;

@@ -6,12 +6,6 @@
   const BL = window.BL; if (!BL) return;
   const D = (BL.SHIFT = {});
 
-  /* the first thing you hear in there: what they think of you */
-  D.THINK = {
-    hi: ["{me}. God, I love that {me}. I should say that some time. I never say it.", "I must call {me}. {me} always makes the day a bit lighter.", "If the house was burning, I'd call {me} first. Then the fire brigade."],
-    mid: ["{me} is all right. We should have that coffee. We've been saying that since March.", "{me} always laughs at my jokes. I think it's politeness.", "I never know what {me} is really thinking."],
-    lo: ["{me}. Ugh. I can feel my jaw when I think of {me}.", "{me} never said sorry. I've stopped waiting. I haven't, actually.", "I'd cross the road for {me}. To the other side, I mean."],
-  };
 
   /* what you leave behind: [for the list, what it does at home to you and them, something special] */
   D.DEED = {
